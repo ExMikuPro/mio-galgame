@@ -1,0 +1,441 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ci_progress_tree.gd" id="1_ctrl"]
+[ext_resource type="Texture2D" path="res://assets/title/bg_terrace_day.png" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/ui/sparkle_stars.gd" id="3_stars"]
+[ext_resource type="Script" path="res://scripts/ui/corner_brackets.gd" id="4_brackets"]
+[ext_resource type="Texture2D" path="res://assets/title/mio_normal.png" id="5_mio"]
+
+[node name="CIProgressTree" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ctrl")
+
+[node name="BG_Terrace" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BG_SkyWash" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="FX_SparkleStars" type="Control" parent="."]
+modulate = Color(1, 1, 1, 0.72)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_stars")
+
+[node name="MioWatermark" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.24)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -820.0
+offset_right = -20.0
+offset_bottom = -80.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_mio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopFloatingNav" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 84.0
+grow_horizontal = 2
+
+[node name="NavGradientBG" type="TextureRect" parent="TopFloatingNav"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="NavContent" type="HBoxContainer" parent="TopFloatingNav"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = 28.0
+offset_right = -44.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="NavLeft" type="HBoxContainer" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BtnBackTop" type="Button" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+text = "← 返回标题"
+flat = true
+
+[node name="Sep" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.796, 0.835, 0.882, 1)
+theme_override_font_sizes/font_size = 12
+text = "|"
+vertical_alignment = 1
+
+[node name="StarGlyph" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.851, 0.467, 0.024, 1)
+theme_override_font_sizes/font_size = 13
+text = "✦"
+vertical_alignment = 1
+
+[node name="PageTitle" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 1)
+theme_override_font_sizes/font_size = 14
+text = "EP00 · CI 进度树"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NavRight" type="HBoxContainer" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="StatsLabel" type="Label" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.09, 0.165, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "已通关 4 / 7  ·  已探索分支 2 / 10"
+vertical_alignment = 1
+
+[node name="Sep2" type="Label" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.796, 0.835, 0.882, 1)
+theme_override_font_sizes/font_size = 12
+text = "|"
+vertical_alignment = 1
+
+[node name="LegendPassed" type="HBoxContainer" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Dot" type="ColorRect" parent="TopFloatingNav/NavContent/NavRight/LegendPassed"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.086, 0.639, 0.29, 1)
+
+[node name="Lbl" type="Label" parent="TopFloatingNav/NavContent/NavRight/LegendPassed"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.9)
+theme_override_font_sizes/font_size = 10
+text = "PASSED"
+vertical_alignment = 1
+
+[node name="LegendActive" type="HBoxContainer" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Dot" type="ColorRect" parent="TopFloatingNav/NavContent/NavRight/LegendActive"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.231, 0.51, 0.965, 1)
+
+[node name="Lbl" type="Label" parent="TopFloatingNav/NavContent/NavRight/LegendActive"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.9)
+theme_override_font_sizes/font_size = 10
+text = "ACTIVE"
+vertical_alignment = 1
+
+[node name="LegendUnvisited" type="HBoxContainer" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Dot" type="ColorRect" parent="TopFloatingNav/NavContent/NavRight/LegendUnvisited"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.58, 0.639, 0.722, 1)
+
+[node name="Lbl" type="Label" parent="TopFloatingNav/NavContent/NavRight/LegendUnvisited"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "UNVISITED"
+vertical_alignment = 1
+
+[node name="LegendLocked" type="HBoxContainer" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="Dot" type="ColorRect" parent="TopFloatingNav/NavContent/NavRight/LegendLocked"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.278, 0.333, 0.412, 1)
+
+[node name="Lbl" type="Label" parent="TopFloatingNav/NavContent/NavRight/LegendLocked"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "LOCKED"
+vertical_alignment = 1
+
+[node name="DAGSection" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = 92.0
+offset_right = -44.0
+offset_bottom = -194.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="CanvasHeader" type="HBoxContainer" parent="DAGSection"]
+layout_mode = 2
+theme_override_constants/separation = 14
+mouse_filter = 2
+
+[node name="KickerLabel" type="Label" parent="DAGSection/CanvasHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 1)
+theme_override_font_sizes/font_size = 11
+text = "PIPELINE · EP00 BRANCHING DAG · LIGHT SKY TERRACE"
+vertical_alignment = 1
+
+[node name="HeaderSpacer" type="Control" parent="DAGSection/CanvasHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BtnReloadScript" type="Button" parent="DAGSection/CanvasHeader"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 10
+text = "↻ 重载剧本 (F5)"
+
+[node name="HintLabel" type="Label" parent="DAGSection/CanvasHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.9)
+theme_override_font_sizes/font_size = 10
+text = "点击节点查看上下游路径 · 滚轮或拖动横向浏览 →"
+vertical_alignment = 1
+
+[node name="DAGScroll" type="ScrollContainer" parent="DAGSection"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
+
+[node name="DAGCanvas" type="Control" parent="DAGSection/DAGScroll"]
+custom_minimum_size = Vector2(3140, 528)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EdgesLayer" type="Control" parent="DAGSection/DAGScroll/DAGCanvas"]
+layout_mode = 0
+offset_right = 3140.0
+offset_bottom = 528.0
+mouse_filter = 2
+
+[node name="NodesLayer" type="Control" parent="DAGSection/DAGScroll/DAGCanvas"]
+layout_mode = 0
+offset_right = 3140.0
+offset_bottom = 528.0
+mouse_filter = 2
+
+[node name="BottomInfoBar" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -180.0
+offset_right = -28.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="TopRule" type="ColorRect" parent="BottomInfoBar"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+color = Color(0.118, 0.161, 0.231, 1)
+
+[node name="Margin" type="MarginContainer" parent="BottomInfoBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 22
+
+[node name="HBox" type="HBoxContainer" parent="BottomInfoBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="LeftCol" type="VBoxContainer" parent="BottomInfoBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="MetaRow" type="HBoxContainer" parent="BottomInfoBar/Margin/HBox/LeftCol"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="NodeTitle" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 1)
+theme_override_font_sizes/font_size = 16
+text = "—"
+vertical_alignment = 1
+
+[node name="StatusBadge" type="PanelContainer" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow/StatusBadge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "—"
+vertical_alignment = 1
+
+[node name="NodeIdLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+vertical_alignment = 1
+
+[node name="DotSep" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.796, 0.835, 0.882, 1)
+theme_override_font_sizes/font_size = 11
+text = "·"
+vertical_alignment = 1
+
+[node name="FileLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/MetaRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.231, 0.51, 0.965, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+vertical_alignment = 1
+
+[node name="CondRow" type="HBoxContainer" parent="BottomInfoBar/Margin/HBox/LeftCol"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="KeywordsLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/CondRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "关键字：—"
+vertical_alignment = 1
+
+[node name="CondLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol/CondRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 1)
+theme_override_font_sizes/font_size = 11
+text = "条件：—"
+text_overrun_behavior = 3
+vertical_alignment = 1
+
+[node name="DialogueLabel" type="Label" parent="BottomInfoBar/Margin/HBox/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.09, 0.165, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+
+[node name="RightCol" type="VBoxContainer" parent="BottomInfoBar/Margin/HBox"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BtnJump" type="Button" parent="BottomInfoBar/Margin/HBox/RightCol"]
+custom_minimum_size = Vector2(204, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "✦ 跳转到此节点 →"
+
+[node name="BtnBackBottom" type="Button" parent="BottomInfoBar/Margin/HBox/RightCol"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+text = "返回标题"
+flat = true
+
+[node name="FX_CornerBrackets" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_brackets")

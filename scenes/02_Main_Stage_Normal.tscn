@@ -1,0 +1,501 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_stage_normal.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/title/bg_terrace_day.png" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/ui/sparkle_stars.gd" id="3_stars"]
+[ext_resource type="Script" path="res://scripts/ui/corner_brackets.gd" id="4_brackets"]
+[ext_resource type="Texture2D" path="res://assets/characters/mio_smile.png" id="5_mio"]
+
+[node name="MainStageNormal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="BG_Terrace" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="FX_SparkleStars" type="Control" parent="."]
+modulate = Color(1, 1, 1, 0.78)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_stars")
+
+[node name="MioPortrait" type="TextureRect" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 78.0
+offset_right = 616.0
+offset_bottom = 900.0
+mouse_filter = 2
+texture = ExtResource("5_mio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CodeTerminal" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 592.0
+offset_top = 98.0
+offset_right = -44.0
+offset_bottom = -196.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CodeTerminal"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TabBar" type="PanelContainer" parent="CodeTerminal/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CodeTerminal/VBox/TabBar"]
+layout_mode = 2
+alignment = 1
+
+[node name="TabItem" type="Control" parent="CodeTerminal/VBox/TabBar/HBox"]
+custom_minimum_size = Vector2(240, 42)
+layout_mode = 2
+
+[node name="Star" type="Label" parent="CodeTerminal/VBox/TabBar/HBox/TabItem"]
+layout_mode = 1
+offset_left = 2.0
+offset_top = 10.0
+offset_right = 20.0
+offset_bottom = 32.0
+theme_override_font_sizes/font_size = 13
+text = "✦"
+vertical_alignment = 1
+
+[node name="FileName" type="Label" parent="CodeTerminal/VBox/TabBar/HBox/TabItem"]
+layout_mode = 1
+offset_left = 22.0
+offset_top = 10.0
+offset_right = 236.0
+offset_bottom = 32.0
+theme_override_font_sizes/font_size = 13
+text = "ch00_01_hello.mio"
+vertical_alignment = 1
+
+[node name="ActiveLine" type="ColorRect" parent="CodeTerminal/VBox/TabBar/HBox/TabItem"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.231, 0.51, 0.965, 1)
+
+[node name="Spacer" type="Control" parent="CodeTerminal/VBox/TabBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnRun" type="Button" parent="CodeTerminal/VBox/TabBar/HBox"]
+custom_minimum_size = Vector2(88, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+text = "▸ 运行"
+
+[node name="CodeEdit" type="CodeEdit" parent="CodeTerminal/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 15
+placeholder_text = "// 在这里写下你的 Mio 代码..."
+gutters_draw_line_numbers = true
+gutters_draw_fold_gutter = false
+auto_brace_completion_enabled = true
+auto_brace_completion_highlight_matching = true
+highlight_current_line = true
+indent_automatic = true
+scroll_smooth = true
+
+[node name="ConsolePanel" type="PanelContainer" parent="CodeTerminal/VBox"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CodeTerminal/VBox/ConsolePanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ConsoleHeader" type="MarginContainer" parent="CodeTerminal/VBox/ConsolePanel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="HBox" type="HBoxContainer" parent="CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StatusDot" type="Label" parent="CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "●"
+vertical_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "输出就绪 · 等待运行 | 输出 / Console"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShortcutHint" type="Label" parent="CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Cmd/Ctrl + Enter 运行"
+vertical_alignment = 1
+
+[node name="OutputScroll" type="MarginContainer" parent="CodeTerminal/VBox/ConsolePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 10
+
+[node name="OutputText" type="RichTextLabel" parent="CodeTerminal/VBox/ConsolePanel/VBox/OutputScroll"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 13
+scroll_following = true
+text = ""
+
+[node name="DialogueArea" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -170.0
+offset_right = -44.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="DialoguePanel" type="PanelContainer" parent="DialogueArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+
+[node name="TopRule" type="ColorRect" parent="DialogueArea/DialoguePanel"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+color = Color(0.118, 0.161, 0.231, 1)
+
+[node name="Margin" type="MarginContainer" parent="DialogueArea/DialoguePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="DialogueArea/DialoguePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DialogueText" type="RichTextLabel" parent="DialogueArea/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 16
+scroll_active = false
+text = ""
+
+[node name="Footer" type="HBoxContainer" parent="DialogueArea/DialoguePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+alignment = 1
+
+[node name="AutoSaveStatus" type="Label" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "● 已自动保存"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Controls" type="HBoxContainer" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BtnHistory" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "回看"
+flat = true
+
+[node name="BtnAuto" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "自动"
+flat = true
+
+[node name="BtnSkip" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "跳过"
+flat = true
+
+[node name="Sep" type="Label" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "|"
+vertical_alignment = 1
+
+[node name="BtnSave" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "存档"
+flat = true
+
+[node name="BtnLoad" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "读档"
+flat = true
+
+[node name="BtnFreeAsk" type="Button" parent="DialogueArea/DialoguePanel/Margin/VBox/Footer/Controls"]
+visible = false
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "自由提问"
+
+[node name="Nameplate" type="PanelContainer" parent="DialogueArea"]
+layout_mode = 1
+offset_left = 18.0
+offset_top = -18.0
+offset_right = 120.0
+offset_bottom = 14.0
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="DialogueArea/Nameplate"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "✦ Mio"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopFloatingNav" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 84.0
+grow_horizontal = 2
+
+[node name="NavGradientBG" type="TextureRect" parent="TopFloatingNav"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BottomDivider" type="ColorRect" parent="TopFloatingNav"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.796, 0.835, 0.882, 0.72)
+
+[node name="NavContent" type="HBoxContainer" parent="TopFloatingNav"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = 28.0
+offset_right = -44.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="NavLeft" type="HBoxContainer" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BtnProgressTree" type="Button" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 13
+text = "← 进度树"
+flat = true
+
+[node name="Sep" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "|"
+vertical_alignment = 1
+
+[node name="StarGlyph" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "✦"
+vertical_alignment = 1
+
+[node name="PageTitle" type="Label" parent="TopFloatingNav/NavContent/NavLeft"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "EP00 · 00-1 写下来"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NavRight" type="HBoxContainer" parent="TopFloatingNav/NavContent"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="MCPStatusChip" type="PanelContainer" parent="TopFloatingNav/NavContent/NavRight"]
+visible = false
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="TopFloatingNav/NavContent/NavRight/MCPStatusChip"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Dot" type="Label" parent="TopFloatingNav/NavContent/NavRight/MCPStatusChip/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "●"
+vertical_alignment = 1
+
+[node name="Lbl" type="Label" parent="TopFloatingNav/NavContent/NavRight/MCPStatusChip/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "MCP 就绪"
+vertical_alignment = 1
+
+[node name="BtnLang" type="Button" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "ZH | JA"
+flat = true
+
+[node name="BtnSettings" type="Button" parent="TopFloatingNav/NavContent/NavRight"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "设置"
+flat = true
+
+[node name="FX_CornerBrackets" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_brackets")
+
+[node name="FX_MioCursor" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 700.0
+offset_top = 300.0
+offset_right = 736.0
+offset_bottom = 337.0
+pivot_offset = Vector2(2.4, 0.5)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OverlayModal" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -200.0
+offset_right = 310.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="OverlayModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="OverlayModal/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="OverlayModal/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="OverlayModal/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "回看"
+
+[node name="BtnClose" type="Button" parent="OverlayModal/Margin/VBox/Header"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "关闭 ✕"
+flat = true
+
+[node name="Body" type="RichTextLabel" parent="OverlayModal/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 14
+text = ""

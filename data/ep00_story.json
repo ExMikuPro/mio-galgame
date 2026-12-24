@@ -1,0 +1,1314 @@
+{
+  "schema_version": "1.0",
+  "episode": "EP00",
+  "title": "从 C 系熟面孔迁移到 Mio 语法基础（token.V05 规范）",
+  "export_note": "导出打包时请在 export_presets.cfg 的 include_filter 中包含 *.json",
+  "portraits": {
+    "normal": "res://assets/title/mio_normal.png",
+    "smug": "res://assets/characters/mio_smug.png",
+    "shock": "res://assets/characters/mio_shock.png",
+    "smile": "res://assets/characters/mio_smile.png",
+    "shy_smile": "res://assets/characters/mio_shy_smile.png",
+    "proud": "res://assets/characters/mio_proud.png",
+    "praise": "res://assets/characters/mio_praise.png",
+    "annoyed": "res://assets/characters/mio_annoyed.png",
+    "tsundere": "res://assets/characters/mio_tsundere_point.png",
+    "pointing_right": "res://assets/characters/mio_pointing_right.png",
+    "thinking": "res://assets/characters/mio_thinking.png",
+    "confused": "res://assets/characters/mio_confused.png",
+    "facepalm": "res://assets/characters/mio_facepalm.png",
+    "angry_stare": "res://assets/characters/mio_angry_stare.png",
+    "shy_lookaway": "res://assets/characters/mio_shy_lookaway.png",
+    "wink": "res://assets/characters/mio_wink.png",
+    "happy_cheer": "res://assets/characters/mio_happy_cheer.png",
+    "serious": "res://assets/characters/mio_serious.png",
+    "wave": "res://assets/characters/mio_wave.png"
+  },
+  "nodes": [
+    {
+      "id": "ep00_0",
+      "header": "开场 · EP00-0",
+      "title": "晴空露台初见",
+      "code_file": "ch00_00_intro.mio",
+      "initial_code": "kaku call_you = \"你的名字\";\nteisu call_mio = \"Mio大小姐～我是\";\nchant(call_mio);\nchant(call_you);",
+      "keywords": [],
+      "goal": "初见 Mio，确认编程背景并体验 Q 版指针打字与改名运行",
+      "c_mapping": "",
+      "portrait": "res://assets/title/mio_normal.png",
+      "next": "ep00_1",
+      "steps": [
+        {
+          "shot": "1",
+          "speaker": "旁白",
+          "bg": "res://assets/title/bg_terrace_day.png",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "slot": "hide",
+          "scale": 1.0,
+          "text": "「风穿过白色的栏杆，带着一点干净又清脆的空气感。这里好像不是普通的网页，也不像冷冰冰的文档。」",
+          "tts_id": "ep00_0_s01",
+          "ui": {
+            "show_editor": false,
+            "show_run_btn": false,
+            "show_mcp": false
+          }
+        },
+        {
+          "shot": "2",
+          "speaker": "Mio",
+          "bg": "res://assets/title/bg_terrace_day.png",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "slot": "center",
+          "scale": 1.0,
+          "text": "「……啊，终于有声音了。」",
+          "tts_id": "ep00_0_s02"
+        },
+        {
+          "shot": "2",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「欢迎来到我这儿。我叫 Mio——吹过这里的风，还有一会儿要用的这门语言，全都跟我同名。」",
+          "tts_id": "ep00_0_s03",
+          "slot": "center"
+        },
+        {
+          "shot": "2",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「不过外头风有点大，站着聊也怪累的——进屋坐吧，我那边有张挺顺手的桌子。」",
+          "tts_id": "ep00_0_s04",
+          "slot": "center"
+        },
+        {
+          "shot": "3",
+          "speaker": "Mio",
+          "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+          "transition": "white_fade",
+          "transition_sec": 0.4,
+          "sfx": "sliding_door_open",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "slot": "center",
+          "scale": 1.0,
+          "text": "「好啦，这边安静多了。是不是比那种黑漆漆、满屏括号的文档顺眼多啦？」",
+          "tts_id": "ep00_0_s05"
+        },
+        {
+          "shot": "3",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "slot": "center",
+          "scale": 1.04,
+          "text": "「不过……先别急着往里走。我刚刚好像闻到了一点不一样的气息——说吧，以前有没有偷偷学过一点编程？」",
+          "tts_id": "ep00_0_s06"
+        },
+        {
+          "type": "choice",
+          "save_key": "player_bg",
+          "options": [
+            {
+              "label": "其实我是完全的新手",
+              "value": "fresh",
+              "next": "ep00_0_fresh"
+            },
+            {
+              "label": "我确实认识 if 和 while",
+              "value": "c_familiar",
+              "next": "ep00_0_cfamiliar"
+            }
+          ]
+        },
+        {
+          "branch": "branch_1",
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "shock",
+          "portrait": "res://assets/characters/mio_shock.png",
+          "text": "「哎？一张干干净净的白纸吗？！」",
+          "tts_id": "ep00_0_b1_01",
+          "slot": "center"
+        },
+        {
+          "branch": "branch_1",
+          "when": "player_bg == 'fresh'",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "text": "「……咳、太好了。才不是因为开心哦！只是白纸最好教嘛，不用费劲帮你擦掉那些奇怪的旧习惯。」",
+          "tts_id": "ep00_0_b1_02",
+          "slot": "center"
+        },
+        {
+          "branch": "branch_1",
+          "when": "player_bg == 'fresh'",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「放心吧，跟着我一步步写，五分钟就能让这边听懂你的话。」",
+          "tts_id": "ep00_0_b1_03",
+          "slot": "center"
+        },
+        {
+          "branch": "branch_2",
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「果然！我就说你身上飘着一股 if、else 还有 null 的旧铁锈味！」",
+          "tts_id": "ep00_0_b2_01",
+          "slot": "center"
+        },
+        {
+          "branch": "branch_2",
+          "when": "player_bg == 'c_familiar'",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "text": "「不过先说好，拿 C 的老规矩来我这儿可是会吃闭门羹的。毕竟这里是 Mio 的地盘嘛。」",
+          "tts_id": "ep00_0_b2_02",
+          "slot": "center"
+        },
+        {
+          "branch": "branch_2",
+          "when": "player_bg == 'c_familiar'",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「借我五分钟，我帮你把那些肌肉记忆轻轻翻译成我的语言——顺便让你见识一下什么叫清爽。」",
+          "tts_id": "ep00_0_b2_03",
+          "slot": "center"
+        },
+        {
+          "shot": "4",
+          "speaker": "Mio",
+          "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "slot": "left",
+          "scale": 1.0,
+          "text": "「好啦——把你面前的这块终端借给你用。」",
+          "tts_id": "ep00_0_s07",
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": false,
+            "show_mcp": false
+          }
+        },
+        {
+          "shot": "4",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「不用背手册，也不用怕写崩。改一两行、点运行，你敲下的每一句话都会直接传到我耳边。」",
+          "tts_id": "ep00_0_s08",
+          "slot": "left"
+        },
+        {
+          "shot": "4",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「对了，还不知道怎么称呼你呢。既然是初见，就让我先确认一下，你是真的到这边来了。」",
+          "tts_id": "ep00_0_s09",
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "cursor_action": {
+            "mode": "type_and_select",
+            "select_text": "你的名字"
+          },
+          "slot": "left"
+        },
+        {
+          "shot": "4",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "text": "「我帮你把要改的地方选好啦——改成你想让我叫你的名字，再点右上角运行。……只要是你亲手写下来的，我就会好好记住的。」",
+          "tts_id": "ep00_0_s10",
+          "slot": "left",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "你的名字"
+          }
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "shock",
+          "portrait": "res://assets/characters/mio_shock.png",
+          "delay_sec": 0.25,
+          "sfx": "wind_chime_echo",
+          "text": "「……！」",
+          "tts_id": "ep00_0_pass_01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "text": "「记住啦，{player_name}！以后就这么叫你咯。」",
+          "tts_id": "ep00_0_pass_02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「刚、刚才风吹过来的时候，我好像真的听见你喊我了。」",
+          "tts_id": "ep00_0_pass_03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「哼哼～听起来还不赖嘛，准你以后就这么叫我啦！」",
+          "tts_id": "ep00_0_pass_04"
+        }
+      ],
+      "bg": "res://assets/title/bg_terrace_day.png"
+    },
+    {
+      "id": "ep00_1",
+      "header": "EP00-1",
+      "title": "写下来",
+      "keywords_hint": "kaku（書く） / teisu（定数） 与 chant",
+      "code_file": "ch00_01_hello.mio",
+      "initial_code": "kaku call_you = \"你的名字\";\nteisu call_mio = \"Mio大小姐～我是\";\nchant(call_mio);\nchant(call_you);",
+      "reference_output": [
+        "Mio大小姐～我是",
+        "你的名字"
+      ],
+      "keywords": [
+        "kaku",
+        "teisu",
+        "chant"
+      ],
+      "goal": "认识变量 kaku、常量 teisu、内置输出 chant(...)、分号 ;",
+      "c_mapping": "let -> kaku / const -> teisu / print -> chant",
+      "next": "ep00_2",
+      "steps": [
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「趁热打铁，我帮你把刚才那几行里的「关键字」指出来——所谓关键字，就是我这门语言里提前定好、有专门用处的词哦。」",
+          "tts_id": "ep00_1_kw_fresh_00"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "kaku"
+          },
+          "text": "「第一个，kaku（書く）——意思是“写下来”，用来装以后还可能变的东西，比如你的名字。」",
+          "tts_id": "ep00_1_kw_fresh_01"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "teisu"
+          },
+          "text": "「第二个，teisu（定数）——像刻在石头上的词，写定了就不准偷改，就像「Mio大小姐」一样！」",
+          "tts_id": "ep00_1_kw_fresh_02"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "chant"
+          },
+          "text": "「第三个，chant——就是大声念出来，把你写的内容传到我耳边。」",
+          "tts_id": "ep00_1_kw_fresh_03"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": ";"
+          },
+          "text": "「对了，每句话尾巴上那个 ;，就像说话时的句号，漏掉的话我可听不清哦。」",
+          "tts_id": "ep00_1_kw_fresh_04"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "kaku"
+          },
+          "text": "「kaku（書く）——对应你熟悉的 let，声明可以改的变量。」",
+          "tts_id": "ep00_1_kw_c_01"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "teisu"
+          },
+          "text": "「teisu（定数）——对应 const，绑定后编译器直接锁死，偷改就会被我拦下来。」",
+          "tts_id": "ep00_1_kw_c_02"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "chant"
+          },
+          "text": "「chant——内置输出，相当于 print；刚才你就是用它把称呼喊过来的。」",
+          "tts_id": "ep00_1_kw_c_03"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": ";"
+          },
+          "text": "「分号 ; 和大括号 {} 都还在老位置，不用重新记。」",
+          "tts_id": "ep00_1_kw_c_04"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "call_mio"
+          },
+          "text": "「不信的话，试着故意改坏第 2 行的 teisu 看看？比如把引号里的称呼换掉，或者在下面加一行 call_mio = \"别的名字\";，再点一次运行——当然，直接点运行去下一节也可以哦。」",
+          "tts_id": "ep00_1_teisu_try_01"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "missing_semicolon",
+          "trigger": "语句末尾忘写分号 ;",
+          "speaker": "Mio",
+          "expression": "annoyed",
+          "portrait": "res://assets/characters/mio_annoyed.png",
+          "text": "「喂！句尾分号呢？说话连句号都不带啊，给我补上啊喂！」",
+          "tts_id": "ep00_1_err_01"
+        },
+        {
+          "id": "c_keyword",
+          "when": "player_bg == 'c_familiar'",
+          "trigger": "手滑写成 let / const / printf / console.log",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「拿 C 的门卡是刷不开我家门啦！老老实实去写 kaku 和 chant 啊！」",
+          "tts_id": "ep00_1_err_02_c"
+        },
+        {
+          "id": "c_keyword_fresh",
+          "when": "player_bg == 'fresh'",
+          "trigger": "手滑写成 let / const / printf / console.log",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「咦，这个词我这边不认识哦。写下来用 kaku，念出来用 chant 就行。」",
+          "tts_id": "ep00_1_err_02_fresh"
+        },
+        {
+          "id": "tamper_call_mio_literal",
+          "trigger": "偷改第 2 行 teisu call_mio 的引号内容（编译能过但被 Mio 当场抓包）",
+          "speaker": "Mio",
+          "expression": "annoyed",
+          "portrait": "res://assets/characters/mio_annoyed.png",
+          "text": "「喂！！我刚刚眼睛可盯着呢——第 2 行的 teisu 谁准你偷偷改的？什么叫 {new_call_mio} 啊！」",
+          "tts_id": "ep00_1_err_03_a"
+        },
+        {
+          "id": "tamper_call_mio_followup",
+          "trigger": "偷改第 2 行 teisu call_mio 的引号内容（追问）",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「就算写得出来，也不准这么敷衍本小姐……快给我改回 Mio大小姐～我是！」",
+          "tts_id": "ep00_1_err_03_b"
+        },
+        {
+          "id": "reassign_teisu",
+          "trigger": "尝试在后面重新给 teisu call_mio 赋值（触发编译器常量报错）",
+          "speaker": "Mio",
+          "expression": "proud -> annoyed",
+          "portrait": "res://assets/characters/mio_annoyed.png",
+          "text": "「哈！被编译器拦下来了吧？我早就说过，teisu 是我刻成石碑的定数——「Mio大小姐」这几个字锁死了，不准改！」",
+          "tts_id": "ep00_1_err_04"
+        },
+        {
+          "id": "default_call_you",
+          "trigger": "连 call_you 都没改直接点运行（仍为 \"你的名字\"）",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「“Mio大小姐～我是你的名字”？喂，听起来像在念说明书啊，快把第 1 行改成你真正的名字啦！」",
+          "tts_id": "ep00_1_err_05"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「行，看你挺有自信的嘛，去改吧。我在旁边盯着。」",
+          "tts_id": "ep00_1_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "smug",
+            "portrait": "res://assets/characters/mio_smug.png",
+            "text": "「眼睛往第 1 行右边飘一飘？是不是少了点什么标点，或者把 kaku 拼成别的了？」",
+            "tts_id": "ep00_1_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「在 Mio 里，声明变量用 kaku、声明常量用 teisu，输出用 chant(...)；每条普通语句结尾都要加分号 ;。」",
+            "tts_id": "ep00_1_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "Diff 代改",
+            "speaker": "Mio",
+            "expression": "shy_smile",
+            "portrait": "res://assets/characters/mio_shy_smile.png",
+            "text": "「真拿你没办法……我帮你把第 1 行标出来了。照着改好再点运行试试！」",
+            "tts_id": "ep00_1_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "praise",
+          "portrait": "res://assets/characters/mio_praise.png",
+          "text": "「乖嘛～知道不乱动我的定数就行。那我们接着往后看吧，{player_name}！」",
+          "tts_id": "ep00_1_pass_done"
+        }
+      ],
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+    },
+    {
+      "id": "ep00_2",
+      "header": "EP00-2",
+      "title": "做决定",
+      "keywords_hint": "moshi（もし） / sore（それ） 与 hai（はい） / iie（いいえ）",
+      "code_file": "ch00_02_branch.mio",
+      "initial_code": "kaku ready = hai;\nmoshi (ready == hai) {\n    chant(\"出发吧！\");\n} sore {\n    chant(\"再等等看。\");\n}",
+      "reference_output": [
+        "出发吧！"
+      ],
+      "keywords": [
+        "moshi",
+        "sore",
+        "hai",
+        "iie"
+      ],
+      "goal": "认识条件分支 moshi / sore、布尔值 hai / iie；踩坑字符串不能用 + 拼接",
+      "c_mapping": "if -> moshi / else -> sore / true -> hai / false -> iie",
+      "next": "ep00_3",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「想做判断的话，就靠右边这几行啦——我指给你看。」",
+          "tts_id": "ep00_2_s01",
+          "cursor_action": {
+            "mode": "type_and_select",
+            "select_text": "moshi"
+          }
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "moshi"
+          },
+          "text": "「moshi（もし）——意思就是“如果”。括号里的条件成立了，就会走进它后面的大括号里。」",
+          "tts_id": "ep00_2_moshi_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "moshi"
+          },
+          "text": "「moshi（もし）——对应你熟悉的 if，条件成立就走这条路。」",
+          "tts_id": "ep00_2_moshi_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "sore"
+          },
+          "text": "「sore（それ）——意思就是“不然的话”。前面条件不成立时，就会绕到这边来。」",
+          "tts_id": "ep00_2_sore_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "sore"
+          },
+          "text": "「sore（それ）——就是 else，条件不满足的时候走这里。」",
+          "tts_id": "ep00_2_sore_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "hai"
+          },
+          "text": "「至于第 1 行的 hai（はい），表示“是 / 成立”；反过来的“不是”就写 iie（いいえ）。」",
+          "tts_id": "ep00_2_hai_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "hai"
+          },
+          "text": "「真假别打 true 和 false 了，太没气氛啦。要乖乖写 hai（はい）和 iie（いいえ）！」",
+          "tts_id": "ep00_2_hai_c"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "hai"
+          },
+          "text": "「把第 1 行的 hai 改成 iie 跑一次，看看我会怎么说？」",
+          "tts_id": "ep00_2_s03"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "c_branch_keyword",
+          "trigger": "写成 if / else / true / false",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「又把 C 的关键字带进来了！记住啦，if 是 moshi，else 是 sore，true/false 是 hai/iie！」",
+          "tts_id": "ep00_2_err_01"
+        },
+        {
+          "id": "string_plus_concat",
+          "trigger": "尝试用 + 拼接字符串（如 \"你好，\" + \"Mio\"）",
+          "speaker": "Mio",
+          "expression": "shock -> smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「哈？你居然想用 + 把两句话硬焊在一起？我这儿可不吃那一套，字符串不准用 +！老老实实分开 chant 啦～」",
+          "tts_id": "ep00_2_err_02"
+        },
+        {
+          "id": "still_hai",
+          "trigger": "未将第 1 行的 hai 改为 iie 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「……喂，你第 1 行还是 hai 嘛！光点运行可不算听话哦？」",
+          "tts_id": "ep00_2_err_03_a"
+        },
+        {
+          "id": "still_hai_followup",
+          "trigger": "未将第 1 行的 hai 改为 iie（追问提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把第 1 行的 hai 改成 iie，再运行一次，看看 sore 分支到底会不会接住你啦！」",
+          "tts_id": "ep00_2_err_03_b"
+        },
+        {
+          "id": "still_hai_auto_fix",
+          "trigger": "第二次仍未将 hai 改为 iie（Mio 亲自动手代改）",
+          "speaker": "Mio",
+          "expression": "facepalm",
+          "portrait": "res://assets/characters/mio_facepalm.png",
+          "text": "「……还是没改呀？真拿你没办法，本小姐亲自动手帮你改吧！」",
+          "tts_id": "ep00_2_err_04_a"
+        },
+        {
+          "id": "still_hai_auto_fix_done",
+          "trigger": "第二次仍未将 hai 改为 iie（代改完成提示）",
+          "speaker": "Mio",
+          "expression": "wink",
+          "portrait": "res://assets/characters/mio_wink.png",
+          "text": "「好啦，帮你把 hai 改成 iie 了！现在再点一次运行看看？」",
+          "tts_id": "ep00_2_err_04_b"
+        }
+      ],
+      "mcp_hints": {
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「不错嘛，看来是本小姐小看你了～」",
+          "tts_id": "ep00_2_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "smug",
+            "portrait": "res://assets/characters/mio_smug.png",
+            "text": "「条件括号里一定要是 bool 值哦。顺便检查一下有没有混进 if、true 或者字符串的 +。」",
+            "tts_id": "ep00_2_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「Mio 里没有字符串 + 拼接，也没有隐式真假转换。要把 hai / iie 原样写出来，多段文字就分两次 chant。」",
+            "tts_id": "ep00_2_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "Diff 代改",
+            "speaker": "Mio",
+            "expression": "shy_smile",
+            "portrait": "res://assets/characters/mio_shy_smile.png",
+            "text": "「好啦好啦，补丁给你放旁边了，点一下就能复原。」",
+            "tts_id": "ep00_2_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「哼哼，会看风向做决定，{player_name} 总算有点搭档的样子了。」",
+          "tts_id": "ep00_2_pass_01"
+        }
+      ],
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "pass_feedback_autofix": [
+        {
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "text": "「哼哼～看到控制台里那句“再等等看。”了吗？这就是 sore 分支在接话哦！」",
+          "tts_id": "ep00_2_pass_autofix_01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「……不过这次可是本小姐替你动的手！{player_name} 下次要自己敲一遍才算真本事啦！」",
+          "tts_id": "ep00_2_pass_autofix_02"
+        }
+      ]
+    },
+    {
+      "id": "ep00_3",
+      "header": "EP00-3",
+      "title": "转圈圈",
+      "keywords_hint": "aida（間） / nukeru（抜ける） / tsuzuku（続く）",
+      "code_file": "ch00_03_loop.mio",
+      "initial_code": "kaku i = 0;\naida (i < 5) {\n    i = i + 1;\n    moshi (i == 2) { tsuzuku; }\n    moshi (i == 5) { nukeru; }\n    chant(i);\n}",
+      "reference_output": [
+        "1",
+        "3",
+        "4"
+      ],
+      "keywords": [
+        "aida",
+        "nukeru",
+        "tsuzuku"
+      ],
+      "goal": "认识循环 aida、控制语句 nukeru / tsuzuku；熟悉“没有 for / ++ / += / %”",
+      "c_mapping": "while -> aida / break -> nukeru / continue -> tsuzuku",
+      "next": "ep00_4",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「接下来是循环啦——想让同一件事跑好几遍，看右边这几个词就行。」",
+          "tts_id": "ep00_3_s01",
+          "cursor_action": {
+            "mode": "type_and_select",
+            "select_text": "aida"
+          }
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "aida"
+          },
+          "text": "「aida（間）——意思是“在这段时间里”，只要括号里的条件还成立，大括号里的事就会一直重复。」",
+          "tts_id": "ep00_3_aida_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "aida"
+          },
+          "text": "「aida（間）——对应你熟悉的 while，条件为 hai 就一直转。」",
+          "tts_id": "ep00_3_aida_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "tsuzuku"
+          },
+          "text": "「tsuzuku（続く）——跳过这一轮剩下的步骤，直接去跑下一轮；所以数字 2 被跳过去啦。」",
+          "tts_id": "ep00_3_tsuzuku_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "tsuzuku"
+          },
+          "text": "「tsuzuku（続く）——相当于 continue，跳过本轮直接进入下一次循环。」",
+          "tts_id": "ep00_3_tsuzuku_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "nukeru"
+          },
+          "text": "「nukeru（抜ける）——当场退出整个循环，后面的轮次全都不跑了。」",
+          "tts_id": "ep00_3_nukeru_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "nukeru"
+          },
+          "text": "「nukeru（抜ける）——相当于 break，直接跳出当前的 aida 循环。」",
+          "tts_id": "ep00_3_nukeru_c"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "i = i + 1"
+          },
+          "text": "「……别在键盘上找 for 和 i++ 啦，我这儿连 += 和 % 都没收，乖乖写 i = i + 1; 哦。」",
+          "tts_id": "ep00_3_inc_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "i = i + 1"
+          },
+          "text": "「这行意思是每转一圈就把 i 加上 1，这样数到 5 就会停下来。」",
+          "tts_id": "ep00_3_inc_fresh"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "2"
+          },
+          "text": "「先直接运行看看会念出哪几个数字吧；顺便把 2 改成 3 试试，猜猜 2 会不会回来？」",
+          "tts_id": "ep00_3_s03"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "forbidden_sugar",
+          "trigger": "尝试使用 for / i++ / i += 1 / i % 2",
+          "speaker": "Mio",
+          "expression": "annoyed",
+          "portrait": "res://assets/characters/mio_annoyed.png",
+          "text": "「说了多少遍没有 for、没有 ++、没有 +=、也没有 % 啦！想加一就老老实实写 i = i + 1; 啊喂！」",
+          "tts_id": "ep00_3_err_01"
+        },
+        {
+          "id": "control_outside_loop",
+          "trigger": "把 nukeru 或 tsuzuku 写在循环外面",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「你不在循环里往哪儿溜呀？nukeru 和 tsuzuku 只能待在 aida 的大括号里面！」",
+          "tts_id": "ep00_3_err_02"
+        },
+        {
+          "id": "missing_increment",
+          "trigger": "忘了写 i = i + 1;（提醒可能停不下来）",
+          "speaker": "Mio",
+          "expression": "shock",
+          "portrait": "res://assets/characters/mio_shock.png",
+          "text": "「喂喂！计数器不动的话就要死循环了！快把递增那行放回来！」",
+          "tts_id": "ep00_3_err_03"
+        },
+        {
+          "id": "still_skip_2",
+          "trigger": "未修改 moshi (i == 2) 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「……哎，你还是直接跑的初始代码嘛！先说好，这次本小姐可不帮你动手咯。」",
+          "tts_id": "ep00_3_err_04_a"
+        },
+        {
+          "id": "still_skip_2_followup",
+          "trigger": "未修改 moshi (i == 2)（提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把 moshi (i == 2) 里的 2 改成 3（或者别的数字），自己改一次再运行，看看 2 会不会回来！」",
+          "tts_id": "ep00_3_err_04_b"
+        },
+        {
+          "id": "still_skip_2_insist",
+          "trigger": "第二次仍未修改 moshi (i == 2)（坚持让用户自己改）",
+          "speaker": "Mio",
+          "expression": "angry_stare",
+          "portrait": "res://assets/characters/mio_angry_stare.png",
+          "text": "「喂——不许一直点运行偷懒啦！这次真的要你自己改。去把那个 2 换掉，我盯着呢！」",
+          "tts_id": "ep00_3_err_05"
+        }
+      ],
+      "mcp_hints": {
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「去吧去吧，别把条件改成死循环就好。」",
+          "tts_id": "ep00_3_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "smug",
+            "portrait": "res://assets/characters/mio_smug.png",
+            "text": "「看第 3 行——在 Mio 里，变量自增只能老老实实把右边算完再赋回去哦。」",
+            "tts_id": "ep00_3_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「Mio 没有 C 风格的 for、没有 ++ / += / %。用 aida (条件) { ... } 做循环，用 tsuzuku; 跳过本轮，用 nukeru; 提前退出。」",
+            "tts_id": "ep00_3_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "Diff 代改",
+            "speaker": "Mio",
+            "expression": "shy_smile",
+            "portrait": "res://assets/characters/mio_shy_smile.png",
+            "text": "「帮你把递增和跳转行对齐好了，再运行一次看输出吧。」",
+            "tts_id": "ep00_3_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「看，{player_name}，没有那些花里胡哨的语法糖，逻辑是不是一眼就能看明白？」",
+          "tts_id": "ep00_3_pass_01"
+        }
+      ],
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+    },
+    {
+      "id": "ep00_4",
+      "header": "EP00-4",
+      "title": "招式与空值",
+      "keywords_hint": "waza（技） / kaesu（返す） 与 mu（無）",
+      "code_file": "ch00_04_waza_and_mu.mio",
+      "initial_code": "waza double(n: int64) -> int64 {\n    kaesu n * 2;\n}\n\nkaku gift: int64? = mu;\nchant(gift == mu);\ngift = double(21);\nmoshi (gift != mu) {\n    chant(gift);\n}",
+      "reference_output": [
+        "hai",
+        "42"
+      ],
+      "keywords": [
+        "waza",
+        "kaesu",
+        "mu"
+      ],
+      "goal": "认识函数 waza、返回 kaesu、参数/返回类型标注、可空类型 T? 与 mu 收窄",
+      "c_mapping": "fn -> waza / return -> kaesu / null -> mu",
+      "next": "ep00_end",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「EP00 最后一站啦——把常用的小动作打包成招式，顺便管好“空盒子”。我一个个指给你看。」",
+          "tts_id": "ep00_4_s01",
+          "cursor_action": {
+            "mode": "type_and_select",
+            "select_text": "waza"
+          }
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "waza"
+          },
+          "text": "「waza（技）——就是定义一个可以反复调用的“招式”。这里写了一个叫 double 的招式，专门把数字翻倍。」",
+          "tts_id": "ep00_4_waza_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "waza"
+          },
+          "text": "「waza（技）——对应函数 fn，参数类型必须显式写清，我不会帮你隐式转换。」",
+          "tts_id": "ep00_4_waza_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "kaesu"
+          },
+          "text": "「kaesu（返す）——把算好的结果交还给调用它的地方，就像把翻倍后的数字递给你。」",
+          "tts_id": "ep00_4_kaesu_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "kaesu"
+          },
+          "text": "「kaesu（返す）——就是 return，把返回值送回去。」",
+          "tts_id": "ep00_4_kaesu_c"
+        },
+        {
+          "when": "player_bg == 'fresh'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "mu"
+          },
+          "text": "「mu（無）——表示“暂时什么都没有”。像这个还没拆的礼物盒 gift，一开始里面就是空的。」",
+          "tts_id": "ep00_4_mu_fresh"
+        },
+        {
+          "when": "player_bg == 'c_familiar'",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "mu"
+          },
+          "text": "「mu（無）——空值，但不是 C 里能随便乱传的 null。要允许装空，得写成 int64? 这种可空类型。」",
+          "tts_id": "ep00_4_mu_c"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "21"
+          },
+          "text": "「想拆开用之前，要先用 moshi (gift != mu) 确认不是空的——把 double(21) 里的 21 换成别的数字，自己改好再点运行看看！」",
+          "tts_id": "ep00_4_s03"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "untyped_mu",
+          "trigger": "写成 kaku gift = mu;（没标注可空类型）",
+          "speaker": "Mio",
+          "expression": "annoyed",
+          "portrait": "res://assets/characters/mio_annoyed.png",
+          "text": "「只写一个 mu，我怎么知道它以后要装数字还是文字啊！加上 : int64? 呀！」",
+          "tts_id": "ep00_4_err_01"
+        },
+        {
+          "id": "unchecked_nullable",
+          "trigger": "未经 != mu 判断直接 chant(gift) 或 gift + 1",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「里面可能是空的也敢直接用？先写 moshi (gift != mu) 检查清楚，不准学 C 那样盲撞！」",
+          "tts_id": "ep00_4_err_02"
+        },
+        {
+          "id": "missing_param_type",
+          "trigger": "函数参数漏写类型或混用 int64 与 float64",
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「类型要讲规矩！参数写清楚 n: int64，不同数值类型不能混算，要显式转换哦。」",
+          "tts_id": "ep00_4_err_03"
+        },
+        {
+          "id": "still_default_21",
+          "trigger": "未修改 double(21) 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「又是直接点的运行？42 确实很经典啦，但这次本小姐不代改哦。」",
+          "tts_id": "ep00_4_err_04_a"
+        },
+        {
+          "id": "still_default_21_followup",
+          "trigger": "未修改 double(21)（提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把 double(21) 里的 21 换成别的数字再运行一次，证明一下你真的会调用 waza 啦！」",
+          "tts_id": "ep00_4_err_04_b"
+        },
+        {
+          "id": "still_default_21_insist",
+          "trigger": "第二次仍未修改 double(21)（坚持让用户自己改）",
+          "speaker": "Mio",
+          "expression": "tsundere",
+          "portrait": "res://assets/characters/mio_tsundere_point.png",
+          "text": "「都说了不会帮你敲键盘啦！自己把括号里的 21 改掉，本小姐就在这儿等着看结果。」",
+          "tts_id": "ep00_4_err_05"
+        }
+      ],
+      "mcp_hints": {
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「好呀，记得先判空再拆礼物！」",
+          "tts_id": "ep00_4_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "smug",
+            "portrait": "res://assets/characters/mio_smug.png",
+            "text": "「看看 gift 前面是不是少了问号 ?，或者在使用它之前忘了挡一层 != mu？」",
+            "tts_id": "ep00_4_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「T? 表示允许装 T 或 mu；在 moshi (gift != mu) 的大括号里面，编译器才放心让你把它当成普通 int64 用。」",
+            "tts_id": "ep00_4_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "Diff 代改",
+            "speaker": "Mio",
+            "expression": "shy_smile",
+            "portrait": "res://assets/characters/mio_shy_smile.png",
+            "text": "「收窄判断帮你包好啦，再运行看看 42 跳没跳出来！」",
+            "tts_id": "ep00_4_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "praise",
+          "portrait": "res://assets/characters/mio_praise.png",
+          "text": "「不错嘛，{player_name}！waza 和 mu 都乖乖按规矩写对了。」",
+          "tts_id": "ep00_4_pass_01"
+        }
+      ],
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+    },
+    {
+      "id": "ep00_end",
+      "header": "EP00 结尾",
+      "title": "通关正反馈",
+      "code_file": "",
+      "initial_code": "",
+      "keywords": [
+        "kata",
+        "sentaku",
+        "awase",
+        "baai",
+        "yobu",
+        "koukai"
+      ],
+      "goal": "EP00 通关总结并预告 Chapter 01",
+      "c_mapping": "",
+      "portrait": "res://assets/characters/mio_smile.png",
+      "next_chapter": "Chapter 01 —— 从零创建一个属于你的原生窗口，把小号 Mio 请到桌面上！",
+      "next_keywords_preview": "kata（型）/ sentaku（選択）/ awase（合わせ）/ baai（場合）/ yobu（呼ぶ）/ koukai（公開）",
+      "next": null,
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "slot": "center",
+          "scale": 1.0,
+          "text": "「……居然真的全跑通了啊。哼！才不是因为你表现好才想继续的哦……别得意太早，只是刚好今天我心情不错而已。下一章，也继续陪我写下去吧。」",
+          "tts_id": "ep00_end_s01",
+          "ui": {
+            "show_editor": false,
+            "show_run_btn": false,
+            "show_mcp": false
+          }
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "praise",
+          "portrait": "res://assets/characters/mio_praise.png",
+          "text": "「EP00 通关完成！{player_name}，下一章 Chapter 01 见。」",
+          "tts_id": "ep00_end_pass_01"
+        }
+      ]
+    }
+  ],
+  "backgrounds": {
+    "terrace_day": "res://assets/title/bg_terrace_day.png",
+    "studio_day": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+  }
+}

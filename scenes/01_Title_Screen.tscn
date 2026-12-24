@@ -1,0 +1,579 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/title/bg_terrace_day.png" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/ui/orbital_rings.gd" id="3_orbit"]
+[ext_resource type="Script" path="res://scripts/ui/sparkle_stars.gd" id="4_stars"]
+[ext_resource type="Script" path="res://scripts/ui/corner_brackets.gd" id="5_brackets"]
+[ext_resource type="Texture2D" path="res://assets/title/mio_normal.png" id="6_mio"]
+[ext_resource type="Texture2D" path="res://assets/title/logo_mio.png" id="7_logo"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="BG_Terrace" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BG_LeftGradient" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="FX_OrbitalRings" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_orbit")
+
+[node name="FX_SparkleStars" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_stars")
+
+[node name="Character_Layer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MioSprite" type="TextureRect" parent="Character_Layer"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -590.0
+offset_top = -840.0
+offset_right = -110.0
+offset_bottom = 40.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6_mio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UI_Layer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftBrandMenu" type="VBoxContainer" parent="UI_Layer"]
+layout_mode = 1
+offset_left = 84.0
+offset_top = 56.0
+offset_right = 504.0
+offset_bottom = 606.0
+theme_override_constants/separation = 0
+
+[node name="EyebrowLabel" type="Label" parent="UI_Layer/LeftBrandMenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "INTERACTIVE TUTORIAL · v2.3.0"
+
+[node name="LogoSpacer" type="Control" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="LogoWrap" type="Control" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(360, 148)
+layout_mode = 2
+
+[node name="LogoTexture" type="TextureRect" parent="UI_Layer/LeftBrandMenu/LogoWrap"]
+layout_mode = 1
+offset_right = 266.0
+offset_bottom = 152.0
+mouse_filter = 2
+texture = ExtResource("7_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LogoFallback" type="Label" parent="UI_Layer/LeftBrandMenu/LogoWrap"]
+visible = false
+layout_mode = 1
+offset_right = 320.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.059, 0.09, 0.165, 1)
+theme_override_font_sizes/font_size = 96
+text = "Mio"
+vertical_alignment = 1
+
+[node name="SubSpacer" type="Control" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="SubtitleLabel" type="Label" parent="UI_Layer/LeftBrandMenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.09, 0.165, 0.92)
+theme_override_font_sizes/font_size = 17
+text = "和 Mio 一起写下第一个原生窗口"
+
+[node name="RuleSpacer" type="Control" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="SubtitleRule" type="TextureRect" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(360, 1)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="MenuSpacer" type="Control" parent="UI_Layer/LeftBrandMenu"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+
+[node name="MenuList" type="VBoxContainer" parent="UI_Layer/LeftBrandMenu"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnStart" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnStart"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnStart/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.09, 0.165, 1)
+theme_override_font_sizes/font_size = 18
+text = "✦  开始教程"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnStart/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.231, 0.51, 0.965, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "START"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="HighlightLine" type="TextureRect" parent="UI_Layer/LeftBrandMenu/MenuList/BtnStart"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -2.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BtnContinue" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.94)
+theme_override_font_sizes/font_size = 17
+text = "继续进度"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "CONTINUE"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ContinueTag" type="PanelContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TagLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnContinue/Row/ContinueTag"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Ch.01 · 03"
+vertical_alignment = 1
+
+[node name="BtnProgress" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnProgress"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnProgress/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.94)
+theme_override_font_sizes/font_size = 17
+text = "CI 进度树"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnProgress/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "PROGRESS"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnGallery" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnGallery"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnGallery/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.94)
+theme_override_font_sizes/font_size = 17
+text = "回忆画廊"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnGallery/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "GALLERY"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnConfig" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnConfig"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnConfig/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.94)
+theme_override_font_sizes/font_size = 17
+text = "设置"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnConfig/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "CONFIG"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnExit" type="Button" parent="UI_Layer/LeftBrandMenu/MenuList"]
+custom_minimum_size = Vector2(380, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="UI_Layer/LeftBrandMenu/MenuList/BtnExit"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MainLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnExit/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.95)
+theme_override_font_sizes/font_size = 17
+text = "退出"
+vertical_alignment = 1
+
+[node name="EnLabel" type="Label" parent="UI_Layer/LeftBrandMenu/MenuList/BtnExit/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.78)
+theme_override_font_sizes/font_size = 12
+text = "EXIT"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TopRightLangPanel" type="PanelContainer" parent="UI_Layer"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -142.0
+offset_top = 42.0
+offset_right = -44.0
+offset_bottom = 72.0
+grow_horizontal = 0
+
+[node name="TopRightLang" type="HBoxContainer" parent="UI_Layer/TopRightLangPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LangZH" type="Button" parent="UI_Layer/TopRightLangPanel/TopRightLang"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+text = "ZH"
+
+[node name="Sep" type="ColorRect" parent="UI_Layer/TopRightLangPanel/TopRightLang"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+color = Color(0.796, 0.835, 0.882, 1)
+
+[node name="LangJA" type="Button" parent="UI_Layer/TopRightLangPanel/TopRightLang"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+text = "JA"
+
+[node name="FooterBar" type="HBoxContainer" parent="UI_Layer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -62.0
+offset_right = -48.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="FooterLeft" type="Label" parent="UI_Layer/FooterBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "© 2026 Mio Kobo · v2.3.0"
+vertical_alignment = 1
+
+[node name="FooterSpacer" type="Control" parent="UI_Layer/FooterBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="FooterRightBox" type="HBoxContainer" parent="UI_Layer/FooterBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="FooterRightPrefix" type="Label" parent="UI_Layer/FooterBar/FooterRightBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "macOS · Linux · "
+vertical_alignment = 1
+
+[node name="StatusDot" type="ColorRect" parent="UI_Layer/FooterBar/FooterRightBox"]
+custom_minimum_size = Vector2(7, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.063, 0.725, 0.506, 1)
+
+[node name="FooterRightStatus" type="Label" parent="UI_Layer/FooterBar/FooterRightBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.161, 0.231, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "本地 TTS 就绪"
+vertical_alignment = 1
+
+[node name="FX_CornerBrackets" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_brackets")
+
+[node name="Modal_Layer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ModalOverlay" type="ColorRect" parent="Modal_Layer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.059, 0.09, 0.165, 0.22)
+
+[node name="Center" type="CenterContainer" parent="Modal_Layer/ModalOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="Modal_Layer/ModalOverlay/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Modal_Layer/ModalOverlay/Center/ModalPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="ModalTitle" type="Label" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "TITLE"
+
+[node name="CloseX" type="Button" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox/Header"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "×"
+
+[node name="Divider" type="ColorRect" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.796, 0.835, 0.882, 1)
+
+[node name="ModalBody" type="Label" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 14
+text = "Placeholder content."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="ModalCloseBtn" type="Button" parent="Modal_Layer/ModalOverlay/Center/ModalPanel/Margin/VBox/Footer"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 12
+text = "关闭  ESC"
