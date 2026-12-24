@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.0",
+  "episode": "EP03",
+  "title": "泛型、错误流与单元测试（<T> / DivResult / mio test）",
+  "export_note": "导出打包时请在 export_presets.cfg 的 include_filter 中包含 *.json",
+  "portraits": {
+    "normal": "res://assets/title/mio_normal.png",
+    "smug": "res://assets/characters/mio_smug.png",
+    "shock": "res://assets/characters/mio_shock.png",
+    "smile": "res://assets/characters/mio_smile.png",
+    "shy_smile": "res://assets/characters/mio_shy_smile.png",
+    "proud": "res://assets/characters/mio_proud.png",
+    "praise": "res://assets/characters/mio_praise.png",
+    "annoyed": "res://assets/characters/mio_annoyed.png",
+    "tsundere": "res://assets/characters/mio_tsundere_point.png",
+    "pointing_right": "res://assets/characters/mio_pointing_right.png",
+    "thinking": "res://assets/characters/mio_thinking.png",
+    "confused": "res://assets/characters/mio_confused.png",
+    "facepalm": "res://assets/characters/mio_facepalm.png",
+    "angry_stare": "res://assets/characters/mio_angry_stare.png",
+    "shy_lookaway": "res://assets/characters/mio_shy_lookaway.png",
+    "wink": "res://assets/characters/mio_wink.png",
+    "happy_cheer": "res://assets/characters/mio_happy_cheer.png",
+    "serious": "res://assets/characters/mio_serious.png",
+    "wave": "res://assets/characters/mio_wave.png",
+    "holding_book": "res://assets/characters/mio_holding_book.png",
+    "showing_badge": "res://assets/characters/mio_showing_badge.png",
+    "no_finger": "res://assets/characters/mio_no_finger.png",
+    "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
+    "holding_box": "res://assets/characters/mio_holding_box.png",
+    "snap_ok": "res://assets/characters/mio_snap_ok.png",
+    "holding_card": "res://assets/characters/mio_holding_card.png",
+    "two_hands_choice": "res://assets/characters/mio_two_hands_choice.png",
+    "holding_clipboard": "res://assets/characters/mio_holding_clipboard.png",
+    "magnifying_glass": "res://assets/characters/mio_magnifying_glass.png",
+    "relieved_sigh": "res://assets/characters/mio_relieved_sigh.png",
+    "double_thumbs_up": "res://assets/characters/mio_double_thumbs_up.png"
+  },
+  "backgrounds": {
+    "terrace_day": "res://assets/title/bg_terrace_day.png",
+    "studio_day": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+  },
+  "nodes": [
+    {
+      "id": "ep03_1",
+      "episode": "EP03",
+      "header": "EP03-1",
+      "title": "一张模板装万物",
+      "keywords_hint": "泛型 Pair<T> 与 T: Number 约束",
+      "code_file": "ch03_01_generics.mio",
+      "initial_code": "kata Pair<T> {\n    first: T;\n    second: T;\n}\n\nwaza plus<T: Number>(left: T, right: T) -> T {\n    kaesu left + right;\n}\n\nkaku pair = Pair[int64] { second: 22, first: 20 };\nchant(pair.first + pair.second);\nchant(plus[float64](1.5, 2.5));",
+      "reference_output": [
+        "42",
+        "4"
+      ],
+      "keywords": [
+        "kata",
+        "waza",
+        "Number"
+      ],
+      "goal": "掌握泛型声明 <T>、显式实参 [T] 以及 Number 数值约束",
+      "c_mapping": "template<T> / generics -> <T> / [T]",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "Pair[int64]",
+      "next": "ep03_2",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_card",
+          "portrait": "res://assets/characters/mio_holding_card.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「欢迎来到 EP03，{player_name}！你看我手里这张空白卡片——泛型 <T> 就是先留好空位，用的时候再填上具体类型！」",
+          "tts_id": "ep03_1_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_card",
+          "portrait": "res://assets/characters/mio_holding_card.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "Pair[int64]"
+          },
+          "text": "「声明结构体和函数时用尖括号 <T>，构造或显式传参时用方括号 [T]，比如 Pair[int64] 和 plus[float64]。」",
+          "tts_id": "ep03_1_s02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "T: Number"
+          },
+          "text": "「如果函数里要做加减乘除，记得给 T 加上 Number 约束（还可以用 Integer / Signed / Float）。试着改改数字或换成 plus[int64] 再跑吧！」",
+          "tts_id": "ep03_1_s03"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "generic_compile_error",
+          "trigger": "编译错误",
+          "speaker": "Mio",
+          "expression": "magnifying_glass",
+          "portrait": "res://assets/characters/mio_magnifying_glass.png",
+          "text": "「让我拿放大镜瞧瞧——先看看控制台提示的那一行报错，确认 <T> / [T] 和类型约束对得上再跑吧。」",
+          "tts_id": "ep03_1_err_generic"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「干得漂亮！一张模板搞定整数和浮点，不用把同样的代码复制好几遍啦。」",
+          "tts_id": "ep03_1_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep03_2",
+      "episode": "EP03",
+      "header": "EP03-2",
+      "title": "把错误当值传",
+      "keywords_hint": "Ok / Err 错误流与 awase 处理",
+      "code_file": "ch03_02_result.mio",
+      "initial_code": "sentaku DivResult {\n    Ok(int64);\n    Err(string);\n}\n\nwaza divide(a: int64, b: int64) -> DivResult {\n    moshi (b == 0) {\n        kaesu DivResult.Err(\"cannot divide by zero\");\n    }\n    kaesu DivResult.Ok(a / b);\n}\n\nwaza show(res: DivResult) -> unit {\n    awase (res) {\n        baai Ok(v) { chant(v); }\n        baai Err(msg) { chant(msg); }\n    }\n}\n\nshow(divide(42, 6));\nshow(divide(42, 0));",
+      "reference_output": [
+        "7",
+        "cannot divide by zero"
+      ],
+      "keywords": [
+        "sentaku",
+        "awase",
+        "baai"
+      ],
+      "goal": "学会把可能失败的操作建模为 Ok / Err 枚举返回值，并用 awase 显式接住两条路径",
+      "c_mapping": "Result<T, E> pattern -> sentaku Ok / Err",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "divide(42, 0)",
+      "next": "ep03_3",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "two_hands_choice",
+          "portrait": "res://assets/characters/mio_two_hands_choice.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「除法遇到除数 0 怎么办？与其让程序当场崩掉，不如像我这样双手捧着两条路：成功放 Ok，失败放 Err！」",
+          "tts_id": "ep03_2_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "magnifying_glass",
+          "portrait": "res://assets/characters/mio_magnifying_glass.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "baai Err(msg)"
+          },
+          "text": "「在当前这套 v2.3 开发快照里，泛型枚举构造还会提示 E0306（无法推断类型参数），所以我们先用具体的 DivResult 演示标准 Result<T, E> 错误流。点运行看看两条路径分别打印什么吧！」",
+          "tts_id": "ep03_2_s02"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "generic_enum_infer",
+          "trigger": "触发 error[E0306]: cannot infer enum type arguments",
+          "speaker": "Mio",
+          "expression": "magnifying_glass",
+          "portrait": "res://assets/characters/mio_magnifying_glass.png",
+          "text": "「呀，撞上 error[E0306] 了！当前开发快照还不支持直接推断泛型枚举的类型参数，先像示例代码一样用具体的 DivResult 吧。」",
+          "tts_id": "ep03_2_err_e0306"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep03_2_err_generic"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "relieved_sigh",
+          "portrait": "res://assets/characters/mio_relieved_sigh.png",
+          "text": "「呼～两条路都稳稳接住啦！以后写会失败的函数，就不会再默默吞掉错误了。」",
+          "tts_id": "ep03_2_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep03_3",
+      "episode": "EP03",
+      "header": "EP03-3",
+      "title": "写给编译器的体检表",
+      "keywords_hint": "_test.mio / kiso/testing / mio test",
+      "code_file": "math_test.mio",
+      "initial_code": "yobu \"kiso/testing\";\n\nwaza test_answer() -> unit {\n    testing.expect(6 * 7 == 42, \"answer should be 42\");\n}",
+      "run_project": {
+        "mode": "test",
+        "edit_path": "math_test.mio",
+        "companion_files": {}
+      },
+      "reference_output": [
+        "PASS: test_answer"
+      ],
+      "keywords": [
+        "yobu",
+        "testing",
+        "expect"
+      ],
+      "goal": "学会编写 _test.mio 测试文件并用 mio test 验证断言",
+      "c_mapping": "unit test -> _test.mio + kiso/testing",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "6 * 7 == 42",
+      "next": "ep03_4",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_clipboard",
+          "portrait": "res://assets/characters/mio_holding_clipboard.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「程序越来越大之后，光靠眼睛看输出可不够——拿好这份体检表，我们来写一份真正的 _test.mio 单元测试！」",
+          "tts_id": "ep03_3_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_clipboard",
+          "portrait": "res://assets/characters/mio_holding_clipboard.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "test_answer"
+          },
+          "text": "「测试文件必须以 _test.mio 结尾，测试函数要以 test_ 开头、零参数、返回 unit。这一节点击运行会直接调用独立 bin/mio test 执行！」",
+          "tts_id": "ep03_3_s02"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "test_failed",
+          "trigger": "mio test 断言失败",
+          "speaker": "Mio",
+          "expression": "magnifying_glass",
+          "portrait": "res://assets/characters/mio_magnifying_glass.png",
+          "text": "「体检表有红灯啦！看看控制台里 FAIL 那一行的提示信息，修好条件再跑一次 mio test 吧。」",
+          "tts_id": "ep03_3_err_fail"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「测试编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep03_3_err_generic"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "relieved_sigh",
+          "portrait": "res://assets/characters/mio_relieved_sigh.png",
+          "text": "「绿灯通过！看到 PASS: test_answer 的那一刻是不是超安心？」",
+          "tts_id": "ep03_3_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep03_4",
+      "episode": "EP03",
+      "header": "EP03-4",
+      "title": "分包与测试综合演练",
+      "keywords_hint": "koukai + _test.mio 联合验证",
+      "code_file": "calc_test.mio",
+      "initial_code": "yobu \"kiso/testing\";\n\nwaza test_double() -> unit {\n    testing.expect(double_val(21) == 42, \"double_val(21) should be 42\");\n}",
+      "run_project": {
+        "mode": "test",
+        "edit_path": "calc_test.mio",
+        "companion_files": {
+          "calc.mio": "koukai waza double_val(x: int64) -> int64 {\n    kaesu x * 2;\n}\n"
+        }
+      },
+      "reference_output": [
+        "PASS: test_double"
+      ],
+      "keywords": [
+        "koukai",
+        "testing",
+        "expect"
+      ],
+      "goal": "把业务代码与测试文件放在同一包下，体验真实的 mio test 跨文件测试",
+      "c_mapping": "package + unit test",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "double_val(21)",
+      "file_tree": [
+        {
+          "name": "calc/",
+          "path": "calc/",
+          "kind": "dir",
+          "expanded": true,
+          "children": [
+            {
+              "name": "calc_test.mio",
+              "path": "calc/calc_test.mio",
+              "kind": "test",
+              "active": true,
+              "badge": "mio test"
+            },
+            {
+              "name": "calc.mio",
+              "path": "calc/calc.mio",
+              "kind": "readonly",
+              "badge": "koukai",
+              "preview_code": "koukai waza double_val(x: int64) -> int64 {\n    kaesu x * 2;\n}"
+            }
+          ]
+        }
+      ],
+      "next": "ep03_end",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_clipboard",
+          "portrait": "res://assets/characters/mio_holding_clipboard.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「EP03 最后一关！看左边的文件树：calc.mio 里写了业务逻辑，同目录的 calc_test.mio 负责给它做体检。」",
+          "tts_id": "ep03_4_s01",
+          "select_file": "calc/calc.mio"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "double_thumbs_up",
+          "portrait": "res://assets/characters/mio_double_thumbs_up.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "double_val(21)"
+          },
+          "text": "「切回 calc_test.mio 直接点运行！你也可以再多加一条测试函数（比如 test_zero），把整个测试包跑绿吧！」",
+          "tts_id": "ep03_4_s02",
+          "select_file": "calc/calc_test.mio"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "test_failed",
+          "trigger": "mio test 断言失败",
+          "speaker": "Mio",
+          "expression": "magnifying_glass",
+          "portrait": "res://assets/characters/mio_magnifying_glass.png",
+          "text": "「有一条测试没过呢！打开控制台看看 FAIL 的原因，改对再跑一次！」",
+          "tts_id": "ep03_4_err_fail"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep03_4_err_generic"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "double_thumbs_up",
+          "portrait": "res://assets/characters/mio_double_thumbs_up.png",
+          "text": "「全绿通过！{player_name}，从语法基础、分包导出、复合结构到泛型与单元测试，你已经把 Mio 的核心功底全部打牢啦！」",
+          "tts_id": "ep03_4_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep03_end",
+      "episode": "EP03",
+      "header": "EP03 结尾",
+      "title": "通关正反馈",
+      "code_file": "",
+      "initial_code": "",
+      "keywords": [
+        "window"
+      ],
+      "goal": "EP03 通关总结并预告 Chapter 04（原生窗口实战）",
+      "c_mapping": "",
+      "portrait": "res://assets/characters/mio_double_thumbs_up.png",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "next_chapter": "Chapter 04 —— 原生窗口（kiso/window）实战，把前面学到的全部搬上真正的应用舞台！",
+      "next_keywords_preview": "kiso/window / 事件循环",
+      "next": null,
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "double_thumbs_up",
+          "portrait": "res://assets/characters/mio_double_thumbs_up.png",
+          "slot": "center",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": false,
+            "show_file_tree": false,
+            "show_run_btn": false,
+            "show_mcp": false
+          },
+          "text": "「太厉害啦，{player_name}！EP00 到 EP03 全部通关，基础已经稳得不能再稳了！」",
+          "tts_id": "ep03_end_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "slot": "center",
+          "text": "「现在终于可以放心挑战压轴的 Chapter 04——原生窗口（kiso/window）啦！本小姐在下一章等你！」",
+          "tts_id": "ep03_end_s02"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "double_thumbs_up",
+          "portrait": "res://assets/characters/mio_double_thumbs_up.png",
+          "text": "「EP03 通关完成！{player_name}，下一章 Chapter 04 见。」",
+          "tts_id": "ep03_end_pass_01"
+        }
+      ]
+    }
+  ]
+}

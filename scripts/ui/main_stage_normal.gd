@@ -361,6 +361,7 @@ func _bind_signals() -> void:
 	_btn_modal_close.pressed.connect(func() -> void: _overlay_modal.visible = false)
 	_dialogue_panel.gui_input.connect(_on_dialogue_gui_input)
 	_file_tree_panel.file_selected.connect(_on_file_tree_selected)
+	_code_edit.text_changed.connect(_on_code_edit_text_changed)
 	_runner.output_received.connect(_on_runner_output)
 
 
@@ -631,7 +632,13 @@ func highlight_keyword_with_cursor(keyword: String) -> void:
 	_cursor.highlight_keyword(_current_section_key, keyword)
 
 
+func _on_code_edit_text_changed() -> void:
+	if not _cursor.is_typing_active():
+		_cursor.hide_cursor(0.15)
+
+
 func _on_run_pressed() -> void:
+	_cursor.hide_cursor(0.12)
 	if _is_readonly_preview:
 		_exit_readonly_preview(true)
 		_flash_autosave_indicator("● 已切回主文件并运行", LightSkyTheme.COLOR_SKY_BLUE)

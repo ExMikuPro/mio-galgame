@@ -189,6 +189,8 @@ func _build_ui() -> void:
 	var default_sections: Array[String] = [
 		"ep00_0", "ep00_1", "ep00_2", "ep00_3", "ep00_4", "ep00_end",
 		"ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep01_end",
+		"ep02_1", "ep02_2", "ep02_3", "ep02_4", "ep02_end",
+		"ep03_1", "ep03_2", "ep03_3", "ep03_4", "ep03_end",
 	]
 	set_section_buttons(default_sections, grid)
 

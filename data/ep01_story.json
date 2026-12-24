@@ -28,7 +28,13 @@
     "no_finger": "res://assets/characters/mio_no_finger.png",
     "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
     "holding_box": "res://assets/characters/mio_holding_box.png",
-    "snap_ok": "res://assets/characters/mio_snap_ok.png"
+    "snap_ok": "res://assets/characters/mio_snap_ok.png",
+    "holding_card": "res://assets/characters/mio_holding_card.png",
+    "two_hands_choice": "res://assets/characters/mio_two_hands_choice.png",
+    "holding_clipboard": "res://assets/characters/mio_holding_clipboard.png",
+    "magnifying_glass": "res://assets/characters/mio_magnifying_glass.png",
+    "relieved_sigh": "res://assets/characters/mio_relieved_sigh.png",
+    "double_thumbs_up": "res://assets/characters/mio_double_thumbs_up.png"
   },
   "backgrounds": {
     "terrace_day": "res://assets/title/bg_terrace_day.png",
@@ -1002,9 +1008,9 @@
       "c_mapping": "",
       "portrait": "res://assets/characters/mio_smile.png",
       "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
-      "next_chapter": "Chapter 02 —— 原生窗口 / kata（型）与 sentaku（選択），把更复杂的结构请上舞台！",
+      "next_chapter": "Chapter 02 —— kata（型）/ sentaku（選択）/ awase（合わせ）/ baai（場合），把复合结构请上舞台！",
       "next_keywords_preview": "kata（型）/ sentaku（選択）/ awase（合わせ）/ baai（場合）",
-      "next": null,
+      "next": "ep02_1",
       "steps": [
         {
           "speaker": "Mio",
@@ -1026,7 +1032,7 @@
           "expression": "shy_smile",
           "portrait": "res://assets/characters/mio_shy_smile.png",
           "slot": "center",
-          "text": "「……才、才没有夸你很厉害呢！只是现在你终于学会了敲开 Bunko / Kiso 标准库的大门，下一章 Chapter 02——原生窗口、kata（型）与 sentaku（選択），本小姐就勉为其难继续陪你写下去吧！」",
+          "text": "「……才、才没有夸你很厉害呢！只是现在你终于学会了敲开 Bunko / Kiso 标准库的大门，下一章 Chapter 02——kata（型）、sentaku（選択）和 awase / baai（穷举匹配），本小姐就勉为其难继续陪你打好基础吧！」",
           "tts_id": "ep01_end_s02"
         }
       ],

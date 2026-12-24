@@ -4,3 +4,5 @@
 *.tmp
 .import/
 assets/raw/
+# Bundled standalone Mio compiler binary
+bin/mio

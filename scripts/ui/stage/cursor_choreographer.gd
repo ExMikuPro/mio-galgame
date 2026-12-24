@@ -55,6 +55,22 @@ func reset_typing_state() -> void:
 	_typing_active = false
 
 
+func hide_cursor(fade_sec: float = 0.18) -> void:
+	if _cursor == null or not _cursor.visible:
+		return
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	if fade_sec <= 0.0:
+		_cursor.modulate.a = 0.0
+		_cursor.visible = false
+		return
+	_tween = _host.create_tween()
+	_tween.tween_property(_cursor, "modulate:a", 0.0, fade_sec).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void:
+		_cursor.visible = false
+	)
+
+
 func play_intro_demo(section_key: String, target_code: String = "", select_text: String = "") -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
@@ -158,6 +174,11 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 	_tween.tween_callback(func() -> void:
 		_typing_active = false
 	)
+	_tween.tween_interval(0.9)
+	_tween.tween_property(_cursor, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void:
+		_cursor.visible = false
+	)
 
 
 func finish_immediately() -> void:
@@ -249,6 +270,11 @@ func highlight_keyword(section_key: String, keyword: String) -> void:
 	_tween.tween_property(_cursor, "rotation_degrees", 0.0, 0.09)
 	_tween.parallel().tween_property(_cursor, "scale", Vector2.ONE, 0.09)
 	_tween.tween_property(_cursor, "global_position", sel_end_pos + Vector2(28.0, 26.0), 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_interval(0.9)
+	_tween.tween_property(_cursor, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void:
+		_cursor.visible = false
+	)
 
 
 ## 移动 Q 版小手指针到指定关键字（可按 line_filter 限定所在行），选中后逐字替换为 new_text。
@@ -330,5 +356,10 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 	_tween.tween_property(_cursor, "global_position", new_end_pos + Vector2(34.0, 28.0), 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(func() -> void:
 		_typing_active = false
+	)
+	_tween.tween_interval(0.9)
+	_tween.tween_property(_cursor, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void:
+		_cursor.visible = false
 	)
 	return true

@@ -24,12 +24,23 @@ func resolve_mio_binary() -> String:
 	if not _resolved_binary.is_empty() and FileAccess.file_exists(_resolved_binary):
 		return _resolved_binary
 
+	# 1. Prefer bundled standalone Mio compiler inside the game project / exported app
+	var bundled_candidates: PackedStringArray = [
+		ProjectSettings.globalize_path("res://bin/mio"),
+		OS.get_executable_path().get_base_dir().path_join("bin/mio"),
+	]
+	for bundled in bundled_candidates:
+		if not bundled.is_empty() and FileAccess.file_exists(bundled):
+			_resolved_binary = bundled
+			return _resolved_binary
+
+	# 2. Fallback to system-installed Mio binaries
 	for candidate in CANDIDATE_BINARIES:
 		if FileAccess.file_exists(candidate):
 			_resolved_binary = candidate
 			return _resolved_binary
 
-	# Fallback: try PATH lookup via `which mio`
+	# 3. Fallback: try PATH lookup via `which mio`
 	var probe_out: Array = []
 	var code: int = OS.execute("/usr/bin/which", PackedStringArray(["mio"]), probe_out, false, false)
 	if code == 0 and not probe_out.is_empty():
@@ -154,6 +165,72 @@ func run_project(entry_rel: String, files: Dictionary, mio_binary: String = "") 
 		outputs = lines
 	else:
 		errors = lines if not lines.is_empty() else ["[MioRunner] 编译或运行失败（exit_code=%d）" % exit_code]
+
+	return {
+		"found": true,
+		"ok": exit_code == 0,
+		"exit_code": exit_code,
+		"outputs": outputs,
+		"errors": errors,
+		"raw": combined,
+		"binary": bin,
+	}
+
+
+func run_test_project(files: Dictionary, mio_binary: String = "") -> Dictionary:
+	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
+	if bin.is_empty():
+		return {
+			"found": false,
+			"ok": false,
+			"exit_code": -1,
+			"outputs": [] as Array[String],
+			"errors": ["[MioRunner] 未找到独立 mio 编译器（res://bin/mio 或系统 PATH）"] as Array[String],
+			"raw": "",
+			"binary": "",
+		}
+
+	var base_virtual: String = "user://tmp_stage_test"
+	var base_abs: String = ProjectSettings.globalize_path(base_virtual)
+	_remove_dir_recursive(base_abs)
+	DirAccess.make_dir_recursive_absolute(base_abs)
+
+	for raw_rel in files.keys():
+		var rel: String = str(raw_rel).trim_prefix("/")
+		var target_abs: String = base_abs.path_join(rel)
+		DirAccess.make_dir_recursive_absolute(target_abs.get_base_dir())
+		var wf := FileAccess.open(target_abs, FileAccess.WRITE)
+		if wf == null:
+			return {
+				"found": true,
+				"ok": false,
+				"exit_code": -1,
+				"outputs": [] as Array[String],
+				"errors": ["[MioRunner] 无法写入临时测试文件：%s" % rel] as Array[String],
+				"raw": "",
+				"binary": bin,
+			}
+		wf.store_string(str(files[raw_rel]))
+		wf.close()
+
+	var exec_out: Array = []
+	var exit_code: int = OS.execute(bin, PackedStringArray(["test", base_abs]), exec_out, true, false)
+
+	var combined: String = ""
+	if not exec_out.is_empty():
+		combined = str(exec_out[0]).replace("\r\n", "\n")
+
+	var lines: Array[String] = []
+	for ln in combined.split("\n"):
+		if not ln.is_empty():
+			lines.append(ln)
+
+	var outputs: Array[String] = []
+	var errors: Array[String] = []
+	if exit_code == 0:
+		outputs = lines
+	else:
+		errors = lines if not lines.is_empty() else ["[MioRunner] 测试失败（exit_code=%d）" % exit_code]
 
 	return {
 		"found": true,

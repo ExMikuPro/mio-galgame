@@ -1,0 +1,627 @@
+{
+  "schema_version": "1.0",
+  "episode": "EP02",
+  "title": "复合类型与穷举（kata / sentaku / awase / baai）",
+  "export_note": "导出打包时请在 export_presets.cfg 的 include_filter 中包含 *.json",
+  "portraits": {
+    "normal": "res://assets/title/mio_normal.png",
+    "smug": "res://assets/characters/mio_smug.png",
+    "shock": "res://assets/characters/mio_shock.png",
+    "smile": "res://assets/characters/mio_smile.png",
+    "shy_smile": "res://assets/characters/mio_shy_smile.png",
+    "proud": "res://assets/characters/mio_proud.png",
+    "praise": "res://assets/characters/mio_praise.png",
+    "annoyed": "res://assets/characters/mio_annoyed.png",
+    "tsundere": "res://assets/characters/mio_tsundere_point.png",
+    "pointing_right": "res://assets/characters/mio_pointing_right.png",
+    "thinking": "res://assets/characters/mio_thinking.png",
+    "confused": "res://assets/characters/mio_confused.png",
+    "facepalm": "res://assets/characters/mio_facepalm.png",
+    "angry_stare": "res://assets/characters/mio_angry_stare.png",
+    "shy_lookaway": "res://assets/characters/mio_shy_lookaway.png",
+    "wink": "res://assets/characters/mio_wink.png",
+    "happy_cheer": "res://assets/characters/mio_happy_cheer.png",
+    "serious": "res://assets/characters/mio_serious.png",
+    "wave": "res://assets/characters/mio_wave.png",
+    "holding_book": "res://assets/characters/mio_holding_book.png",
+    "showing_badge": "res://assets/characters/mio_showing_badge.png",
+    "no_finger": "res://assets/characters/mio_no_finger.png",
+    "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
+    "holding_box": "res://assets/characters/mio_holding_box.png",
+    "snap_ok": "res://assets/characters/mio_snap_ok.png",
+    "holding_card": "res://assets/characters/mio_holding_card.png",
+    "two_hands_choice": "res://assets/characters/mio_two_hands_choice.png",
+    "holding_clipboard": "res://assets/characters/mio_holding_clipboard.png",
+    "magnifying_glass": "res://assets/characters/mio_magnifying_glass.png",
+    "relieved_sigh": "res://assets/characters/mio_relieved_sigh.png",
+    "double_thumbs_up": "res://assets/characters/mio_double_thumbs_up.png"
+  },
+  "backgrounds": {
+    "terrace_day": "res://assets/title/bg_terrace_day.png",
+    "studio_day": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+  },
+  "nodes": [
+    {
+      "id": "ep02_1",
+      "episode": "EP02",
+      "header": "EP02-1",
+      "title": "给数据装上外壳",
+      "keywords_hint": "kata（型） 结构体与字段不可改",
+      "code_file": "ch02_01_kata.mio",
+      "initial_code": "kata Point {\n    x: int64;\n    y: int64;\n}\n\nkaku p = Point { y: 4, x: 3 };\nchant(p.x + p.y);",
+      "reference_output": [
+        "7"
+      ],
+      "keywords": [
+        "kata"
+      ],
+      "goal": "学会用 kata（型）声明结构体（首字母 ASCII 大写），理解按名任意顺序构造与已有字段不可重新赋值",
+      "c_mapping": "struct -> kata",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "y: 4, x: 3",
+      "next": "ep02_2",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "wave",
+          "portrait": "res://assets/characters/mio_wave.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「欢迎来到 EP02，{player_name}！这一章咱们先不碰复杂的窗口界面，老老实实把复合数据结构打扎实。」",
+          "tts_id": "ep02_1_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "kata Point"
+          },
+          "text": "「看第 1 行！kata（型）就是结构体——注意用户类型名必须以 ASCII 大写字母开头，字段之间用分号或逗号隔开。」",
+          "tts_id": "ep02_1_s02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "y: 4, x: 3"
+          },
+          "text": "「构造的时候可以按字段名随便换顺序（比如先写 y 再写 x），但不能缺、不能重、也不能多写；而且已有字段不能通过 p.x = 10; 直接改写哦。」",
+          "tts_id": "ep02_1_s03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "y: 4, x: 3"
+          },
+          "text": "「试着把 x 或 y 的数字换成别的整数（也可以先偷偷写一句 p.x = 10; 看看编译器怎么拦你），再点运行吧！」",
+          "tts_id": "ep02_1_s04"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "field_mutate_syntax",
+          "trigger": "尝试直接给结构体字段赋值（如 p.x = 10;）触发 E0101",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「抓到啦！Mio 里的 kata 字段不能直接赋值改写，编译器直接报 error[E0101] 了。想换值就重新构造一个 Point 吧！」",
+          "tts_id": "ep02_1_err_mutate"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep02_1_err_generic"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「行，改完点运行看看新的坐标和。」",
+          "tts_id": "ep02_1_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「看看第 6 行的 Point { y: 4, x: 3 }，换掉其中一个数字就行。」",
+            "tts_id": "ep02_1_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「记住：kata 类型名首字母必须大写，且构造后字段不可重新赋值。」",
+            "tts_id": "ep02_1_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「把第 6 行改成 kaku p = Point { y: 10, x: 5 }; 再点运行！」",
+            "tts_id": "ep02_1_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「漂亮！把相关的字段装进一个 kata，代码一下就清爽多了。」",
+          "tts_id": "ep02_1_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep02_2",
+      "episode": "EP02",
+      "header": "EP02-2",
+      "title": "只有这几种可能",
+      "keywords_hint": "sentaku（選択） 枚举与带数据变体",
+      "code_file": "ch02_02_sentaku.mio",
+      "initial_code": "sentaku Signal {\n    Idle;\n    Ping(int64);\n}\n\nkaku s: Signal = Signal.Ping(42);\nawase (s) {\n    baai Idle { chant(\"idle\"); }\n    baai Ping(n) { chant(n); }\n}",
+      "reference_output": [
+        "42"
+      ],
+      "keywords": [
+        "sentaku",
+        "awase",
+        "baai"
+      ],
+      "goal": "学会用 sentaku（選択）定义无数据与带数据的枚举变体，并用 Signal.Variant(...) 构造",
+      "c_mapping": "enum / tagged union -> sentaku",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "Signal.Ping(42)",
+      "next": "ep02_3",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_box",
+          "portrait": "res://assets/characters/mio_holding_box.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「如果一个值只可能是有限几种状态，用一堆零散的字符串或数字太容易写错啦——这时候该请出 sentaku（選択）！」",
+          "tts_id": "ep02_2_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "Ping(int64)"
+          },
+          "text": "「sentaku 的变体既可以不带数据（Idle），也可以自带数据（Ping(int64)）。构造无参变体时也要带括号哦，比如 Signal.Idle()。」",
+          "tts_id": "ep02_2_s02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "Signal.Ping(42)"
+          },
+          "text": "「把 Signal.Ping(42) 换成别的整数，或者改成 Signal.Idle()，跑一次看看结果！」",
+          "tts_id": "ep02_2_s03"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep02_2_err_generic"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「嗯，无参变体记得写括号 Signal.Idle()。」",
+          "tts_id": "ep02_2_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「改改第 6 行 Signal.Ping(42) 括号里的数字就行。」",
+            "tts_id": "ep02_2_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「Ping 带着一个 int64，Idle 不带数据；构造都要写括号。」",
+            "tts_id": "ep02_2_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「把第 6 行改成 kaku s: Signal = Signal.Idle(); 再点运行！」",
+            "tts_id": "ep02_2_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「不错嘛！接下来看看，如果新增了一个状态却忘了处理，编译器会怎么提醒你。」",
+          "tts_id": "ep02_2_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep02_3",
+      "episode": "EP02",
+      "header": "EP02-3",
+      "title": "漏掉一条就拦下来",
+      "keywords_hint": "awase（合わせ） / baai（場合） 穷举匹配",
+      "code_file": "ch02_03_awase.mio",
+      "initial_code": "sentaku Signal {\n    Idle;\n    Ping(int64);\n    Reset;\n}\n\nkaku s: Signal = Signal.Reset();\nawase (s) {\n    baai Idle { chant(\"idle\"); }\n    baai Ping(n) { chant(n); }\n}",
+      "reference_output": [
+        "reset"
+      ],
+      "keywords": [
+        "awase",
+        "baai"
+      ],
+      "goal": "体验 awase 的穷举检查：缺失 Reset 分支时会真实触发 error[E0311]: Reset，亲手补齐 baai Reset 分支",
+      "c_mapping": "match / switch -> awase / baai",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "awase (s)",
+      "next": "ep02_4",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「我刚在 Signal 里加了一个新变体 Reset，但故意没在下面的 awase (s) 里写它的 baai 分支。」",
+          "tts_id": "ep02_3_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "awase (s)"
+          },
+          "text": "「不信你现在就点运行！编译器会当场报 error[E0311]: Reset 把你拦下来——自己补上 baai Reset { chant(\"reset\"); } 再跑吧！」",
+          "tts_id": "ep02_3_s02"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "missing_baai",
+          "trigger": "awase 漏掉某个 sentaku 变体（error[E0311]）",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「抓个正着！编译器报 error[E0311]: Reset 了——awase 必须把所有变体都覆盖到，不能漏、也不能重哦！」",
+          "tts_id": "ep02_3_err_exhaustive"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep02_3_err_generic"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「嗯，在 awase 大括号里加上 Reset 的 baai 分支就行。」",
+          "tts_id": "ep02_3_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「Signal 有 Idle、Ping、Reset 三个变体，但 awase 里只写了前两个。」",
+            "tts_id": "ep02_3_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「Reset 不带数据，写法和 baai Idle 一样。」",
+            "tts_id": "ep02_3_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「在 baai Ping(n) 下面加一行：baai Reset { chant(\"reset\"); } 再点运行！」",
+            "tts_id": "ep02_3_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "happy_cheer",
+          "portrait": "res://assets/characters/mio_happy_cheer.png",
+          "text": "「太稳了！以后不管加多少种状态，只要有漏写的分支，编译器都会第一时间替你兜底！」",
+          "tts_id": "ep02_3_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep02_4",
+      "episode": "EP02",
+      "header": "EP02-4",
+      "title": "共享集合与可空查表",
+      "keywords_hint": "[]T / kiso/array / Map<K, V>",
+      "code_file": "ch02_04_collections.mio",
+      "initial_code": "yobu \"kiso/array\";\n\nkaku nums = [10, 20];\narray.push(nums, 30);\nchant(len(nums));\n\nkaku scores = Map[string, int64]();\nscores[\"Mio\"] = 99;\nkaku s = scores[\"Mio\"];\nmoshi (s != mu) {\n    chant(s);\n}",
+      "reference_output": [
+        "3",
+        "99"
+      ],
+      "keywords": [
+        "yobu",
+        "array",
+        "len",
+        "Map",
+        "moshi",
+        "mu"
+      ],
+      "goal": "掌握 []T 数组与 kiso/array、Map<K, V> 的读写，理解 Map 查表返回可空 V? 需先用 moshi (s != mu) 收窄（直接 chant 会触发 E0303）",
+      "c_mapping": "Vec / HashMap -> []T / Map<K, V>",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "scores[\"Mio\"]",
+      "next": "ep02_end",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": false,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「EP02 最后一节！聊聊每天都会用到的两种集合：同质数组 []T，和键值表 Map<K, V>。」",
+          "tts_id": "ep02_4_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "array.push"
+          },
+          "text": "「数组用 array.push 动态追加，内置 len(nums) 只接受数组。记住：数组和 Map 赋值或传参都是共享引用！」",
+          "tts_id": "ep02_4_s02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_box",
+          "portrait": "res://assets/characters/mio_holding_box.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "s != mu"
+          },
+          "text": "「Map 查表可能找不到键，所以返回的是可空类型 V?——如果直接 chant(scores[\"Mio\"])，编译器会报 error[E0303]，必须先用 moshi (s != mu) 收窄！」",
+          "tts_id": "ep02_4_s03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "scores[\"Mio\"]"
+          },
+          "text": "「试着再往 nums 里 push 一个数，或者把 Map 的分数改掉（也可以试试查一个不存在的键），跑一次看看吧！」",
+          "tts_id": "ep02_4_s04"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "chant_nullable",
+          "trigger": "未收窄直接 chant 可空值（error[E0303]）",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「抓到啦！Map 查表出来的是 int64?（可能为 mu），直接传给 chant 会触发 error[E0303]！先用 moshi (s != mu) 收窄再输出哦。」",
+          "tts_id": "ep02_4_err_nullable"
+        },
+        {
+          "id": "generic_compile_error",
+          "trigger": "其他编译错误",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "tts_id": "ep02_4_err_generic"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「去吧，记得先收窄再输出。」",
+          "tts_id": "ep02_4_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「试试改改第 8 行的 99，或者再写一行 array.push(nums, 40);。」",
+            "tts_id": "ep02_4_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「Map[string, int64] 读取返回 int64?，缺键时等于 mu。」",
+            "tts_id": "ep02_4_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「把第 8 行的 99 改成 100，再点右上角运行看看输出！」",
+            "tts_id": "ep02_4_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "happy_cheer",
+          "portrait": "res://assets/characters/mio_happy_cheer.png",
+          "text": "「太棒了，{player_name}！kata、sentaku、awase / baai 再加上 []T 和 Map，EP02 全部通关！」",
+          "tts_id": "ep02_4_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep02_end",
+      "episode": "EP02",
+      "header": "EP02 结尾",
+      "title": "通关正反馈",
+      "code_file": "",
+      "initial_code": "",
+      "keywords": [
+        "kata",
+        "sentaku",
+        "awase",
+        "baai"
+      ],
+      "goal": "EP02 通关总结并预告 Chapter 03",
+      "c_mapping": "",
+      "portrait": "res://assets/characters/mio_smile.png",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "next_chapter": "Chapter 03 —— 泛型、错误流与 _test.mio 实战测试，把前面学到的全部串起来！",
+      "next_keywords_preview": "Pair<T> / Result<T, E> / mio test",
+      "next": "ep03_1",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "slot": "center",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": false,
+            "show_file_tree": false,
+            "show_run_btn": false,
+            "show_mcp": false
+          },
+          "text": "「哼哼～现在你不仅会写函数和分包，还能用 kata 和 sentaku 把现实世界的状态装得整整齐齐了！」",
+          "tts_id": "ep02_end_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "slot": "center",
+          "text": "「下一章 Chapter 03，我们就把泛型、Result<T, E> 和 _test.mio 实战测试串起来——等基础再稳一点，再一起去挑战原生窗口吧！」",
+          "tts_id": "ep02_end_s02"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「EP02 通关完成！{player_name}，下一章 Chapter 03 见。」",
+          "tts_id": "ep02_end_pass_01"
+        }
+      ]
+    }
+  ]
+}

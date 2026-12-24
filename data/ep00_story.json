@@ -28,7 +28,13 @@
     "no_finger": "res://assets/characters/mio_no_finger.png",
     "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
     "holding_box": "res://assets/characters/mio_holding_box.png",
-    "snap_ok": "res://assets/characters/mio_snap_ok.png"
+    "snap_ok": "res://assets/characters/mio_snap_ok.png",
+    "holding_card": "res://assets/characters/mio_holding_card.png",
+    "two_hands_choice": "res://assets/characters/mio_two_hands_choice.png",
+    "holding_clipboard": "res://assets/characters/mio_holding_clipboard.png",
+    "magnifying_glass": "res://assets/characters/mio_magnifying_glass.png",
+    "relieved_sigh": "res://assets/characters/mio_relieved_sigh.png",
+    "double_thumbs_up": "res://assets/characters/mio_double_thumbs_up.png"
   },
   "nodes": [
     {

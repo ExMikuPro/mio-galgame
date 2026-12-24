@@ -10,9 +10,13 @@ extends RefCounted
 
 const DEFAULT_SCRIPT_PATH: String = "res://data/ep00_story.json"
 const EP01_SCRIPT_PATH: String = "res://data/ep01_story.json"
+const EP02_SCRIPT_PATH: String = "res://data/ep02_story.json"
+const EP03_SCRIPT_PATH: String = "res://data/ep03_story.json"
 const ALL_SCRIPT_PATHS: Array[String] = [
 	DEFAULT_SCRIPT_PATH,
 	EP01_SCRIPT_PATH,
+	EP02_SCRIPT_PATH,
+	EP03_SCRIPT_PATH,
 ]
 
 const DEFAULT_PORTRAITS: Dictionary = {

@@ -15,14 +15,19 @@ static func evaluate(runner: MioRunner, src: String, project_cfg: Dictionary = {
 	for k in bool_vars.keys():
 		vars[k] = bool_vars[k]
 	var run_res: Dictionary = {}
-	if not project_cfg.is_empty() and project_cfg.has("entry") and project_cfg.has("edit_path"):
+	if not project_cfg.is_empty() and project_cfg.has("edit_path"):
 		var files: Dictionary = {}
 		var companions: Variant = project_cfg.get("companion_files", {})
 		if companions is Dictionary:
 			for ck in (companions as Dictionary).keys():
 				files[str(ck)] = str((companions as Dictionary)[ck])
 		files[str(project_cfg["edit_path"])] = src
-		run_res = runner.run_project(str(project_cfg["entry"]), files)
+		if str(project_cfg.get("mode", "run")) == "test":
+			run_res = runner.run_test_project(files)
+		elif project_cfg.has("entry"):
+			run_res = runner.run_project(str(project_cfg["entry"]), files)
+		else:
+			run_res = runner.run_source(src)
 	else:
 		run_res = runner.run_source(src)
 	var used_real_compiler: bool = bool(run_res.get("found", false))
@@ -395,6 +400,22 @@ static func pick_error_feedback(
 				picked = parser.get_fail_branch(section_key, "parse_int_type_mismatch", story_vars)
 			if picked.is_empty():
 				picked = parser.get_fail_branch(section_key, "type_mismatch", story_vars)
+	if section_key.begins_with("ep02_"):
+		if picked.is_empty() and err_text.contains("E0101") and section_key == "ep02_1":
+			picked = parser.get_fail_branch(section_key, "field_mutate_syntax", story_vars)
+		if picked.is_empty() and err_text.contains("E0311") and section_key == "ep02_3":
+			picked = parser.get_fail_branch(section_key, "missing_baai", story_vars)
+		if picked.is_empty() and err_text.contains("E0303") and section_key == "ep02_4":
+			picked = parser.get_fail_branch(section_key, "chant_nullable", story_vars)
+		if picked.is_empty():
+			picked = parser.get_fail_branch(section_key, "generic_compile_error", story_vars)
+	if section_key.begins_with("ep03_"):
+		if picked.is_empty() and err_text.contains("E0306"):
+			picked = parser.get_fail_branch(section_key, "generic_enum_infer", story_vars)
+		if picked.is_empty() and (err_text.contains("FAIL:") or err_text.contains("failed")):
+			picked = parser.get_fail_branch(section_key, "test_failed", story_vars)
+		if picked.is_empty():
+			picked = parser.get_fail_branch(section_key, "generic_compile_error", story_vars)
 	if picked.is_empty() and (err_text.contains("teisu 常量") or err_text.contains("constant") or err_text.contains("immutable") or err_text.contains("cannot assign") or err_text.contains("reassign") or (src.contains("teisu call_mio") and src.count("call_mio =") >= 2)):
 		picked = parser.get_fail_branch(section_key, "reassign_teisu", story_vars)
 	if picked.is_empty() and (src.contains("let ") or src.contains("const ") or src.contains("printf") or src.contains("console.log")):
