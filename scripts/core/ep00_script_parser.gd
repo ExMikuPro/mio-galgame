@@ -9,6 +9,11 @@ extends RefCounted
 ## （`docs/EP00_Script_v0.2.txt` 仅作为纯文字草稿归档，运行时不再读取 .txt。）
 
 const DEFAULT_SCRIPT_PATH: String = "res://data/ep00_story.json"
+const EP01_SCRIPT_PATH: String = "res://data/ep01_story.json"
+const ALL_SCRIPT_PATHS: Array[String] = [
+	DEFAULT_SCRIPT_PATH,
+	EP01_SCRIPT_PATH,
+]
 
 const DEFAULT_PORTRAITS: Dictionary = {
 	"normal": "res://assets/title/mio_normal.png",
@@ -37,6 +42,36 @@ static func load_default() -> EP00ScriptParser:
 	var parser := EP00ScriptParser.new()
 	parser.load_from_path(DEFAULT_SCRIPT_PATH)
 	return parser
+
+
+static func load_all_episodes() -> EP00ScriptParser:
+	var parser := EP00ScriptParser.new()
+	parser.load_from_paths(ALL_SCRIPT_PATHS)
+	return parser
+
+
+func load_from_paths(paths: Array[String]) -> bool:
+	var any_loaded: bool = false
+	for i in range(paths.size()):
+		var p: String = paths[i]
+		if i == 0:
+			any_loaded = load_from_path(p) or any_loaded
+		elif FileAccess.file_exists(p):
+			any_loaded = merge_from_path(p) or any_loaded
+	return any_loaded
+
+
+func merge_from_path(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		push_warning("[EP00ScriptParser] Story JSON file not found for merge: %s" % path)
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_warning("[EP00ScriptParser] Failed to open story JSON file for merge: %s (err=%d)" % [path, FileAccess.get_open_error()])
+		return false
+	var raw_text: String = file.get_as_text()
+	file.close()
+	return _parse_json_text_internal(raw_text, path, true)
 
 
 func load_from_path(path: String = DEFAULT_SCRIPT_PATH) -> bool:
@@ -68,27 +103,34 @@ func load_from_path(path: String = DEFAULT_SCRIPT_PATH) -> bool:
 
 
 func parse_json_text(raw_text: String) -> bool:
-	story_meta.clear()
-	portraits = DEFAULT_PORTRAITS.duplicate()
-	backgrounds.clear()
-	nodes.clear()
-	sections.clear()
-	node_order.clear()
-	loaded = false
+	return _parse_json_text_internal(raw_text, source_path, false)
+
+
+func _parse_json_text_internal(raw_text: String, path_label: String, merge_mode: bool) -> bool:
+	if not merge_mode:
+		story_meta.clear()
+		portraits = DEFAULT_PORTRAITS.duplicate()
+		backgrounds.clear()
+		nodes.clear()
+		sections.clear()
+		node_order.clear()
+		loaded = false
 	last_error = ""
 
 	var parsed: Variant = JSON.parse_string(raw_text)
 	if parsed == null or not (parsed is Dictionary):
-		last_error = "Invalid JSON root in %s (expected Dictionary)" % source_path
+		last_error = "Invalid JSON root in %s (expected Dictionary)" % path_label
 		push_warning("[EP00ScriptParser] %s" % last_error)
 		return false
 
 	var root: Dictionary = parsed
-	story_meta = {
-		"schema_version": str(root.get("schema_version", "1.0")),
-		"episode": str(root.get("episode", "EP00")),
-		"title": str(root.get("title", "")),
-	}
+	var file_episode: String = str(root.get("episode", "EP00"))
+	if not merge_mode:
+		story_meta = {
+			"schema_version": str(root.get("schema_version", "1.0")),
+			"episode": file_episode,
+			"title": str(root.get("title", "")),
+		}
 
 	if root.has("portraits") and root["portraits"] is Dictionary:
 		for k in (root["portraits"] as Dictionary).keys():
@@ -99,30 +141,31 @@ func parse_json_text(raw_text: String) -> bool:
 
 	var raw_nodes: Variant = root.get("nodes", null)
 	if raw_nodes == null or not (raw_nodes is Array):
-		last_error = "Missing or invalid 'nodes' array in %s" % source_path
+		last_error = "Missing or invalid 'nodes' array in %s" % path_label
 		push_warning("[EP00ScriptParser] %s" % last_error)
 		return false
 
 	for idx in range((raw_nodes as Array).size()):
 		var item: Variant = (raw_nodes as Array)[idx]
 		if not (item is Dictionary):
-			push_warning("[EP00ScriptParser] nodes[%d] is not a Dictionary in %s, skipping." % [idx, source_path])
+			push_warning("[EP00ScriptParser] nodes[%d] is not a Dictionary in %s, skipping." % [idx, path_label])
 			continue
 		var raw_node: Dictionary = item
 		var nid: String = str(raw_node.get("id", "")).strip_edges()
 		if nid.is_empty():
-			push_warning("[EP00ScriptParser] nodes[%d] missing 'id' in %s, skipping." % [idx, source_path])
+			push_warning("[EP00ScriptParser] nodes[%d] missing 'id' in %s, skipping." % [idx, path_label])
 			continue
-		var norm: Dictionary = _normalize_node(raw_node, nid)
+		var norm: Dictionary = _normalize_node(raw_node, nid, file_episode)
 		nodes[nid] = norm
 		sections[nid] = norm
-		node_order.append(nid)
+		if not node_order.has(nid):
+			node_order.append(nid)
 
 	loaded = true
 	return true
 
 
-func _normalize_node(raw: Dictionary, nid: String) -> Dictionary:
+func _normalize_node(raw: Dictionary, nid: String, default_episode: String = "EP00") -> Dictionary:
 	if not raw.has("title"):
 		push_warning("[EP00ScriptParser] Node '%s' missing 'title', falling back to id." % nid)
 	if not raw.has("steps"):
@@ -219,17 +262,16 @@ func _normalize_node(raw: Dictionary, nid: String) -> Dictionary:
 				var d: Dictionary = fb
 				var expr: String = str(d.get("expression", "annoyed"))
 				var text: String = str(d.get("text", d.get("dialogue", "")))
-				var entry := {
-					"id": str(d.get("id", "")),
-					"when": str(d.get("when", "")),
-					"trigger": str(d.get("trigger", "")),
-					"speaker": str(d.get("speaker", "Mio")),
-					"expression": expr,
-					"portrait": str(d.get("portrait", get_portrait_path(expr))),
-					"text": text,
-					"dialogue": text,
-					"tts_id": str(d.get("tts_id", "")),
-				}
+				var entry := d.duplicate(true)
+				entry["id"] = str(d.get("id", ""))
+				entry["when"] = str(d.get("when", ""))
+				entry["trigger"] = str(d.get("trigger", ""))
+				entry["speaker"] = str(d.get("speaker", "Mio"))
+				entry["expression"] = expr
+				entry["portrait"] = str(d.get("portrait", get_portrait_path(expr)))
+				entry["text"] = text
+				entry["dialogue"] = text
+				entry["tts_id"] = str(d.get("tts_id", ""))
 				fail_branches.append(entry)
 				errors_compat.append(entry)
 
@@ -307,9 +349,10 @@ func _normalize_node(raw: Dictionary, nid: String) -> Dictionary:
 	var next_val: Variant = raw.get("next", null)
 	var next_id_str: String = "" if next_val == null else str(next_val)
 
-	return {
+	var norm_node := {
 		"id": nid,
 		"key": nid,
+		"episode": str(raw.get("episode", default_episode)),
 		"header": str(raw.get("header", nid.to_upper())),
 		"title": str(raw.get("title", nid)),
 		"full_title": "%s %s" % [str(raw.get("header", nid)), str(raw.get("title", nid))],
@@ -340,6 +383,12 @@ func _normalize_node(raw: Dictionary, nid: String) -> Dictionary:
 		"pass_feedback_autofix": pass_feedback_autofix,
 		"pass_lines": pass_feedback,
 	}
+	# Preserve any extra custom fields declared in JSON (e.g. nudge_keyword)
+	for rk in raw.keys():
+		var rks: String = str(rk)
+		if not norm_node.has(rks):
+			norm_node[rks] = raw[rk]
+	return norm_node
 
 
 ## 按顺序解析 step 的可选字段：若当前 step 未声明，则继承上一句状态。
@@ -353,6 +402,7 @@ func _resolve_step_inheritance(raw_steps: Array, nid: String, initial_bg: String
 	var state_scale: float = 1.0
 	var state_ui: Dictionary = {
 		"show_editor": true,
+		"show_file_tree": false,
 		"show_run_btn": true,
 		"show_mcp": false,
 	}
@@ -417,6 +467,10 @@ func _resolve_step_inheritance(raw_steps: Array, nid: String, initial_bg: String
 		}
 		if s.has("cursor_action") and s["cursor_action"] is Dictionary:
 			resolved["cursor_action"] = (s["cursor_action"] as Dictionary).duplicate(true)
+		if s.has("select_file"):
+			resolved["select_file"] = str(s["select_file"])
+		if s.has("demo_console") and s["demo_console"] is Dictionary:
+			resolved["demo_console"] = (s["demo_console"] as Dictionary).duplicate(true)
 		result.append(resolved)
 
 	return result
@@ -677,14 +731,16 @@ func resolve_node_content(node_meta: Dictionary) -> Dictionary:
 				out["portrait"] = str(m_lines[0].get("portrait", ""))
 			out["tag"] = end_expr
 			out["subtitle"] = end_expr
-			out["condition"] = "EP00-1 ~ EP00-4"
+			var ep_label: String = str(sec.get("episode", "EP00"))
+			out["condition"] = "%s-1 ~ %s-4" % [ep_label, ep_label]
 
 		"locked":
-			out["title"] = "Chapter 01"
+			out["title"] = str(node_meta.get("title", "Chapter 02"))
 			var next_ch: String = str(sec.get("next_chapter", ""))
 			out["subtitle"] = next_ch if not next_ch.is_empty() else "LOCKED"
 			out["dialogue"] = next_ch
-			out["condition"] = "LOCKED · 需先完成 EP00"
+			var req_ep: String = str(node_meta.get("requires_ep", "EP01"))
+			out["condition"] = "LOCKED · 需先完成 %s" % req_ep
 			out["tag"] = "LOCKED"
 
 	return out

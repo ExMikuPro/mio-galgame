@@ -1,0 +1,1044 @@
+{
+  "schema_version": "1.0",
+  "episode": "EP01",
+  "title": "包引入与可见性（Bunko / Kiso · yobu & koukai）",
+  "export_note": "导出打包时请在 export_presets.cfg 的 include_filter 中包含 *.json",
+  "portraits": {
+    "normal": "res://assets/title/mio_normal.png",
+    "smug": "res://assets/characters/mio_smug.png",
+    "shock": "res://assets/characters/mio_shock.png",
+    "smile": "res://assets/characters/mio_smile.png",
+    "shy_smile": "res://assets/characters/mio_shy_smile.png",
+    "proud": "res://assets/characters/mio_proud.png",
+    "praise": "res://assets/characters/mio_praise.png",
+    "annoyed": "res://assets/characters/mio_annoyed.png",
+    "tsundere": "res://assets/characters/mio_tsundere_point.png",
+    "pointing_right": "res://assets/characters/mio_pointing_right.png",
+    "thinking": "res://assets/characters/mio_thinking.png",
+    "confused": "res://assets/characters/mio_confused.png",
+    "facepalm": "res://assets/characters/mio_facepalm.png",
+    "angry_stare": "res://assets/characters/mio_angry_stare.png",
+    "shy_lookaway": "res://assets/characters/mio_shy_lookaway.png",
+    "wink": "res://assets/characters/mio_wink.png",
+    "happy_cheer": "res://assets/characters/mio_happy_cheer.png",
+    "serious": "res://assets/characters/mio_serious.png",
+    "wave": "res://assets/characters/mio_wave.png",
+    "holding_book": "res://assets/characters/mio_holding_book.png",
+    "showing_badge": "res://assets/characters/mio_showing_badge.png",
+    "no_finger": "res://assets/characters/mio_no_finger.png",
+    "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
+    "holding_box": "res://assets/characters/mio_holding_box.png",
+    "snap_ok": "res://assets/characters/mio_snap_ok.png"
+  },
+  "backgrounds": {
+    "terrace_day": "res://assets/title/bg_terrace_day.png",
+    "studio_day": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg"
+  },
+  "nodes": [
+    {
+      "id": "ep01_1",
+      "episode": "EP01",
+      "header": "EP01-1",
+      "title": "敲开门",
+      "keywords_hint": "yobu（呼ぶ） 与 kiso/math",
+      "code_file": "ch01_01_yobu_math.mio",
+      "initial_code": "yobu \"kiso/math\";\n\nkaku value: float64 = 144.0;\nchant(math.sqrt(value));\nchant(math.gcd(84, 30));",
+      "reference_output": [
+        "12",
+        "6"
+      ],
+      "keywords": [
+        "yobu",
+        "math"
+      ],
+      "goal": "学会用 yobu \"kiso/math\"; 引入标准库，使用目录名限定调用 math.sqrt / math.gcd，理解 Bunko 与 Kiso 的路径规则",
+      "c_mapping": "import/include -> yobu",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "144.0",
+      "file_tree": [
+        {
+          "name": "mio-project/",
+          "path": "mio-project/",
+          "kind": "dir",
+          "expanded": true,
+          "children": [
+            {
+              "name": "ch01_01_yobu_math.mio",
+              "path": "mio-project/ch01_01_yobu_math.mio",
+              "kind": "file",
+              "active": true
+            },
+            {
+              "name": "bunko/",
+              "path": "mio-project/bunko/",
+              "kind": "dir",
+              "expanded": true,
+              "children": [
+                {
+                  "name": "kiso/",
+                  "path": "mio-project/bunko/kiso/",
+                  "kind": "dir",
+                  "expanded": true,
+                  "children": [
+                    {
+                      "name": "math/",
+                      "path": "mio-project/bunko/kiso/math/",
+                      "kind": "dir",
+                      "badge": "kiso",
+                      "expanded": true,
+                      "children": [
+                        {
+                          "name": "math.mio",
+                          "path": "kiso/math",
+                          "kind": "readonly",
+                          "badge": "kiso",
+                          "preview_code": "// 公开导入路径：yobu \"kiso/math\";\n// 注意：不要写 yobu \"bunko/kiso/math\";\n// bunko/ 只是物理根目录，kiso/ 才是公开导入路径。\n\nkoukai waza sqrt(x: float64) -> float64\nkoukai waza gcd(a: int64, b: int64) -> int64"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "ep01_2",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "wave",
+          "portrait": "res://assets/characters/mio_wave.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「欢迎来到 EP01，{player_name}！语法基础你已经拿下了，接下来我们要学会敲开标准库的大门。」",
+          "tts_id": "ep01_1_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "yobu"
+          },
+          "text": "「看第 1 行！yobu（呼ぶ）——意思是“呼叫、引入”。想借用 Kiso 标准库里的工具，就得先显式写一句 yobu \"kiso/math\";。」",
+          "tts_id": "ep01_1_s02"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "math.sqrt"
+          },
+          "text": "「导入之后，默认用目录名作为限定名——像 math.sqrt(value) 和 math.gcd(84, 30)。」",
+          "tts_id": "ep01_1_s03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "chant"
+          },
+          "text": "「至于内置的 chant 和 len，本来就在手边，不用 yobu 也能直接喊。」",
+          "tts_id": "ep01_1_s03b"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "\"kiso/math\""
+          },
+          "text": "「记住一条硬规矩：Bunko 是物理根目录，Kiso 才是公开导入路径！绝对不准写 yobu \"bunko/kiso/math\";，也不准写绝对路径或者 .. 往回退，加载器会当场把你拦在门外。」",
+          "tts_id": "ep01_1_s04",
+          "select_file": "kiso/math"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "144.0"
+          },
+          "text": "「好啦，这次本小姐可不会替你改代码哦。自己把第 3 行的 144.0 改成别的正数（或者换换 gcd 的参数），再点运行试试看！」",
+          "tts_id": "ep01_1_s05",
+          "select_file": "mio-project/ch01_01_yobu_math.mio"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "bunko_prefix",
+          "trigger": "写成 yobu \"bunko/kiso/...\"",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「停下！不准在 yobu 里写物理目录 bunko/ 前缀！公开导入路径从 kiso/ 开始，改成 yobu \"kiso/math\"; 啦！」",
+          "tts_id": "ep01_1_err_bunko"
+        },
+        {
+          "id": "bad_import_path",
+          "trigger": "使用绝对路径或 .. 回退",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「喂，你想绕到哪儿去呀？加载器严禁绝对路径和 .. 路径回退！老老实实写相对的 \"kiso/math\" 哦。」",
+          "tts_id": "ep01_1_err_path"
+        },
+        {
+          "id": "still_default_144",
+          "trigger": "未修改 144.0 或 gcd(84, 30) 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「……喂，144.0 和 (84, 30) 一个都没动嘛！光点运行可不算敲开了门哦？」",
+          "tts_id": "ep01_1_err_def_a"
+        },
+        {
+          "id": "still_default_144_followup",
+          "trigger": "未修改 144.0（追问提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把第 3 行的 144.0 换成别的正数（记得带小数点变成 float64，比如 81.0），或者改改 gcd 的两个参数，自己改完再跑！」",
+          "tts_id": "ep01_1_err_def_b"
+        },
+        {
+          "id": "still_default_144_insist",
+          "trigger": "第二次及以后仍未修改 144.0（坚持不代改）",
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_keyword": "144.0",
+          "text": "「都说了 EP01 全程本小姐绝不代改！看我的小手指针——就是第 3 行那个 144.0，快亲手换掉再点运行啦！」",
+          "tts_id": "ep01_1_err_def_insist"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「行，记得 float64 字面量要留着小数点哦，改完点运行吧。」",
+          "tts_id": "ep01_1_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「看看第 3 行的 144.0，或者第 5 行的 84, 30——至少亲手换掉其中一个数字吧。」",
+            "tts_id": "ep01_1_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「math.sqrt 需要 Float 类型，所以把 144.0 改成 256.0 或 81.0 就能看到新的平方根输出。」",
+            "tts_id": "ep01_1_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「把 kaku value: float64 = 144.0; 这一行的数字改成你喜欢的正数，再运行一次！」",
+            "tts_id": "ep01_1_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「漂亮！这样 kiso/math 就正式响应你的呼叫啦。记住：yobu \"kiso/...\"，永远不要带 bunko/。」",
+          "tts_id": "ep01_1_pass_01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「下一个问题——如果别人也想用你写的包，怎么告诉编译器哪些东西能借出去呢？我们去下一节！」",
+          "tts_id": "ep01_1_pass_02"
+        }
+      ]
+    },
+    {
+      "id": "ep01_2",
+      "episode": "EP01",
+      "header": "EP01-2",
+      "title": "亮出名牌",
+      "keywords_hint": "koukai（公開） 与包可见性",
+      "code_file": "ch01_02_koukai.mio",
+      "initial_code": "teisu version = \"v2.0.0\";\n\nwaza greet(name: string) -> unit {\n    chant(\"你好，\");\n    chant(name);\n}",
+      "run_project": {
+        "entry": "main.mio",
+        "edit_path": "greeter/ch01_02_koukai.mio",
+        "companion_files": {
+          "main.mio": "yobu \"./greeter\";\n\ngreeter.greet(\"Mio\");\n"
+        }
+      },
+      "reference_output": [
+        "你好，",
+        "Mio"
+      ],
+      "keywords": [
+        "koukai",
+        "waza",
+        "teisu"
+      ],
+      "goal": "理解包边界、子目录独立包、_test.mio 规则，并亲手为跨包调用的 greet 补上 koukai 导出修饰符以消除 error[E0205]",
+      "c_mapping": "export/pub -> koukai",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "waza greet",
+      "file_tree": [
+        {
+          "name": "main.mio",
+          "path": "main.mio",
+          "kind": "readonly",
+          "badge": "entry",
+          "preview_code": "// 运行入口：从 greeter 包外调用 greet！\n// 如果 ch01_02_koukai.mio 里的 greet 没有加 koukai，\n// 运行时会当场触发 error[E0205]: greet！\n\nyobu \"./greeter\";\n\ngreeter.greet(\"Mio\");"
+        },
+        {
+          "name": "greeter/",
+          "path": "greeter/",
+          "kind": "dir",
+          "expanded": true,
+          "children": [
+            {
+              "name": "ch01_02_koukai.mio",
+              "path": "greeter/ch01_02_koukai.mio",
+              "kind": "file",
+              "active": true
+            },
+            {
+              "name": "internal.mio",
+              "path": "greeter/internal.mio",
+              "kind": "readonly",
+              "badge": "private",
+              "preview_code": "// 同目录普通 .mio 文件属于同一个包，\n// 按文件名稳定排序一起加载。\n\n// 未加 koukai 的函数只能在 greeter 包内调用：\nwaza format_tag(name: string) -> string {\n    kaesu name;\n}"
+            },
+            {
+              "name": "helper_test.mio",
+              "path": "greeter/helper_test.mio",
+              "kind": "test",
+              "badge": "mio test",
+              "preview_code": "// 以 _test.mio 结尾的文件不会随普通构建加载，\n// 只有执行 mio test 时才会被编译运行。\n\nwaza test_greet() -> unit {\n    // greet(\"Mio\");\n}"
+            },
+            {
+              "name": "subpkg/",
+              "path": "greeter/subpkg/",
+              "kind": "dir",
+              "badge": "独立包",
+              "expanded": true,
+              "children": [
+                {
+                  "name": "util.mio",
+                  "path": "greeter/subpkg/util.mio",
+                  "kind": "readonly",
+                  "badge": "独立包",
+                  "preview_code": "// 子目录是完全独立的包，不会被父包 greeter 自动加载。\n// 如需使用这里的导出成员，必须单独 yobu 引入。\n\nkoukai waza ping() -> string {\n    kaesu \"pong\";\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "ep01_3",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「在 Mio 里，一个目录就是一个包，同目录里的普通 .mio 文件按文件名稳定排序一起加载。」",
+          "tts_id": "ep01_2_s01",
+          "select_file": "greeter/internal.mio"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "thinking",
+          "portrait": "res://assets/characters/mio_thinking.png",
+          "text": "「还有两个容易踩坑的边界：子目录是完全独立的包，不会被父包顺带装进来；结尾带 _test.mio 的文件只有 mio test 才会加载。」",
+          "tts_id": "ep01_2_s02",
+          "select_file": "greeter/helper_test.mio"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "showing_badge",
+          "portrait": "res://assets/characters/mio_showing_badge.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "greeter.greet"
+          },
+          "text": "「这次我给你搭了真正的跨包入口！看左边外面的 main.mio——它正准备从 greeter 包外调用 greeter.greet(\"Mio\")。」",
+          "tts_id": "ep01_2_s03",
+          "select_file": "main.mio"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "select_file": "greeter/internal.mio",
+          "demo_console": {
+            "status": "error",
+            "label": "演示运行（私有函数） · 编译出错 | 输出 / Console",
+            "output": "error[E0205]: format_tag\n  --> caller.mio:3:7\n   3 | chant(greeter.format_tag(\"Mio\"));\n     |       ^^^^^^^^^^^^^^^^^^"
+          },
+          "text": "「只有加上 koukai（公開）的 waza / kata / teisu 才会对外公开。如果没挂名牌，别的包一调用，编译器当场就会报 error[E0205] 把你拦在门外！」",
+          "tts_id": "ep01_2_s03a"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "select_file": "greeter/subpkg/util.mio",
+          "demo_console": {
+            "status": "ok",
+            "label": "演示运行（koukai 公开函数） · 1 行输出 | 输出 / Console",
+            "output": "pong"
+          },
+          "text": "「再换到挂了 koukai 的 ping()——一运行，终端立刻乖乖吐出 pong！这就是有没有名牌的差别！」",
+          "tts_id": "ep01_2_s03b"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "showing_badge",
+          "portrait": "res://assets/characters/mio_showing_badge.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "waza greet"
+          },
+          "text": "「回到 ch01_02_koukai.mio——第 3 行的 greet 现在还没挂名牌，直接点运行会真的报 error[E0205]: greet！不信你先跑一下，再亲手在 waza 前面补上 koukai 吧！」",
+          "tts_id": "ep01_2_s04",
+          "select_file": "greeter/ch01_02_koukai.mio",
+          "demo_console": {
+            "status": "ready",
+            "label": "输出就绪 · 等待运行 | 输出 / Console",
+            "output": ""
+          }
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "missing_koukai",
+          "trigger": "跨包调用未加 koukai 的 greet（error[E0205]: greet）",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「看！编译器真的报 error[E0205]: greet 把 main.mio 拦在门外啦！因为 greeter/ 里的 greet 还没挂 koukai 名牌！」",
+          "tts_id": "ep01_2_err_def_a"
+        },
+        {
+          "id": "missing_koukai_followup",
+          "trigger": "缺少 koukai（追问提示）",
+          "speaker": "Mio",
+          "expression": "showing_badge",
+          "portrait": "res://assets/characters/mio_showing_badge.png",
+          "text": "「在第 3 行 waza greet 前面加上 koukai 和一个空格，变成 koukai waza greet(...)，外面的 main.mio 就能看见它啦！」",
+          "tts_id": "ep01_2_err_def_b"
+        },
+        {
+          "id": "missing_koukai_insist",
+          "trigger": "第二次及以后仍未补上 koukai（坚持不代改）",
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_keyword": "waza greet",
+          "text": "「还是报 error[E0205] 呀……本小姐今天把手背在身后了，绝不替你敲！看指针指着的那行函数头，自己补上 koukai 啦！」",
+          "tts_id": "ep01_2_err_def_insist"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「嗯，就在第 3 行最前面加个 koukai 就行。」",
+          "tts_id": "ep01_2_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "smug",
+            "portrait": "res://assets/characters/mio_smug.png",
+            "text": "「盯着第 3 行开头的 waza 看——前面是不是空了一块地方？」",
+            "tts_id": "ep01_2_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「想导出函数、类型或常量，就把 koukai 写在声明最前面，例如：koukai waza greet(...)。」",
+            "tts_id": "ep01_2_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「把第 3 行改成 koukai waza greet(name: string) -> unit { 再点运行试试！」",
+            "tts_id": "ep01_2_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「亮晶晶的名牌挂好啦！以后别人 yobu 你的包，就能光明正大调用 greet 了！」",
+          "tts_id": "ep01_2_pass_01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "smile",
+          "portrait": "res://assets/characters/mio_smile.png",
+          "text": "「顺带一提，teisu 声明编译期常量不占运行时槽位；标准库包也别在顶层写副作用语句哦。」",
+          "tts_id": "ep01_2_pass_02"
+        }
+      ]
+    },
+    {
+      "id": "ep01_3",
+      "episode": "EP01",
+      "header": "EP01-3",
+      "title": "不用 + 拼字符串",
+      "keywords_hint": "kiso/string 与 StringBuilder",
+      "code_file": "ch01_03_string_builder.mio",
+      "initial_code": "yobu \"kiso/string\";\n\nkaku builder = string.new_builder();\nstring.write_string(builder, \"Mio\");\nstring.write_string(builder, \" v2.0.0\");\nchant(string.builder_string(builder));\nchant(string.byte_len(\"澪\"));",
+      "reference_output": [
+        "Mio v2.0.0",
+        "3"
+      ],
+      "keywords": [
+        "yobu",
+        "string"
+      ],
+      "goal": "学会用 kiso/string 的 StringBuilder 安全拼接字符串，理解 UTF-8 字节长度 byte_len",
+      "c_mapping": "StringBuilder -> string.new_builder()",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "\" v2.0.0\"",
+      "file_tree": [
+        {
+          "name": "mio-project/",
+          "path": "mio-project/",
+          "kind": "dir",
+          "expanded": true,
+          "children": [
+            {
+              "name": "ch01_03_string_builder.mio",
+              "path": "mio-project/ch01_03_string_builder.mio",
+              "kind": "file",
+              "active": true
+            },
+            {
+              "name": "bunko/",
+              "path": "mio-project/bunko/",
+              "kind": "dir",
+              "expanded": true,
+              "children": [
+                {
+                  "name": "kiso/",
+                  "path": "mio-project/bunko/kiso/",
+                  "kind": "dir",
+                  "expanded": true,
+                  "children": [
+                    {
+                      "name": "string/",
+                      "path": "mio-project/bunko/kiso/string/",
+                      "kind": "dir",
+                      "badge": "kiso",
+                      "expanded": true,
+                      "children": [
+                        {
+                          "name": "builder.mio",
+                          "path": "kiso/string",
+                          "kind": "readonly",
+                          "badge": "kiso",
+                          "preview_code": "// 导入路径：yobu \"kiso/string\";\n// 使用 StringBuilder 拼接字符串，避免 + 硬焊。\n\nkoukai waza new_builder() -> Builder\nkoukai waza write_string(b: Builder, s: string) -> unit\nkoukai waza builder_string(b: Builder) -> string\nkoukai waza byte_len(s: string) -> int64 // UTF-8 字节数"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "ep01_4",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「先给你提个醒：在 Mio 里，字符串可不准用 + 硬焊在一起哦！真要拼文字，正经办法是请出 kiso/string。」",
+          "tts_id": "ep01_3_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_book",
+          "portrait": "res://assets/characters/mio_holding_book.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "string.new_builder()"
+          },
+          "text": "「先用 string.new_builder() 拿一个可变缓冲，再一行行 string.write_string(...) 往里写，最后用 string.builder_string(builder) 导出独立的不可变字符串。」",
+          "tts_id": "ep01_3_s02",
+          "select_file": "kiso/string"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "thinking",
+          "portrait": "res://assets/characters/mio_thinking.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "string.byte_len"
+          },
+          "text": "「对了，顺手看第 7 行：string.byte_len(\"澪\") 算的是 UTF-8 字节长度，不是字符个数——中文「澪」占 3 个字节哦。」",
+          "tts_id": "ep01_3_s03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "\" v2.0.0\""
+          },
+          "text": "「试着把 \" v2.0.0\" 或者 \"Mio\" 改成你自己想拼接的文字，亲手改完再点运行吧！」",
+          "tts_id": "ep01_3_s04",
+          "select_file": "mio-project/ch01_03_string_builder.mio"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "string_plus_concat",
+          "trigger": "尝试使用 + 拼接字符串",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「又想偷偷用 + 焊字符串？说了不行就是不行啦！老老实实交给 string.new_builder() 和 string.write_string(...) 吧！」",
+          "tts_id": "ep01_3_err_plus"
+        },
+        {
+          "id": "still_default_str",
+          "trigger": "未改动 \"Mio\" 与 \" v2.0.0\" 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「\"Mio v2.0.0\" 是挺顺眼的，但你一个字都没改就点运行，想蒙混过关呀？」",
+          "tts_id": "ep01_3_err_def_a"
+        },
+        {
+          "id": "still_default_str_followup",
+          "trigger": "未改动默认字符串（追问提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把第 4 行的 \"Mio\" 或第 5 行的 \" v2.0.0\" 换成别的文字，再跑一次看看 Builder 的输出！」",
+          "tts_id": "ep01_3_err_def_b"
+        },
+        {
+          "id": "still_default_str_insist",
+          "trigger": "第二次及以后仍未改动默认字符串（坚持不代改）",
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_keyword": "\" v2.0.0\"",
+          "text": "「不准一直按运行啦！看指针指着的地方——把引号里的 \" v2.0.0\"（或者 \"Mio\"）改成你自己的句子再运行！」",
+          "tts_id": "ep01_3_err_def_insist"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「好呀，想拼什么随便写，记得留着双引号。」",
+          "tts_id": "ep01_3_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「第 4 行和第 5 行引号里的内容，随便改掉其中一个就行啦。」",
+            "tts_id": "ep01_3_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「比如把 string.write_string(builder, \" v2.0.0\"); 改成 string.write_string(builder, \" hello!\");。」",
+            "tts_id": "ep01_3_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「改完第 5 行引号里的内容后，直接点右上角运行看看拼接结果！」",
+            "tts_id": "ep01_3_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「哼哼，这才是 Mio 的正统拼法嘛！既不用 + 糊弄人，也不会漏算 UTF-8 字节。」",
+          "tts_id": "ep01_3_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep01_4",
+      "episode": "EP01",
+      "header": "EP01-4",
+      "title": "拆开字符串盒子",
+      "keywords_hint": "kiso/convert 与 mu 收窄联动",
+      "code_file": "ch01_04_convert.mio",
+      "initial_code": "yobu \"kiso/convert\";\n\nkaku value = convert.parse_int(\"42\");\nmoshi (value != mu) {\n    chant(value + 1);\n} sore {\n    chant(\"invalid\");\n}",
+      "reference_output": [
+        "43"
+      ],
+      "keywords": [
+        "yobu",
+        "convert",
+        "moshi",
+        "mu"
+      ],
+      "goal": "掌握 kiso/convert 的 parse_int 返回可空 T?，并与 EP00-4 的 moshi (value != mu) 收窄安全联动",
+      "c_mapping": "atoi/parse -> convert.parse_int -> T?",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "nudge_keyword": "\"42\"",
+      "file_tree": [
+        {
+          "name": "mio-project/",
+          "path": "mio-project/",
+          "kind": "dir",
+          "expanded": true,
+          "children": [
+            {
+              "name": "ch01_04_convert.mio",
+              "path": "mio-project/ch01_04_convert.mio",
+              "kind": "file",
+              "active": true
+            },
+            {
+              "name": "bunko/",
+              "path": "mio-project/bunko/",
+              "kind": "dir",
+              "expanded": true,
+              "children": [
+                {
+                  "name": "kiso/",
+                  "path": "mio-project/bunko/kiso/",
+                  "kind": "dir",
+                  "expanded": true,
+                  "children": [
+                    {
+                      "name": "convert/",
+                      "path": "mio-project/bunko/kiso/convert/",
+                      "kind": "dir",
+                      "badge": "kiso",
+                      "expanded": true,
+                      "children": [
+                        {
+                          "name": "convert.mio",
+                          "path": "kiso/convert",
+                          "kind": "readonly",
+                          "badge": "kiso",
+                          "preview_code": "// 导入路径：yobu \"kiso/convert\";\n// parse_int 严格解析十进制整数，失败或越界返回 mu。\n// 必须配合 moshi (value != mu) 收窄后使用。\n\nkoukai waza parse_int(s: string) -> int64?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "ep01_end",
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "holding_box",
+          "portrait": "res://assets/characters/mio_holding_box.png",
+          "slot": "left",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": true,
+            "show_file_tree": true,
+            "show_run_btn": true,
+            "show_mcp": false
+          },
+          "text": "「EP01 最后一关啦！把前面学过的 mu（無）和今天的标准库联动起来——请出 kiso/convert！」",
+          "tts_id": "ep01_4_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_box",
+          "portrait": "res://assets/characters/mio_holding_box.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "convert.parse_int"
+          },
+          "text": "「convert.parse_int 只接受严格的十进制整数和可选符号，不清理空白；要是越界或者写了非法字符，它会乖乖返回 mu，而不是乱抛异常。」",
+          "tts_id": "ep01_4_s02",
+          "select_file": "kiso/convert"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "value != mu"
+          },
+          "text": "「所以返回类型是可空的 int64?，必须像 EP00-4 那样先用 moshi (value != mu) 收窄，大括号里面才能放心算 value + 1！」",
+          "tts_id": "ep01_4_s03"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "holding_box",
+          "portrait": "res://assets/characters/mio_holding_box.png",
+          "cursor_action": {
+            "mode": "select_keyword",
+            "select_text": "\"42\""
+          },
+          "text": "「把第 3 行的 \"42\" 换成别的整数试试吧！当然，也可以先故意改成 \"abc\" 看看 invalid 分支有没有稳稳接住你。」",
+          "tts_id": "ep01_4_s04",
+          "select_file": "mio-project/ch01_04_convert.mio"
+        }
+      ],
+      "fail_branches": [
+        {
+          "id": "bunko_prefix",
+          "trigger": "写成 yobu \"bunko/kiso/convert\"",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「喂！又带物理目录 bunko/ 前缀啦！改成 yobu \"kiso/convert\";！」",
+          "tts_id": "ep01_4_err_bunko"
+        },
+        {
+          "id": "bad_import_path",
+          "trigger": "使用绝对路径或 .. 回退",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「不准用绝对路径或 .. 回退！老老实实写 \"kiso/convert\"。」",
+          "tts_id": "ep01_4_err_path"
+        },
+        {
+          "id": "still_default_42",
+          "trigger": "未修改 \"42\" 就直接运行",
+          "speaker": "Mio",
+          "expression": "smug",
+          "portrait": "res://assets/characters/mio_smug.png",
+          "text": "「42 确实是宇宙终极答案，但直接点运行可不算过关哦？」",
+          "tts_id": "ep01_4_err_def_a"
+        },
+        {
+          "id": "still_default_42_followup",
+          "trigger": "未修改 \"42\"（追问提示）",
+          "speaker": "Mio",
+          "expression": "pointing_right",
+          "portrait": "res://assets/characters/mio_pointing_right.png",
+          "text": "「把第 3 行引号里的 \"42\" 换成别的整数（或者先试 \"abc\" 触发 invalid 分支），自己改完再跑！」",
+          "tts_id": "ep01_4_err_def_b"
+        },
+        {
+          "id": "still_default_42_insist",
+          "trigger": "第二次及以后仍未修改 \"42\"（坚持不代改）",
+          "speaker": "Mio",
+          "expression": "arms_crossed_wait",
+          "portrait": "res://assets/characters/mio_arms_crossed_wait.png",
+          "cursor_keyword": "\"42\"",
+          "text": "「……哼，都最后一小节了还想偷懒！指针都帮你指到 \"42\" 上了，快自己换个字符串再运行啦！」",
+          "tts_id": "ep01_4_err_def_insist"
+        },
+        {
+          "id": "parse_int_type_mismatch",
+          "trigger": "convert.parse_int 传入裸数字而非字符串（E0301: string / int64）",
+          "speaker": "Mio",
+          "expression": "no_finger",
+          "portrait": "res://assets/characters/mio_no_finger.png",
+          "text": "「哎呀！convert.parse_int 要吃的是字符串，不是裸数字哦！给数字套上双引号（比如 \"23\"）再运行试试～」",
+          "tts_id": "ep01_4_err_parse_type"
+        },
+        {
+          "id": "type_mismatch",
+          "trigger": "其他类型不匹配错误（E0301）",
+          "speaker": "Mio",
+          "expression": "confused",
+          "portrait": "res://assets/characters/mio_confused.png",
+          "text": "「类型对不上啦！看看控制台里 expected/actual 提示的那一行，把类型对齐再跑一次吧。」",
+          "tts_id": "ep01_4_err_type_mismatch"
+        }
+      ],
+      "mcp_hints": {
+        "optional": true,
+        "self_label": "[我大概知道了，自己改]",
+        "self_reply": {
+          "speaker": "Mio",
+          "expression": "normal",
+          "portrait": "res://assets/title/mio_normal.png",
+          "text": "「去吧，记得把引号留着哦，整数也好 \"abc\" 也好都试试看。」",
+          "tts_id": "ep01_4_mcp_self"
+        },
+        "help_label": "[我不知道]",
+        "levels": [
+          {
+            "level": 1,
+            "name": "眼神暗示",
+            "speaker": "Mio",
+            "expression": "thinking",
+            "portrait": "res://assets/characters/mio_thinking.png",
+            "text": "「第 3 行 convert.parse_int(\"42\") 括号里的字符串，换成任意别的数字字符串试试。」",
+            "tts_id": "ep01_4_mcp_lv1"
+          },
+          {
+            "level": 2,
+            "name": "高亮解释",
+            "speaker": "Mio",
+            "expression": "normal",
+            "portrait": "res://assets/title/mio_normal.png",
+            "text": "「写成 \"99\" 会输出 100；写成 \"abc\" 会因为解析失败返回 mu，走进 sore 输出 invalid。」",
+            "tts_id": "ep01_4_mcp_lv2"
+          },
+          {
+            "level": 3,
+            "name": "位置提示",
+            "speaker": "Mio",
+            "expression": "pointing_right",
+            "portrait": "res://assets/characters/mio_pointing_right.png",
+            "text": "「直接修改第 3 行双引号里的 \"42\"，再点运行就可以了！」",
+            "tts_id": "ep01_4_mcp_lv3"
+          }
+        ]
+      },
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "happy_cheer",
+          "portrait": "res://assets/characters/mio_happy_cheer.png",
+          "text": "「干得漂亮，{player_name}！从 yobu 引包、koukai 导出、StringBuilder 拼接到 convert + mu 收窄，EP01 全部拿下！」",
+          "tts_id": "ep01_4_pass_01"
+        }
+      ]
+    },
+    {
+      "id": "ep01_end",
+      "episode": "EP01",
+      "header": "EP01 结尾",
+      "title": "通关正反馈",
+      "code_file": "",
+      "initial_code": "",
+      "keywords": [
+        "kata",
+        "sentaku",
+        "awase",
+        "baai"
+      ],
+      "goal": "EP01 通关总结并预告 Chapter 02",
+      "c_mapping": "",
+      "portrait": "res://assets/characters/mio_smile.png",
+      "bg": "res://assets/bg/Sunlit_study_room_and_terrace_02f5045e.jpg",
+      "next_chapter": "Chapter 02 —— 原生窗口 / kata（型）与 sentaku（選択），把更复杂的结构请上舞台！",
+      "next_keywords_preview": "kata（型）/ sentaku（選択）/ awase（合わせ）/ baai（場合）",
+      "next": null,
+      "steps": [
+        {
+          "speaker": "Mio",
+          "expression": "proud",
+          "portrait": "res://assets/characters/mio_proud.png",
+          "slot": "center",
+          "scale": 1.0,
+          "ui": {
+            "show_editor": false,
+            "show_file_tree": false,
+            "show_run_btn": false,
+            "show_mcp": false
+          },
+          "text": "「哼哼～EP01 全程本小姐一次都没替你动键盘，你竟然自己把四个小节全跑通了！」",
+          "tts_id": "ep01_end_s01"
+        },
+        {
+          "speaker": "Mio",
+          "expression": "shy_smile",
+          "portrait": "res://assets/characters/mio_shy_smile.png",
+          "slot": "center",
+          "text": "「……才、才没有夸你很厉害呢！只是现在你终于学会了敲开 Bunko / Kiso 标准库的大门，下一章 Chapter 02——原生窗口、kata（型）与 sentaku（選択），本小姐就勉为其难继续陪你写下去吧！」",
+          "tts_id": "ep01_end_s02"
+        }
+      ],
+      "pass_feedback": [
+        {
+          "speaker": "Mio",
+          "expression": "snap_ok",
+          "portrait": "res://assets/characters/mio_snap_ok.png",
+          "text": "「EP01 通关完成！{player_name}，下一章 Chapter 02 见。」",
+          "tts_id": "ep01_end_pass_01"
+        }
+      ]
+    }
+  ]
+}

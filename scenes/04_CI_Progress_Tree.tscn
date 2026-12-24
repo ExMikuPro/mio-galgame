@@ -237,38 +237,44 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 44.0
+offset_left = 0.0
 offset_top = 92.0
-offset_right = -44.0
+offset_right = 0.0
 offset_bottom = -194.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 
-[node name="CanvasHeader" type="HBoxContainer" parent="DAGSection"]
+[node name="CanvasHeaderMargin" type="MarginContainer" parent="DAGSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_right = 44
+
+[node name="CanvasHeader" type="HBoxContainer" parent="DAGSection/CanvasHeaderMargin"]
 layout_mode = 2
 theme_override_constants/separation = 14
 mouse_filter = 2
 
-[node name="KickerLabel" type="Label" parent="DAGSection/CanvasHeader"]
+[node name="KickerLabel" type="Label" parent="DAGSection/CanvasHeaderMargin/CanvasHeader"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 1)
 theme_override_font_sizes/font_size = 11
-text = "PIPELINE · EP00 BRANCHING DAG · LIGHT SKY TERRACE"
+text = "PIPELINE · EP00–EP01 BRANCHING DAG · LIGHT SKY TERRACE"
 vertical_alignment = 1
 
-[node name="HeaderSpacer" type="Control" parent="DAGSection/CanvasHeader"]
+[node name="HeaderSpacer" type="Control" parent="DAGSection/CanvasHeaderMargin/CanvasHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="BtnReloadScript" type="Button" parent="DAGSection/CanvasHeader"]
+[node name="BtnReloadScript" type="Button" parent="DAGSection/CanvasHeaderMargin/CanvasHeader"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 10
 text = "↻ 重载剧本 (F5)"
 
-[node name="HintLabel" type="Label" parent="DAGSection/CanvasHeader"]
+[node name="HintLabel" type="Label" parent="DAGSection/CanvasHeaderMargin/CanvasHeader"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.392, 0.455, 0.545, 0.9)
 theme_override_font_sizes/font_size = 10

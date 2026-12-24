@@ -99,6 +99,93 @@ func run_source(source: String, mio_binary: String = "") -> Dictionary:
 	}
 
 
+func run_project(entry_rel: String, files: Dictionary, mio_binary: String = "") -> Dictionary:
+	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
+	if bin.is_empty():
+		return {
+			"found": false,
+			"ok": false,
+			"exit_code": -1,
+			"outputs": [] as Array[String],
+			"errors": ["[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）"] as Array[String],
+			"raw": "",
+			"binary": "",
+		}
+
+	var base_virtual: String = "user://tmp_stage_pkg"
+	var base_abs: String = ProjectSettings.globalize_path(base_virtual)
+	_remove_dir_recursive(base_abs)
+	DirAccess.make_dir_recursive_absolute(base_abs)
+
+	for raw_rel in files.keys():
+		var rel: String = str(raw_rel).trim_prefix("/")
+		var target_abs: String = base_abs.path_join(rel)
+		DirAccess.make_dir_recursive_absolute(target_abs.get_base_dir())
+		var wf := FileAccess.open(target_abs, FileAccess.WRITE)
+		if wf == null:
+			return {
+				"found": true,
+				"ok": false,
+				"exit_code": -1,
+				"outputs": [] as Array[String],
+				"errors": ["[MioRunner] 无法写入临时项目文件：%s" % rel] as Array[String],
+				"raw": "",
+				"binary": bin,
+			}
+		wf.store_string(str(files[raw_rel]))
+		wf.close()
+
+	var abs_entry: String = base_abs.path_join(entry_rel.trim_prefix("/"))
+	var exec_out: Array = []
+	var exit_code: int = OS.execute(bin, PackedStringArray(["run", abs_entry]), exec_out, true, false)
+
+	var combined: String = ""
+	if not exec_out.is_empty():
+		combined = str(exec_out[0]).replace("\r\n", "\n")
+
+	var lines: Array[String] = []
+	for ln in combined.split("\n"):
+		if not ln.is_empty():
+			lines.append(ln)
+
+	var outputs: Array[String] = []
+	var errors: Array[String] = []
+	if exit_code == 0:
+		outputs = lines
+	else:
+		errors = lines if not lines.is_empty() else ["[MioRunner] 编译或运行失败（exit_code=%d）" % exit_code]
+
+	return {
+		"found": true,
+		"ok": exit_code == 0,
+		"exit_code": exit_code,
+		"outputs": outputs,
+		"errors": errors,
+		"raw": combined,
+		"binary": bin,
+	}
+
+
+func _remove_dir_recursive(abs_path: String) -> void:
+	if not DirAccess.dir_exists_absolute(abs_path):
+		return
+	var d := DirAccess.open(abs_path)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var item: String = d.get_next()
+	while not item.is_empty():
+		if item != "." and item != "..":
+			var full: String = abs_path.path_join(item)
+			if d.current_is_dir():
+				_remove_dir_recursive(full)
+			else:
+				DirAccess.remove_absolute(full)
+		item = d.get_next()
+	d.list_dir_end()
+	DirAccess.remove_absolute(abs_path)
+
+
 func start_preview(mio_binary: String, script_path: String) -> int:
 	if is_running():
 		stop_preview()

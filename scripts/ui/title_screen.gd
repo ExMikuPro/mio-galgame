@@ -3,6 +3,7 @@ extends Control
 
 const MAIN_STAGE_SCENE: String = "res://scenes/02_Main_Stage_Normal.tscn"
 const PROGRESS_TREE_SCENE: String = "res://scenes/04_CI_Progress_Tree.tscn"
+const DEBUG_DRAWER_SCRIPT := preload("res://scripts/ui/stage/debug_drawer.gd")
 
 # Design palette tokens (reused from LightSkyTheme)
 const COLOR_SKY_BLUE: Color = LightSkyTheme.COLOR_SKY_BLUE
@@ -83,6 +84,7 @@ var _shimmer_material: ShaderMaterial
 var _menu_markers: Dictionary = {}
 var _menu_underlines: Dictionary = {}
 var _menu_tweens: Dictionary = {}
+var _debug_drawer: Control
 
 var _sans_font: SystemFont
 var _serif_font: SystemFont
@@ -154,9 +156,17 @@ func _ready() -> void:
 	_apply_language("ZH")
 	_set_selected_menu("start", true)
 	_modal_overlay.visible = false
+	if OS.is_debug_build():
+		_setup_debug_drawer()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var ke: InputEventKey = event
+		if (ke.keycode == KEY_F12 or ke.keycode == KEY_QUOTELEFT) and _debug_drawer != null:
+			_debug_drawer.toggle()
+			get_viewport().set_input_as_handled()
+			return
 	if _modal_overlay.visible and event.is_action_pressed("ui_cancel"):
 		_close_modal()
 		get_viewport().set_input_as_handled()
@@ -540,3 +550,44 @@ func _on_modal_overlay_input(event: InputEvent) -> void:
 		var panel_rect := _modal_panel.get_global_rect()
 		if not panel_rect.has_point(event.global_position):
 			_close_modal()
+
+
+func _setup_debug_drawer() -> void:
+	_debug_drawer = DEBUG_DRAWER_SCRIPT.new()
+	_debug_drawer.name = "DebugDrawer"
+	add_child(_debug_drawer)
+	_debug_drawer.call("hide_builtin_toggle")
+	var lang_row: HBoxContainer = $UI_Layer/TopRightLangPanel/TopRightLang
+	var sep := ColorRect.new()
+	sep.custom_minimum_size = Vector2(1.0, 0.0)
+	sep.color = COLOR_BORDER
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lang_row.add_child(sep)
+	var dev_btn := Button.new()
+	dev_btn.name = "BtnDev"
+	dev_btn.text = "DEV"
+	dev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	dev_btn.add_theme_font_override("font", _sans_font)
+	dev_btn.add_theme_font_size_override("font_size", 11)
+	var dev_normal := _make_stylebox(Color(1, 1, 1, 0.0), Color(0, 0, 0, 0), 0, 10, 10, 5, 5)
+	var dev_hover := _make_stylebox(Color(0.231, 0.510, 0.965, 0.14), Color(0, 0, 0, 0), 0, 10, 10, 5, 5)
+	dev_btn.add_theme_stylebox_override("normal", dev_normal)
+	dev_btn.add_theme_stylebox_override("hover", dev_hover)
+	dev_btn.add_theme_stylebox_override("pressed", dev_hover)
+	dev_btn.add_theme_stylebox_override("focus", dev_normal)
+	dev_btn.add_theme_color_override("font_color", COLOR_GOLD)
+	dev_btn.add_theme_color_override("font_hover_color", COLOR_SKY_BLUE)
+	dev_btn.pressed.connect(func() -> void: _debug_drawer.toggle())
+	lang_row.add_child(dev_btn)
+	_debug_drawer.update_state("scene: 01_Title_Screen\n点击任意章节可直接跳入主舞台")
+	_debug_drawer.jump_section_requested.connect(func(sec_key: String) -> void:
+		get_tree().set_meta("start_node_id", sec_key)
+		get_tree().change_scene_to_file(MAIN_STAGE_SCENE)
+	)
+	_debug_drawer.open_progress_tree_requested.connect(_on_progress_pressed)
+	_debug_drawer.clear_save_requested.connect(func() -> void:
+		var abs_path: String = ProjectSettings.globalize_path(SaveManager.DEFAULT_SAVE_PATH)
+		if FileAccess.file_exists(SaveManager.DEFAULT_SAVE_PATH):
+			DirAccess.remove_absolute(abs_path)
+		_debug_drawer.update_state("scene: 01_Title_Screen\n已清空本地存档")
+	)

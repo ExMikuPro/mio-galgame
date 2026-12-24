@@ -7,7 +7,7 @@ signal jump_requested(node_id: String)
 
 const TITLE_SCENE: String = "res://scenes/01_Title_Screen.tscn"
 const MAIN_STAGE_SCENE: String = "res://scenes/02_Main_Stage_Normal.tscn"
-const SCRIPT_PATH: String = EP00ScriptParser.DEFAULT_SCRIPT_PATH
+const SCRIPT_PATHS: Array[String] = EP00ScriptParser.ALL_SCRIPT_PATHS
 
 # Design palette tokens (reused from LightSkyTheme)
 const COLOR_SKY_BLUE: Color = LightSkyTheme.COLOR_SKY_BLUE
@@ -46,6 +46,13 @@ var _is_panning: bool = false
 var _pan_start_x: float = 0.0
 var _pan_start_scroll: int = 0
 
+# GitHub Actions-style running animation state (only ticked while an ACTIVE node exists)
+var _spinner_phase: float = 0.0
+var _active_edge_phase: float = 0.0
+var _has_active_node: bool = false
+var _active_spinner_controls: Array[Control] = []
+var _badge_spinner: Control = null
+
 # Node references
 @onready var _bg_wash: TextureRect = $BG_SkyWash
 @onready var _top_nav_bg: TextureRect = $TopFloatingNav/NavGradientBG
@@ -59,9 +66,9 @@ var _pan_start_scroll: int = 0
 @onready var _legend_unvisited_lbl: Label = $TopFloatingNav/NavContent/NavRight/LegendUnvisited/Lbl
 @onready var _legend_locked_lbl: Label = $TopFloatingNav/NavContent/NavRight/LegendLocked/Lbl
 
-@onready var _canvas_kicker: Label = $DAGSection/CanvasHeader/KickerLabel
-@onready var _btn_reload: Button = $DAGSection/CanvasHeader/BtnReloadScript
-@onready var _canvas_hint: Label = $DAGSection/CanvasHeader/HintLabel
+@onready var _canvas_kicker: Label = $DAGSection/CanvasHeaderMargin/CanvasHeader/KickerLabel
+@onready var _btn_reload: Button = $DAGSection/CanvasHeaderMargin/CanvasHeader/BtnReloadScript
+@onready var _canvas_hint: Label = $DAGSection/CanvasHeaderMargin/CanvasHeader/HintLabel
 @onready var _dag_scroll: ScrollContainer = $DAGSection/DAGScroll
 @onready var _dag_canvas: Control = $DAGSection/DAGScroll/DAGCanvas
 @onready var _edges_layer: Control = $DAGSection/DAGScroll/DAGCanvas/EdgesLayer
@@ -89,10 +96,27 @@ func _ready() -> void:
 	_setup_fonts()
 	_setup_gradients()
 	_setup_styles()
+	_setup_badge_spinner()
 	_setup_canvas()
 	_build_dag_nodes()
 	_bind_signals()
 	_sync_from_save()
+	call_deferred("_scroll_to_selected_node")
+
+
+func _process(delta: float) -> void:
+	if not _has_active_node:
+		return
+	# ~1.1s per full clockwise revolution for GitHub Actions-style spinner
+	_spinner_phase = fmod(_spinner_phase + delta * (TAU / 1.1), TAU)
+	# ~1.35s per pulse travel along incoming orthogonal edges to ACTIVE node
+	_active_edge_phase = fmod(_active_edge_phase + delta * 0.74, 1.0)
+	for sp in _active_spinner_controls:
+		if is_instance_valid(sp) and sp.visible:
+			sp.queue_redraw()
+	if _badge_spinner != null and is_instance_valid(_badge_spinner) and _badge_spinner.visible:
+		_badge_spinner.queue_redraw()
+	_edges_layer.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -116,11 +140,31 @@ func reload_script() -> void:
 	_load_script_data()
 	_apply_resolved_texts_to_cards()
 	_sync_from_save()
-	print("[04_CI_Progress_Tree] 已重新加载 JSON 剧本并同步进度：%s (loaded=%s)" % [SCRIPT_PATH, str(_parser.loaded)])
+	call_deferred("_scroll_to_selected_node")
+	print("[04_CI_Progress_Tree] 已重新加载 JSON 剧本并同步进度：%s (loaded=%s)" % [str(SCRIPT_PATHS), str(_parser.loaded)])
+
+
+## 将当前选中 / ACTIVE 节点自动横向滚动到视口居中偏左位置。
+func _scroll_to_selected_node() -> void:
+	if _dag_scroll == null:
+		return
+	var target_id: String = _selected_id if not _selected_id.is_empty() else _find_default_selected_id()
+	if not _node_map.has(target_id):
+		return
+	var node_data: Dictionary = _node_map[target_id]
+	var pos: Vector2 = node_data["pos"]
+	var sz: Vector2 = node_data["size"]
+	var node_cx: float = pos.x + sz.x * 0.5
+	var view_w: float = _dag_scroll.size.x
+	if view_w <= 1.0:
+		view_w = 1440.0
+	var max_scroll: int = maxi(0, int(EP00DagData.CANVAS_WIDTH - view_w))
+	var target_scroll: int = int(node_cx - view_w * 0.38)
+	_dag_scroll.scroll_horizontal = clampi(target_scroll, 0, max_scroll)
 
 
 func _load_script_data() -> void:
-	_parser.load_from_path(SCRIPT_PATH)
+	_parser.load_from_paths(SCRIPT_PATHS)
 	_resolved_content.clear()
 	for data in EP00DagData.NODES:
 		var nid: String = data["id"]
@@ -323,6 +367,32 @@ func _setup_styles() -> void:
 		)
 
 
+func _setup_badge_spinner() -> void:
+	if _info_status_badge == null:
+		return
+	var meta_row: Node = _info_status_badge.get_parent()
+	if meta_row == null:
+		return
+	var sp := Control.new()
+	sp.name = "BadgeSpinner"
+	sp.custom_minimum_size = Vector2(13, 13)
+	sp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.visible = false
+	sp.draw.connect(_on_spinner_draw.bind(sp, 4.6, 1.8))
+	meta_row.add_child(sp)
+	meta_row.move_child(sp, _info_status_badge.get_index())
+	_badge_spinner = sp
+
+
+func _on_spinner_draw(ctrl: Control, radius: float, thickness: float) -> void:
+	var center: Vector2 = ctrl.size * 0.5
+	var ring_col := Color(COLOR_BORDER.r, COLOR_BORDER.g, COLOR_BORDER.b, 0.85)
+	var arc_col: Color = COLOR_SKY_BLUE
+	ctrl.draw_arc(center, radius, 0.0, TAU, 24, ring_col, thickness, true)
+	ctrl.draw_arc(center, radius, _spinner_phase, _spinner_phase + PI * 0.58, 16, arc_col, thickness + 0.3, true)
+
+
 func _setup_canvas() -> void:
 	_dag_canvas.custom_minimum_size = Vector2(EP00DagData.CANVAS_WIDTH, EP00DagData.CANVAS_HEIGHT)
 	_dag_canvas.size = Vector2(EP00DagData.CANVAS_WIDTH, EP00DagData.CANVAS_HEIGHT)
@@ -386,11 +456,21 @@ func _build_dag_nodes() -> void:
 		vbox.add_theme_constant_override("separation", 3 if is_branch else 5)
 		margin.add_child(vbox)
 
-		# Top row: status badge + short code
+		# Top row: spinner (ACTIVE only) + status badge + short code
 		var top_row := HBoxContainer.new()
 		top_row.name = "TopRow"
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top_row.add_theme_constant_override("separation", 5)
 		vbox.add_child(top_row)
+
+		var spinner := Control.new()
+		spinner.name = "Spinner"
+		spinner.custom_minimum_size = Vector2(12, 12)
+		spinner.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		spinner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spinner.visible = false
+		spinner.draw.connect(_on_spinner_draw.bind(spinner, 4.2, 1.6))
+		top_row.add_child(spinner)
 
 		var status_lbl := Label.new()
 		status_lbl.name = "StatusLabel"
@@ -507,6 +587,9 @@ func _on_dag_scroll_gui_input(event: InputEvent) -> void:
 				_is_panning = false
 	elif event is InputEventMouseMotion and _is_panning:
 		var mm: InputEventMouseMotion = event
+		if (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			_is_panning = false
+			return
 		var dx: float = mm.position.x - _pan_start_x
 		_dag_scroll.scroll_horizontal = maxi(0, int(_pan_start_scroll - dx))
 
@@ -543,6 +626,8 @@ func _refresh_stats() -> void:
 
 
 func _refresh_node_visuals() -> void:
+	_active_spinner_controls.clear()
+	_has_active_node = false
 	for data in EP00DagData.NODES:
 		var nid: String = data["id"]
 		var btn: Button = _node_buttons.get(nid)
@@ -555,6 +640,7 @@ func _refresh_node_visuals() -> void:
 
 		var bg_panel: Panel = btn.get_node("BgPanel") as Panel
 		var border_fx: Control = btn.get_node("BorderOverlay") as Control
+		var spinner: Control = btn.get_node("Margin/VBox/TopRow/Spinner") as Control
 		var status_lbl: Label = btn.get_node("Margin/VBox/TopRow/StatusLabel") as Label
 		var code_lbl: Label = btn.get_node("Margin/VBox/TopRow/CodeLabel") as Label
 		var title_lbl: Label = btn.get_node("Margin/VBox/TitleLabel") as Label
@@ -562,8 +648,15 @@ func _refresh_node_visuals() -> void:
 		var star_badge: Label = btn.get_node("ActiveStarBadge") as Label
 
 		var meta: Dictionary = EP00DagData.STATUS_META[status]
-		status_lbl.text = "%s %s" % [meta["glyph"], meta["label"]]
-		star_badge.visible = (status == EP00DagData.NodeStatus.ACTIVE)
+		var is_active: bool = (status == EP00DagData.NodeStatus.ACTIVE)
+		spinner.visible = is_active
+		if is_active:
+			_has_active_node = true
+			_active_spinner_controls.append(spinner)
+			status_lbl.text = "RUNNING"
+		else:
+			status_lbl.text = "%s %s" % [meta["glyph"], meta["label"]]
+		star_badge.visible = is_active
 
 		match status:
 			EP00DagData.NodeStatus.PASSED:
@@ -636,7 +729,10 @@ func _refresh_info_bar(nid: String) -> void:
 	var expr: String = str(content.get("expression", ""))
 
 	_info_title.text = "%s · %s" % [data["short_code"], display_title]
-	_info_status_label.text = "%s %s" % [meta["glyph"], meta["label"]]
+	var is_active_sel: bool = (status == EP00DagData.NodeStatus.ACTIVE)
+	if _badge_spinner != null:
+		_badge_spinner.visible = is_active_sel
+	_info_status_label.text = "RUNNING" if is_active_sel else ("%s %s" % [meta["glyph"], meta["label"]])
 	_info_id_label.text = str(data["id"])
 	_info_file_label.text = mio_file if not mio_file.is_empty() else "—"
 	_info_keywords_label.text = "关键字：%s" % (keywords if not keywords.is_empty() else "—")
@@ -683,8 +779,8 @@ func _on_edges_draw() -> void:
 		var gx: float = g["x"]
 		var gw: float = g["width"]
 		var sec_key: String = str(g.get("section_key", ""))
-		var sec: Dictionary = _parser.get_section(sec_key) if _parser != null else {}
-		var gtitle: String = str(sec.get("header", sec_key))
+		var sec: Dictionary = _parser.sections[sec_key] if (_parser != null and _parser.sections.has(sec_key)) else {}
+		var gtitle: String = str(sec.get("header", sec_key.to_upper()))
 		var gshort: String = str(sec.get("title", ""))
 		if not gshort.is_empty() and not gtitle.contains(gshort):
 			gtitle = "%s · %s" % [gtitle, gshort]
@@ -782,12 +878,42 @@ func _on_edges_draw() -> void:
 		])
 		_edges_layer.draw_colored_polygon(arrow_pts, col)
 
-		# Small edge condition label near fork
+		# Small edge condition label near fork (right-aligned left of vertical bend to avoid card overlap)
 		var lbl: String = str(edge.get("label", ""))
 		if not lbl.is_empty():
 			var lbl_col: Color = col if (in_upstream or in_downstream) else Color(COLOR_TEXT_SUB.r, COLOR_TEXT_SUB.g, COLOR_TEXT_SUB.b, 0.45)
-			var lpos: Vector2 = Vector2(mid_x + 4.0, p3.y - 6.0) if absf(p0.y - p3.y) > 4.0 else Vector2(mid_x - 16.0, p0.y - 7.0)
-			_edges_layer.draw_string(_mono_font, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 9, lbl_col)
+			if absf(p0.y - p3.y) > 4.0:
+				_edges_layer.draw_string(_mono_font, Vector2(mid_x - 44.0, p3.y - 5.0), lbl, HORIZONTAL_ALIGNMENT_RIGHT, 38.0, 9, lbl_col)
+			else:
+				_edges_layer.draw_string(_mono_font, Vector2(mid_x - 16.0, p0.y - 7.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 9, lbl_col)
+
+		# Flowing pulse dot along orthogonal incoming edges targeting an ACTIVE node
+		if st_to == EP00DagData.NodeStatus.ACTIVE:
+			var pulse_pt: Vector2 = _sample_polyline(segs, _active_edge_phase)
+			var tail_t: float = maxf(0.0, _active_edge_phase - 0.14)
+			var tail_pt: Vector2 = _sample_polyline(segs, tail_t)
+			_edges_layer.draw_line(tail_pt, pulse_pt, Color(COLOR_SKY_BLUE.r, COLOR_SKY_BLUE.g, COLOR_SKY_BLUE.b, 0.85), 2.8, true)
+			_edges_layer.draw_circle(pulse_pt, 3.2, COLOR_SKY_BLUE)
+			_edges_layer.draw_circle(pulse_pt, 1.3, Color.WHITE)
+
+
+func _sample_polyline(pts: Array[Vector2], t: float) -> Vector2:
+	var total: float = 0.0
+	for i in range(pts.size() - 1):
+		total += pts[i].distance_to(pts[i + 1])
+	if total <= 0.001:
+		return pts[0]
+	var target_dist: float = clampf(t, 0.0, 1.0) * total
+	var accum: float = 0.0
+	for i in range(pts.size() - 1):
+		var seg_len: float = pts[i].distance_to(pts[i + 1])
+		if seg_len <= 0.001:
+			continue
+		if accum + seg_len >= target_dist:
+			var local_t: float = (target_dist - accum) / seg_len
+			return pts[i].lerp(pts[i + 1], local_t)
+		accum += seg_len
+	return pts[pts.size() - 1]
 
 
 func _draw_dashed_line(

@@ -22,7 +22,13 @@
     "wink": "res://assets/characters/mio_wink.png",
     "happy_cheer": "res://assets/characters/mio_happy_cheer.png",
     "serious": "res://assets/characters/mio_serious.png",
-    "wave": "res://assets/characters/mio_wave.png"
+    "wave": "res://assets/characters/mio_wave.png",
+    "holding_book": "res://assets/characters/mio_holding_book.png",
+    "showing_badge": "res://assets/characters/mio_showing_badge.png",
+    "no_finger": "res://assets/characters/mio_no_finger.png",
+    "arms_crossed_wait": "res://assets/characters/mio_arms_crossed_wait.png",
+    "holding_box": "res://assets/characters/mio_holding_box.png",
+    "snap_ok": "res://assets/characters/mio_snap_ok.png"
   },
   "nodes": [
     {

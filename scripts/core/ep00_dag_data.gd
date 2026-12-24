@@ -12,7 +12,7 @@ enum NodeStatus {
 	LOCKED,
 }
 
-const CANVAS_WIDTH: float = 3140.0
+const CANVAS_WIDTH: float = 5260.0
 const CANVAS_HEIGHT: float = 528.0
 
 const MAIN_W: float = 192.0
@@ -30,7 +30,12 @@ const GROUPS: Array[Dictionary] = [
 	{"id": "ep00_2", "section_key": "ep00_2", "x": 1220.0, "width": 428.0},
 	{"id": "ep00_3", "section_key": "ep00_3", "x": 1692.0, "width": 428.0},
 	{"id": "ep00_4", "section_key": "ep00_4", "x": 2164.0, "width": 428.0},
-	{"id": "ep00_end", "section_key": "ep00_end", "x": 2636.0, "width": 428.0},
+	{"id": "ep00_end", "section_key": "ep00_end", "x": 2636.0, "width": 192.0},
+	{"id": "ep01_1", "section_key": "ep01_1", "x": 2872.0, "width": 428.0},
+	{"id": "ep01_2", "section_key": "ep01_2", "x": 3344.0, "width": 428.0},
+	{"id": "ep01_3", "section_key": "ep01_3", "x": 3816.0, "width": 428.0},
+	{"id": "ep01_4", "section_key": "ep01_4", "x": 4288.0, "width": 428.0},
+	{"id": "ep01_end", "section_key": "ep01_end", "x": 4760.0, "width": 428.0},
 ]
 
 const STATUS_META: Dictionary = {
@@ -234,7 +239,7 @@ const NODES: Array[Dictionary] = [
 		"size": Vector2(BRANCH_W, BRANCH_H),
 	},
 
-	# EP00-END & CH01
+	# EP00-END
 	{
 		"id": "ep00_end",
 		"short_code": "END",
@@ -246,15 +251,170 @@ const NODES: Array[Dictionary] = [
 		"pos": Vector2(2636.0, MAIN_Y),
 		"size": Vector2(MAIN_W, MAIN_H),
 	},
+
+	# EP01-1
 	{
-		"id": "ch01_locked",
-		"short_code": "CH01",
-		"group": "ep00_end",
-		"section_key": "ep00_end",
+		"id": "ep01_1_main",
+		"short_code": "01-1",
+		"group": "ep01_1",
+		"section_key": "ep01_1",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(2872.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep01_1_self",
+		"short_code": "BR-11A",
+		"group": "ep01_1",
+		"section_key": "ep01_1",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(3108.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep01_1_help",
+		"short_code": "BR-11B",
+		"group": "ep01_1",
+		"section_key": "ep01_1",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(3108.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP01-2
+	{
+		"id": "ep01_2_main",
+		"short_code": "01-2",
+		"group": "ep01_2",
+		"section_key": "ep01_2",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(3344.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep01_2_self",
+		"short_code": "BR-12A",
+		"group": "ep01_2",
+		"section_key": "ep01_2",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(3580.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep01_2_help",
+		"short_code": "BR-12B",
+		"group": "ep01_2",
+		"section_key": "ep01_2",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(3580.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP01-3
+	{
+		"id": "ep01_3_main",
+		"short_code": "01-3",
+		"group": "ep01_3",
+		"section_key": "ep01_3",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(3816.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep01_3_self",
+		"short_code": "BR-13A",
+		"group": "ep01_3",
+		"section_key": "ep01_3",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(4052.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep01_3_help",
+		"short_code": "BR-13B",
+		"group": "ep01_3",
+		"section_key": "ep01_3",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(4052.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP01-4
+	{
+		"id": "ep01_4_main",
+		"short_code": "01-4",
+		"group": "ep01_4",
+		"section_key": "ep01_4",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(4288.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep01_4_self",
+		"short_code": "BR-14A",
+		"group": "ep01_4",
+		"section_key": "ep01_4",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(4524.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep01_4_help",
+		"short_code": "BR-14B",
+		"group": "ep01_4",
+		"section_key": "ep01_4",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(4524.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP01-END & CH02
+	{
+		"id": "ep01_end",
+		"short_code": "END1",
+		"group": "ep01_end",
+		"section_key": "ep01_end",
+		"role": "end",
+		"kind": "end",
+		"is_branch": false,
+		"pos": Vector2(4760.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ch02_locked",
+		"short_code": "CH02",
+		"title": "Chapter 02",
+		"requires_ep": "EP01",
+		"group": "ep01_end",
+		"section_key": "ep01_end",
 		"role": "locked",
 		"kind": "locked",
 		"is_branch": false,
-		"pos": Vector2(2872.0, MAIN_Y),
+		"pos": Vector2(4996.0, MAIN_Y),
 		"size": Vector2(MAIN_W, MAIN_H),
 	},
 ]
@@ -291,8 +451,35 @@ const EDGES: Array[Dictionary] = [
 	{"from": "ep00_4_self", "to": "ep00_end", "style": "solid", "label": ""},
 	{"from": "ep00_4_help", "to": "ep00_end", "style": "dashed", "label": ""},
 
-	# EP00-END -> Chapter 01 locked
-	{"from": "ep00_end", "to": "ch01_locked", "style": "dashed", "label": "LOCKED"},
+	# EP00-END -> EP01-1
+	{"from": "ep00_end", "to": "ep01_1_main", "style": "solid", "label": "EP01"},
+
+	# EP01-1 fork & merge
+	{"from": "ep01_1_main", "to": "ep01_1_self", "style": "solid", "label": "self"},
+	{"from": "ep01_1_main", "to": "ep01_1_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep01_1_self", "to": "ep01_2_main", "style": "solid", "label": ""},
+	{"from": "ep01_1_help", "to": "ep01_2_main", "style": "dashed", "label": ""},
+
+	# EP01-2 fork & merge
+	{"from": "ep01_2_main", "to": "ep01_2_self", "style": "solid", "label": "self"},
+	{"from": "ep01_2_main", "to": "ep01_2_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep01_2_self", "to": "ep01_3_main", "style": "solid", "label": ""},
+	{"from": "ep01_2_help", "to": "ep01_3_main", "style": "dashed", "label": ""},
+
+	# EP01-3 fork & merge
+	{"from": "ep01_3_main", "to": "ep01_3_self", "style": "solid", "label": "self"},
+	{"from": "ep01_3_main", "to": "ep01_3_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep01_3_self", "to": "ep01_4_main", "style": "solid", "label": ""},
+	{"from": "ep01_3_help", "to": "ep01_4_main", "style": "dashed", "label": ""},
+
+	# EP01-4 fork & merge
+	{"from": "ep01_4_main", "to": "ep01_4_self", "style": "solid", "label": "self"},
+	{"from": "ep01_4_main", "to": "ep01_4_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep01_4_self", "to": "ep01_end", "style": "solid", "label": ""},
+	{"from": "ep01_4_help", "to": "ep01_end", "style": "dashed", "label": ""},
+
+	# EP01-END -> Chapter 02 locked
+	{"from": "ep01_end", "to": "ch02_locked", "style": "dashed", "label": "LOCKED"},
 ]
 
 
@@ -317,13 +504,26 @@ static func get_default_demo_state() -> Dictionary:
 			"ep00_4_self": NodeStatus.UNVISITED,
 			"ep00_4_help": NodeStatus.UNVISITED,
 			"ep00_end": NodeStatus.UNVISITED,
-			"ch01_locked": NodeStatus.LOCKED,
+			"ep01_1_main": NodeStatus.UNVISITED,
+			"ep01_1_self": NodeStatus.UNVISITED,
+			"ep01_1_help": NodeStatus.UNVISITED,
+			"ep01_2_main": NodeStatus.UNVISITED,
+			"ep01_2_self": NodeStatus.UNVISITED,
+			"ep01_2_help": NodeStatus.UNVISITED,
+			"ep01_3_main": NodeStatus.UNVISITED,
+			"ep01_3_self": NodeStatus.UNVISITED,
+			"ep01_3_help": NodeStatus.UNVISITED,
+			"ep01_4_main": NodeStatus.UNVISITED,
+			"ep01_4_self": NodeStatus.UNVISITED,
+			"ep01_4_help": NodeStatus.UNVISITED,
+			"ep01_end": NodeStatus.UNVISITED,
+			"ch02_locked": NodeStatus.LOCKED,
 		},
 	}
 
 
 ## 将 SaveManager 读取到的真实存档映射为 DAG 节点状态字典。
-## 存档字段：current_node_id, player_bg, visited_nodes, passed_nodes。
+## 存档字段：current_node_id, player_bg, visited_nodes, passed_nodes, used_help_nodes（可选）。
 static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 	var statuses: Dictionary = {}
 	for n in NODES:
@@ -332,12 +532,18 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 
 	if save_data.is_empty():
 		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
+		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4"]:
+			statuses["%s_main" % sec_id] = NodeStatus.LOCKED
+			statuses["%s_self" % sec_id] = NodeStatus.LOCKED
+			statuses["%s_help" % sec_id] = NodeStatus.LOCKED
+		statuses["ep01_end"] = NodeStatus.LOCKED
 		return {"selected_id": "ep00_0_intro", "statuses": statuses}
 
 	var current_sec: String = str(save_data.get("current_node_id", "ep00_0"))
 	var player_bg: String = str(save_data.get("player_bg", ""))
 	var visited_arr: Array = save_data.get("visited_nodes", [])
 	var passed_arr: Array = save_data.get("passed_nodes", [])
+	var used_help_arr: Array = save_data.get("used_help_nodes", [])
 
 	var visited_set: Dictionary = {}
 	for v in visited_arr:
@@ -345,8 +551,14 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 	var passed_set: Dictionary = {}
 	for p in passed_arr:
 		passed_set[str(p)] = true
+	var used_help_set: Dictionary = {}
+	for h in used_help_arr:
+		used_help_set[str(h)] = true
 
-	# EP00-0
+	var selected_id: String = "ep00_0_intro"
+
+	# EP00-0：一旦选了 player_bg（fresh 或 c_familiar），intro 与对应选项分支标为 PASSED，
+	# 只有 ep00_0_terminal 在 current_sec == "ep00_0" 时为 ACTIVE。
 	if passed_set.has("ep00_0"):
 		statuses["ep00_0_intro"] = NodeStatus.PASSED
 		statuses["ep00_0_terminal"] = NodeStatus.PASSED
@@ -354,39 +566,88 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 			statuses["ep00_0_cfamiliar"] = NodeStatus.PASSED
 		elif player_bg == "fresh":
 			statuses["ep00_0_fresh"] = NodeStatus.PASSED
-	elif current_sec == "ep00_0" or visited_set.has("ep00_0"):
-		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
+	elif player_bg == "c_familiar" or player_bg == "fresh":
+		statuses["ep00_0_intro"] = NodeStatus.PASSED
 		if player_bg == "c_familiar":
 			statuses["ep00_0_cfamiliar"] = NodeStatus.PASSED
-			statuses["ep00_0_terminal"] = NodeStatus.ACTIVE
-		elif player_bg == "fresh":
+		else:
 			statuses["ep00_0_fresh"] = NodeStatus.PASSED
+		if current_sec == "ep00_0":
 			statuses["ep00_0_terminal"] = NodeStatus.ACTIVE
+			selected_id = "ep00_0_terminal"
+	elif current_sec == "ep00_0":
+		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
+		selected_id = "ep00_0_intro"
 
-	# EP00-1 ~ EP00-4
-	var selected_id: String = "ep00_0_intro"
+	# EP00-1 ~ EP00-4：只有 current_sec == sec_id 且未通关时才是 ACTIVE；
+	# 仅在 visited_nodes 里但不是当前节且未通关的节点保持 UNVISITED。
 	for sec_id in ["ep00_1", "ep00_2", "ep00_3", "ep00_4"]:
 		var main_id: String = "%s_main" % sec_id
 		var self_id: String = "%s_self" % sec_id
+		var help_id: String = "%s_help" % sec_id
 		if passed_set.has(sec_id):
 			statuses[main_id] = NodeStatus.PASSED
 			statuses[self_id] = NodeStatus.PASSED
 		elif current_sec == sec_id:
 			statuses[main_id] = NodeStatus.ACTIVE
 			selected_id = main_id
-		elif visited_set.has(sec_id):
-			statuses[main_id] = NodeStatus.ACTIVE
+		if used_help_set.has(sec_id) or used_help_set.has(help_id):
+			statuses[help_id] = NodeStatus.PASSED
 
 	# EP00-END
 	if passed_set.has("ep00_end"):
 		statuses["ep00_end"] = NodeStatus.PASSED
-		statuses["ch01_locked"] = NodeStatus.LOCKED
-		selected_id = "ep00_end"
-	elif current_sec == "ep00_end" or visited_set.has("ep00_end"):
+		if current_sec == "ep00_end":
+			selected_id = "ep00_end"
+	elif current_sec == "ep00_end":
 		statuses["ep00_end"] = NodeStatus.ACTIVE
 		selected_id = "ep00_end"
-	elif current_sec == "ep00_0":
-		selected_id = "ep00_0_terminal" if (player_bg == "fresh" or player_bg == "c_familiar") else "ep00_0_intro"
+
+	# EP01 解锁条件：ep00_end 通关或 current_sec 进入 ep01_*（或已有 ep01_* 通关记录）
+	var ep01_unlocked: bool = passed_set.has("ep00_end") or current_sec.begins_with("ep01_")
+	if not ep01_unlocked:
+		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep01_end"]:
+			if passed_set.has(sec_id):
+				ep01_unlocked = true
+				break
+
+	# EP01-1 ~ EP01-4
+	for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4"]:
+		var main_id: String = "%s_main" % sec_id
+		var self_id: String = "%s_self" % sec_id
+		var help_id: String = "%s_help" % sec_id
+		if not ep01_unlocked:
+			statuses[main_id] = NodeStatus.LOCKED
+			statuses[self_id] = NodeStatus.LOCKED
+			statuses[help_id] = NodeStatus.LOCKED
+			continue
+		if passed_set.has(sec_id):
+			statuses[main_id] = NodeStatus.PASSED
+			statuses[self_id] = NodeStatus.PASSED
+		elif current_sec == sec_id:
+			statuses[main_id] = NodeStatus.ACTIVE
+			selected_id = main_id
+		if used_help_set.has(sec_id) or used_help_set.has(help_id):
+			statuses[help_id] = NodeStatus.PASSED
+
+	# EP01-END
+	if not ep01_unlocked:
+		statuses["ep01_end"] = NodeStatus.LOCKED
+	elif passed_set.has("ep01_end"):
+		statuses["ep01_end"] = NodeStatus.PASSED
+		statuses["ch02_locked"] = NodeStatus.LOCKED
+		selected_id = "ep01_end"
+	elif current_sec == "ep01_end":
+		statuses["ep01_end"] = NodeStatus.ACTIVE
+		selected_id = "ep01_end"
+
+	# 保证若 selected_id 指向的节点不是当前唯一 ACTIVE，则优先选中 ACTIVE 节点
+	if int(statuses.get(selected_id, NodeStatus.UNVISITED)) != NodeStatus.ACTIVE:
+		for n in NODES:
+			var nid: String = n["id"]
+			if int(statuses.get(nid, NodeStatus.UNVISITED)) == NodeStatus.ACTIVE:
+				selected_id = nid
+				break
 
 	return {"selected_id": selected_id, "statuses": statuses}
 

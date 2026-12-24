@@ -9,12 +9,22 @@ const EXPECTED_CALL_MIO: String = "Mio大小姐～我是"
 const DEFAULT_CALL_YOU_PLACEHOLDER: String = "你的名字"
 
 
-static func evaluate(runner: MioRunner, src: String) -> Dictionary:
+static func evaluate(runner: MioRunner, src: String, project_cfg: Dictionary = {}) -> Dictionary:
 	var vars: Dictionary = extract_string_decls(src)
 	var bool_vars: Dictionary = extract_bool_decls(src)
 	for k in bool_vars.keys():
 		vars[k] = bool_vars[k]
-	var run_res: Dictionary = runner.run_source(src)
+	var run_res: Dictionary = {}
+	if not project_cfg.is_empty() and project_cfg.has("entry") and project_cfg.has("edit_path"):
+		var files: Dictionary = {}
+		var companions: Variant = project_cfg.get("companion_files", {})
+		if companions is Dictionary:
+			for ck in (companions as Dictionary).keys():
+				files[str(ck)] = str((companions as Dictionary)[ck])
+		files[str(project_cfg["edit_path"])] = src
+		run_res = runner.run_project(str(project_cfg["entry"]), files)
+	else:
+		run_res = runner.run_source(src)
 	var used_real_compiler: bool = bool(run_res.get("found", false))
 	var outputs: Array[String] = []
 	var errors: Array[String] = []
@@ -229,7 +239,133 @@ static func check_call_vars_feedback(
 				result["queue"] = q4
 				return result
 
+	# EP01-1: yobu "kiso/math" — intercept bunko/ prefix, absolute/.. path, unchanged 144.0 & gcd(84, 30)
+	if (section_key == "ep01_1" or tab_filename == "ch01_01_yobu_math.mio") and not src.is_empty():
+		var path_fb: Dictionary = _check_yobu_path_error(parser, "ep01_1", src, story_vars)
+		if not path_fb.is_empty():
+			result["intercepted"] = true
+			result["reason"] = str(path_fb.get("id", "bad_import_path"))
+			result["queue"] = [path_fb]
+			return result
+		var re_144 := RegEx.new()
+		re_144.compile("=\\s*144\\.0\\s*;")
+		var re_gcd_def := RegEx.new()
+		re_gcd_def.compile("math\\.gcd\\s*\\(\\s*84\\s*,\\s*30\\s*\\)")
+		if re_144.search(src) != null and re_gcd_def.search(src) != null:
+			var fb1: Dictionary = parser.get_fail_branch("ep01_1", "still_default_144", story_vars)
+			var fb2: Dictionary = parser.get_fail_branch("ep01_1", "still_default_144_followup", story_vars)
+			var q_e1: Array[Dictionary] = []
+			if not fb1.is_empty():
+				q_e1.append(fb1)
+			if not fb2.is_empty():
+				q_e1.append(fb2)
+			if not q_e1.is_empty():
+				result["intercepted"] = true
+				result["reason"] = "still_default_144"
+				result["queue"] = q_e1
+				return result
+
+	# EP01-2: koukai visibility — require koukai before waza greet
+	if (section_key == "ep01_2" or tab_filename == "ch01_02_koukai.mio") and not src.is_empty():
+		var re_koukai := RegEx.new()
+		re_koukai.compile("koukai\\s+waza\\s+greet\\b")
+		if re_koukai.search(src) == null:
+			var fb1: Dictionary = parser.get_fail_branch("ep01_2", "missing_koukai", story_vars)
+			var fb2: Dictionary = parser.get_fail_branch("ep01_2", "missing_koukai_followup", story_vars)
+			var q_e2: Array[Dictionary] = []
+			if not fb1.is_empty():
+				q_e2.append(fb1)
+			if not fb2.is_empty():
+				q_e2.append(fb2)
+			if not q_e2.is_empty():
+				result["intercepted"] = true
+				result["reason"] = "missing_koukai"
+				result["queue"] = q_e2
+				return result
+
+	# EP01-3: kiso/string Builder — intercept string + concat & unchanged default strings
+	if (section_key == "ep01_3" or tab_filename == "ch01_03_string_builder.mio") and not src.is_empty():
+		var path_fb3: Dictionary = _check_yobu_path_error(parser, "ep01_3", src, story_vars)
+		if not path_fb3.is_empty():
+			result["intercepted"] = true
+			result["reason"] = str(path_fb3.get("id", "bad_import_path"))
+			result["queue"] = [path_fb3]
+			return result
+		if _has_string_plus_concat(src):
+			var plus_fb: Dictionary = parser.get_fail_branch("ep01_3", "string_plus_concat", story_vars)
+			if not plus_fb.is_empty():
+				result["intercepted"] = true
+				result["reason"] = "string_plus_concat"
+				result["queue"] = [plus_fb]
+				return result
+		var has_def_mio: bool = src.contains("string.write_string(builder, \"Mio\")")
+		var has_def_ver: bool = src.contains("string.write_string(builder, \" v2.0.0\")")
+		if has_def_mio and has_def_ver:
+			var fb1: Dictionary = parser.get_fail_branch("ep01_3", "still_default_str", story_vars)
+			var fb2: Dictionary = parser.get_fail_branch("ep01_3", "still_default_str_followup", story_vars)
+			var q_e3: Array[Dictionary] = []
+			if not fb1.is_empty():
+				q_e3.append(fb1)
+			if not fb2.is_empty():
+				q_e3.append(fb2)
+			if not q_e3.is_empty():
+				result["intercepted"] = true
+				result["reason"] = "still_default_str"
+				result["queue"] = q_e3
+				return result
+
+	# EP01-4: kiso/convert + mu narrowing — intercept bunko/ prefix, bad path & unchanged "42"
+	if (section_key == "ep01_4" or tab_filename == "ch01_04_convert.mio") and not src.is_empty():
+		var path_fb4: Dictionary = _check_yobu_path_error(parser, "ep01_4", src, story_vars)
+		if not path_fb4.is_empty():
+			result["intercepted"] = true
+			result["reason"] = str(path_fb4.get("id", "bad_import_path"))
+			result["queue"] = [path_fb4]
+			return result
+		var re_42 := RegEx.new()
+		re_42.compile("convert\\.parse_int\\s*\\(\\s*\"42\"\\s*\\)")
+		if re_42.search(src) != null:
+			var fb1: Dictionary = parser.get_fail_branch("ep01_4", "still_default_42", story_vars)
+			var fb2: Dictionary = parser.get_fail_branch("ep01_4", "still_default_42_followup", story_vars)
+			var q_e4: Array[Dictionary] = []
+			if not fb1.is_empty():
+				q_e4.append(fb1)
+			if not fb2.is_empty():
+				q_e4.append(fb2)
+			if not q_e4.is_empty():
+				result["intercepted"] = true
+				result["reason"] = "still_default_42"
+				result["queue"] = q_e4
+				return result
+
 	return result
+
+
+static func _check_yobu_path_error(
+	parser: EP00ScriptParser,
+	section_key: String,
+	src: String,
+	story_vars: Dictionary
+) -> Dictionary:
+	var re_yobu := RegEx.new()
+	re_yobu.compile("yobu\\s+\"([^\"]+)\"")
+	for m in re_yobu.search_all(src):
+		var imp: String = m.get_string(1).strip_edges()
+		if imp.begins_with("bunko/") or imp == "bunko":
+			var fb: Dictionary = parser.get_fail_branch(section_key, "bunko_prefix", story_vars)
+			if not fb.is_empty():
+				return fb
+		if imp.begins_with("/") or imp.contains("..") or imp.contains("\\"):
+			var fb: Dictionary = parser.get_fail_branch(section_key, "bad_import_path", story_vars)
+			if not fb.is_empty():
+				return fb
+	return {}
+
+
+static func _has_string_plus_concat(src: String) -> bool:
+	var re_str_plus := RegEx.new()
+	re_str_plus.compile("\"[^\"]*\"\\s*\\+|\\+\\s*\"[^\"]*\"")
+	return re_str_plus.search(src) != null
 
 
 static func pick_error_feedback(
@@ -245,7 +381,21 @@ static func pick_error_feedback(
 		return {}
 
 	var picked: Dictionary = {}
-	if err_text.contains("teisu 常量") or err_text.contains("constant") or err_text.contains("immutable") or err_text.contains("cannot assign") or err_text.contains("reassign") or (src.contains("teisu call_mio") and src.count("call_mio =") >= 2):
+	if section_key.begins_with("ep01_"):
+		picked = _check_yobu_path_error(parser, section_key, src, story_vars)
+		if picked.is_empty() and (err_text.contains("bunko") or src.contains("yobu \"bunko/")):
+			picked = parser.get_fail_branch(section_key, "bunko_prefix", story_vars)
+		if picked.is_empty() and (_has_string_plus_concat(src) or (err_text.contains("string") and err_text.contains("+"))):
+			picked = parser.get_fail_branch(section_key, "string_plus_concat", story_vars)
+		if picked.is_empty() and err_text.contains("E0205"):
+			if section_key == "ep01_2":
+				picked = parser.get_fail_branch(section_key, "missing_koukai", story_vars)
+		if picked.is_empty() and (err_text.contains("E0301") or err_text.contains("type mismatch") or err_text.contains("expected/actual")):
+			if section_key == "ep01_4" and (err_text.contains("parse_int") or src.contains("convert.parse_int") or err_text.contains("string / int64") or err_text.contains("string / float64")):
+				picked = parser.get_fail_branch(section_key, "parse_int_type_mismatch", story_vars)
+			if picked.is_empty():
+				picked = parser.get_fail_branch(section_key, "type_mismatch", story_vars)
+	if picked.is_empty() and (err_text.contains("teisu 常量") or err_text.contains("constant") or err_text.contains("immutable") or err_text.contains("cannot assign") or err_text.contains("reassign") or (src.contains("teisu call_mio") and src.count("call_mio =") >= 2)):
 		picked = parser.get_fail_branch(section_key, "reassign_teisu", story_vars)
 	if picked.is_empty() and (src.contains("let ") or src.contains("const ") or src.contains("printf") or src.contains("console.log")):
 		picked = parser.get_fail_branch(section_key, "c_keyword", story_vars)

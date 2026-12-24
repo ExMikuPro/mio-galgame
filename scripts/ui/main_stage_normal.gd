@@ -5,10 +5,13 @@ extends Control
 ## 【导出提醒】打包导出时请在 `export_presets.cfg` 的 `include_filter` 中包含 `*.json`。
 
 const PROGRESS_TREE_SCENE: String = "res://scenes/04_CI_Progress_Tree.tscn"
+const DEBUG_DRAWER_SCRIPT := preload("res://scripts/ui/stage/debug_drawer.gd")
+const FILE_TREE_PANEL_SCRIPT := preload("res://scripts/ui/stage/file_tree_panel.gd")
 
 const MIO_KEYWORDS: Array[String] = [
 	"kaku", "teisu", "moshi", "sore", "aida", "nukeru",
 	"tsuzuku", "waza", "kaesu", "mu", "hai", "iie", "chant",
+	"yobu", "koukai",
 ]
 
 @export var mcp_enabled: bool = false
@@ -23,6 +26,7 @@ var _runner: MioRunner
 var _visuals: StageVisuals
 var _cursor: CursorChoreographer
 var _dialogue: DialoguePresenter
+var _debug_drawer: Control
 
 var _current_lang: String = "ZH"
 var _current_section_key: String = "ep00_0"
@@ -41,9 +45,13 @@ var _ep00_2_mio_autofixed: bool = false
 var _section_nudge_counts: Dictionary = {}
 var _active_ui_state: Dictionary = {
 	"show_editor": false,
+	"show_file_tree": false,
 	"show_run_btn": false,
 	"show_mcp": false,
 }
+var _is_readonly_preview: bool = false
+var _main_file_name: String = "ch00_01_hello.mio"
+var _main_code_draft: String = ""
 var _autosave_tween: Tween
 
 # Background
@@ -73,7 +81,9 @@ var _autosave_tween: Tween
 @onready var _tab_filename: Label = $CodeTerminal/VBox/TabBar/HBox/TabItem/FileName
 @onready var _tab_indicator: ColorRect = $CodeTerminal/VBox/TabBar/HBox/TabItem/ActiveLine
 @onready var _btn_run: Button = $CodeTerminal/VBox/TabBar/HBox/BtnRun
-@onready var _code_edit: CodeEdit = $CodeTerminal/VBox/CodeEdit
+@onready var _editor_row: HBoxContainer = $CodeTerminal/VBox/EditorRow
+@onready var _file_tree_panel: PanelContainer = $CodeTerminal/VBox/EditorRow/FileTreePanel
+@onready var _code_edit: CodeEdit = $CodeTerminal/VBox/EditorRow/CodeEdit
 @onready var _console_panel: PanelContainer = $CodeTerminal/VBox/ConsolePanel
 @onready var _console_dot: Label = $CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox/StatusDot
 @onready var _console_status: Label = $CodeTerminal/VBox/ConsolePanel/VBox/ConsoleHeader/HBox/StatusLabel
@@ -103,7 +113,7 @@ var _autosave_tween: Tween
 
 
 func _ready() -> void:
-	_parser = EP00ScriptParser.load_default()
+	_parser = EP00ScriptParser.load_all_episodes()
 	_save_manager = SaveManager.new()
 	_runner = MioRunner.new()
 	_runner.name = "MioRunner"
@@ -113,6 +123,7 @@ func _ready() -> void:
 	_setup_gradients()
 	_setup_styles()
 	_setup_code_highlighter()
+	_file_tree_panel.setup(_mono_font, _sans_font)
 
 	_visuals = StageVisuals.new()
 	_visuals.setup(self, _bg_rect, _mio_portrait, _parser)
@@ -137,6 +148,9 @@ func _ready() -> void:
 	_autosave_status.modulate.a = 0.0
 	_overlay_modal.visible = false
 
+	if OS.is_debug_build():
+		_setup_debug_drawer()
+
 	if play_intro_cursor_on_ready:
 		call_deferred("play_cursor_intro_demo")
 
@@ -155,6 +169,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif cmd_or_ctrl and ke.keycode == KEY_S:
 			manual_save()
+			get_viewport().set_input_as_handled()
+		elif (ke.keycode == KEY_F12 or ke.keycode == KEY_QUOTELEFT) and _debug_drawer != null:
+			_debug_drawer.toggle()
+			_refresh_debug_drawer()
 			get_viewport().set_input_as_handled()
 		elif ke.keycode == KEY_ESCAPE and _overlay_modal.visible:
 			_overlay_modal.visible = false
@@ -293,6 +311,8 @@ func _setup_code_highlighter() -> void:
 		hl.add_keyword_color(kw, LightSkyTheme.COLOR_SKY_BLUE)
 	hl.add_keyword_color("int64", Color(0.055, 0.455, 0.565, 1.0))
 	hl.add_keyword_color("float64", Color(0.055, 0.455, 0.565, 1.0))
+	hl.add_keyword_color("string", Color(0.055, 0.455, 0.565, 1.0))
+	hl.add_keyword_color("unit", Color(0.055, 0.455, 0.565, 1.0))
 	hl.add_color_region("\"", "\"", Color(0.086, 0.539, 0.240, 1.0), false)
 	hl.add_color_region("//", "", LightSkyTheme.COLOR_TEXT_SUB, true)
 	_code_edit.syntax_highlighter = hl
@@ -308,6 +328,12 @@ func _apply_ui_state(ui_state: Dictionary) -> void:
 	for k in ui_state.keys():
 		_active_ui_state[str(k)] = ui_state[k]
 	_code_terminal.visible = bool(_active_ui_state.get("show_editor", true))
+	var want_tree: bool = bool(_active_ui_state.get("show_file_tree", false))
+	var tree_changed: bool = (_file_tree_panel.visible != want_tree)
+	_file_tree_panel.visible = want_tree
+	_code_terminal.offset_left = 480.0 if want_tree else 592.0
+	if tree_changed and _editor_row != null:
+		_editor_row.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_btn_run.visible = bool(_active_ui_state.get("show_run_btn", true))
 	_apply_mcp_visibility()
 
@@ -334,6 +360,7 @@ func _bind_signals() -> void:
 	_btn_free_ask.pressed.connect(_on_free_ask_pressed)
 	_btn_modal_close.pressed.connect(func() -> void: _overlay_modal.visible = false)
 	_dialogue_panel.gui_input.connect(_on_dialogue_gui_input)
+	_file_tree_panel.file_selected.connect(_on_file_tree_selected)
 	_runner.output_received.connect(_on_runner_output)
 
 
@@ -351,10 +378,21 @@ func load_section(section_key: String, node_id: String = "", reset_code: bool = 
 	if not _visited_nodes.has(_current_node_id):
 		_visited_nodes.append(_current_node_id)
 
+	var ep_label: String = str(sec.get("episode", "EP01" if section_key.begins_with("ep01_") else "EP00"))
 	var short_code: String = section_key.replace("ep", "").replace("_", "-")
-	_nav_title.text = "EP00 · %s %s" % [short_code, str(sec.get("title", section_key))]
+	_nav_title.text = "%s · %s %s" % [ep_label, short_code, str(sec.get("title", section_key))]
 	var mio_file: String = str(sec.get("code_file", sec.get("mio_file", "ch00_01_hello.mio")))
-	_tab_filename.text = mio_file if not mio_file.is_empty() else "—"
+	_main_file_name = mio_file if not mio_file.is_empty() else "—"
+	_is_readonly_preview = false
+	_code_edit.editable = true
+	_tab_filename.text = _main_file_name
+	_tab_indicator.color = LightSkyTheme.COLOR_SKY_BLUE
+
+	var raw_tree: Variant = sec.get("file_tree", [])
+	if raw_tree is Array and not (raw_tree as Array).is_empty():
+		_file_tree_panel.set_tree_data(raw_tree as Array)
+	elif section_key.begins_with("ep01_") and not mio_file.is_empty():
+		_file_tree_panel.set_tree_data(FILE_TREE_PANEL_SCRIPT.get_default_ep01_tree(mio_file))
 
 	if reset_code:
 		var has_cursor_intro: bool = false
@@ -364,6 +402,7 @@ func load_section(section_key: String, node_id: String = "", reset_code: bool = 
 					has_cursor_intro = true
 					break
 		_code_edit.text = "" if has_cursor_intro else "\n".join(PackedStringArray(sec.get("initial_code", [])))
+		_main_code_draft = _code_edit.text
 
 	var sec_bg: String = str(sec.get("bg", ""))
 	if not sec_bg.is_empty():
@@ -411,7 +450,23 @@ func _render_current_dialogue() -> void:
 
 	_dialogue.show_text(str(entry.get("text", "")), float(entry.get("delay_sec", 0.0)))
 
-	if entry.has("cursor_action") and entry["cursor_action"] is Dictionary:
+	if entry.has("demo_console") and entry["demo_console"] is Dictionary:
+		var dc: Dictionary = entry["demo_console"]
+		var dc_status: String = str(dc.get("status", "ready"))
+		var dc_label: String = str(dc.get("label", "输出就绪 · 等待运行 | 输出 / Console"))
+		var dc_out: String = str(dc.get("output", ""))
+		var dc_color: Color = LightSkyTheme.COLOR_PASSED
+		if dc_status == "error":
+			dc_color = LightSkyTheme.COLOR_ERROR
+		elif dc_status == "ready":
+			dc_color = LightSkyTheme.COLOR_PASSED
+		_set_console_state(dc_color, dc_label)
+		_console_output.text = dc_out
+
+	var target_file: String = str(entry.get("select_file", ""))
+	if not target_file.is_empty() and _file_tree_panel != null and _file_tree_panel.visible:
+		call_deferred("_guide_select_file", target_file, entry.get("cursor_action", {}))
+	elif entry.has("cursor_action") and entry["cursor_action"] is Dictionary:
 		var ca: Dictionary = entry["cursor_action"]
 		var step_key: String = "%s:%s:%d" % [_current_section_key, str(entry.get("tts_id", "")), _dialogue_index]
 		if not _triggered_cursor_steps.has(step_key):
@@ -423,6 +478,7 @@ func _render_current_dialogue() -> void:
 				call_deferred("highlight_keyword_with_cursor", str(ca.get("select_text", "")))
 
 	_dialogue.record_history(entry)
+	_refresh_debug_drawer()
 
 
 func _on_choice_selected(save_key: String, value: String) -> void:
@@ -463,9 +519,16 @@ func advance_dialogue() -> void:
 	elif _in_pass_feedback:
 		_in_pass_feedback = false
 		var next_id: String = str(_parser.get_section(_current_section_key).get("next", ""))
+		if next_id.is_empty() and _current_section_key == "ep00_end" and _parser.sections.has("ep01_1"):
+			next_id = "ep01_1"
 		if not next_id.is_empty():
 			load_section(next_id, next_id, next_id != "ep00_1")
 			auto_save()
+	elif _current_section_key == "ep00_end" and _parser.sections.has("ep01_1"):
+		if not _passed_nodes.has("ep00_end"):
+			_passed_nodes.append("ep00_end")
+		load_section("ep01_1", "ep01_1", true)
+		auto_save()
 	else:
 		_dialogue_index = _dialogue_queue.size() - 1
 
@@ -490,13 +553,92 @@ func finish_cursor_intro_immediately() -> void:
 	_cursor.finish_immediately()
 
 
+func _on_file_tree_selected(entry: Dictionary) -> void:
+	var entry_path: String = str(entry.get("path", entry.get("name", "")))
+	if entry_path == _file_tree_panel.get_main_file_path() or bool(entry.get("active", false)):
+		_exit_readonly_preview(true)
+		return
+
+	if not _is_readonly_preview:
+		_main_code_draft = _code_edit.text
+	_is_readonly_preview = true
+	_code_edit.editable = false
+	var preview_code: String = str(entry.get("preview_code", ""))
+	if preview_code.is_empty():
+		var badge: String = str(entry.get("badge", ""))
+		var note: String = " [%s]" % badge if not badge.is_empty() else ""
+		preview_code = "// 只读预览：%s%s\n// 切回主文件 %s 继续编辑。" % [entry_path, note, _main_file_name]
+	_code_edit.text = preview_code
+	_tab_filename.text = "%s [只读预览]" % str(entry.get("name", entry_path))
+	_tab_indicator.color = LightSkyTheme.COLOR_TEXT_SUB
+
+
+func _guide_select_file(target_path: String, cursor_action: Variant = {}) -> void:
+	if _file_tree_panel == null or not _file_tree_panel.visible:
+		return
+	var row_pos: Vector2 = _file_tree_panel.get_row_global_center(target_path)
+	var do_select := func() -> void:
+		_file_tree_panel.select_file_by_path(target_path, true)
+		if cursor_action is Dictionary and not (cursor_action as Dictionary).is_empty():
+			var ca: Dictionary = cursor_action
+			var mode: String = str(ca.get("mode", ""))
+			if mode == "select_keyword":
+				var kw: String = str(ca.get("select_text", ""))
+				if _is_readonly_preview:
+					call_deferred("_highlight_keyword_in_current_view", kw)
+				else:
+					call_deferred("highlight_keyword_with_cursor", kw)
+	if row_pos.x < 0.0 or _mio_cursor == null:
+		do_select.call()
+		return
+	if not _mio_cursor.visible:
+		_mio_cursor.global_position = row_pos + Vector2(120.0, 40.0)
+		_mio_cursor.modulate.a = 0.0
+		_mio_cursor.visible = true
+	var tw := create_tween()
+	tw.tween_property(_mio_cursor, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(_mio_cursor, "global_position", row_pos, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_mio_cursor, "rotation_degrees", -8.0, 0.06)
+	tw.parallel().tween_property(_mio_cursor, "scale", Vector2(0.92, 0.92), 0.06)
+	tw.tween_callback(do_select)
+	tw.tween_property(_mio_cursor, "rotation_degrees", 0.0, 0.08)
+	tw.parallel().tween_property(_mio_cursor, "scale", Vector2.ONE, 0.08)
+
+
+func _exit_readonly_preview(restore_draft: bool) -> void:
+	if not _is_readonly_preview:
+		return
+	_is_readonly_preview = false
+	_code_edit.editable = true
+	if restore_draft:
+		_code_edit.text = _main_code_draft
+	_tab_filename.text = _main_file_name
+	_tab_indicator.color = LightSkyTheme.COLOR_SKY_BLUE
+	_file_tree_panel.select_main_file()
+
+
+func _highlight_keyword_in_current_view(keyword: String) -> void:
+	if _file_tree_panel.visible and _editor_row != null:
+		_editor_row.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	_cursor.highlight_keyword(_current_section_key, keyword)
+
+
 func highlight_keyword_with_cursor(keyword: String) -> void:
+	if _is_readonly_preview:
+		_exit_readonly_preview(true)
+	if _file_tree_panel.visible and _editor_row != null:
+		_editor_row.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_cursor.highlight_keyword(_current_section_key, keyword)
 
 
 func _on_run_pressed() -> void:
+	if _is_readonly_preview:
+		_exit_readonly_preview(true)
+		_flash_autosave_indicator("● 已切回主文件并运行", LightSkyTheme.COLOR_SKY_BLUE)
 	var src: String = _code_edit.text
-	var eval_res: Dictionary = CodeEvaluator.evaluate(_runner, src)
+	var raw_proj: Variant = _parser.get_section(_current_section_key).get("run_project", {})
+	var project_cfg: Dictionary = raw_proj if raw_proj is Dictionary else {}
+	var eval_res: Dictionary = CodeEvaluator.evaluate(_runner, src, project_cfg)
 	var used_real_compiler: bool = bool(eval_res["used_real_compiler"])
 	var outputs: Array[String] = eval_res["outputs"]
 	var errors: Array[String] = eval_res["errors"]
@@ -506,6 +648,25 @@ func _on_run_pressed() -> void:
 		var err_text: String = "\n".join(PackedStringArray(errors))
 		_set_console_state(LightSkyTheme.COLOR_ERROR, "编译/运行出错 · %d 行 | 输出 / Console" % errors.size())
 		_console_output.text = err_text
+		if _current_section_key == "ep01_2" and err_text.contains("E0205"):
+			var cnt_e2: int = int(_section_nudge_counts.get("missing_koukai", 0)) + 1
+			_section_nudge_counts["missing_koukai"] = cnt_e2
+			if cnt_e2 >= 2:
+				var insist_e2: Dictionary = _parser.get_fail_branch("ep01_2", "missing_koukai_insist", _get_story_vars())
+				if not insist_e2.is_empty():
+					_play_feedback_queue([insist_e2])
+					call_deferred("highlight_keyword_with_cursor", str(insist_e2.get("cursor_keyword", "waza greet")))
+					return
+			var fb_e2a: Dictionary = _parser.get_fail_branch("ep01_2", "missing_koukai", _get_story_vars())
+			var fb_e2b: Dictionary = _parser.get_fail_branch("ep01_2", "missing_koukai_followup", _get_story_vars())
+			var q_e2_err: Array[Dictionary] = []
+			if not fb_e2a.is_empty():
+				q_e2_err.append(fb_e2a)
+			if not fb_e2b.is_empty():
+				q_e2_err.append(fb_e2b)
+			if not q_e2_err.is_empty():
+				_play_feedback_queue(q_e2_err)
+				return
 		var picked: Dictionary = CodeEvaluator.pick_error_feedback(_parser, _current_section_key, src, err_text, _get_story_vars())
 		var dlg: String = str(picked.get("text", picked.get("dialogue", "")))
 		if not dlg.is_empty():
@@ -542,7 +703,15 @@ func _on_run_pressed() -> void:
 				call_deferred("_auto_replace_ep00_2_hai")
 				return
 		var reason: String = str(call_check.get("reason", ""))
-		if reason == "still_skip_2" or reason == "still_default_21":
+		var nudge_reasons: Array[String] = [
+			"still_skip_2",
+			"still_default_21",
+			"still_default_144",
+			"missing_koukai",
+			"still_default_str",
+			"still_default_42",
+		]
+		if nudge_reasons.has(reason):
 			var cnt: int = int(_section_nudge_counts.get(reason, 0)) + 1
 			_section_nudge_counts[reason] = cnt
 			if cnt >= 2:
@@ -550,8 +719,19 @@ func _on_run_pressed() -> void:
 				var insist_fb: Dictionary = _parser.get_fail_branch(_current_section_key, insist_id, _get_story_vars())
 				if not insist_fb.is_empty():
 					_play_feedback_queue([insist_fb])
-					var kw: String = "2" if reason == "still_skip_2" else "21"
-					call_deferred("highlight_keyword_with_cursor", kw)
+					var kw: String = str(insist_fb.get("cursor_keyword", ""))
+					if kw.is_empty():
+						kw = str(_parser.get_section(_current_section_key).get("nudge_keyword", ""))
+					if kw.is_empty():
+						match reason:
+							"still_skip_2": kw = "2"
+							"still_default_21": kw = "21"
+							"still_default_144": kw = "144.0"
+							"missing_koukai": kw = "waza greet"
+							"still_default_str": kw = "\" v2.0.0\""
+							"still_default_42": kw = "\"42\""
+					if not kw.is_empty():
+						call_deferred("highlight_keyword_with_cursor", kw)
 					return
 		_play_feedback_queue(call_check["queue"])
 		return
@@ -606,7 +786,7 @@ func collect_save_data() -> Dictionary:
 		"player_name": _player_name,
 		"visited_nodes": _visited_nodes,
 		"passed_nodes": _passed_nodes,
-		"code_draft": _code_edit.text,
+		"code_draft": _main_code_draft if _is_readonly_preview else _code_edit.text,
 	}
 
 
@@ -715,3 +895,82 @@ func _on_free_ask_pressed() -> void:
 	_modal_title.text = "自由提问（MCP）"
 	_modal_body.text = "MCP 助手通道已就绪。"
 	_overlay_modal.visible = true
+
+
+func _setup_debug_drawer() -> void:
+	_debug_drawer = DEBUG_DRAWER_SCRIPT.new()
+	_debug_drawer.name = "DebugDrawer"
+	add_child(_debug_drawer)
+	_debug_drawer.call("hide_builtin_toggle")
+	var nav_right: Container = _btn_lang.get_parent() as Container
+	if nav_right != null:
+		var dev_btn := Button.new()
+		dev_btn.name = "BtnDev"
+		dev_btn.text = "DEV"
+		dev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		dev_btn.add_theme_font_override("font", _mono_font)
+		LightSkyTheme.style_flat_button(dev_btn, LightSkyTheme.COLOR_GOLD, LightSkyTheme.COLOR_SKY_BLUE, 12)
+		dev_btn.pressed.connect(func() -> void:
+			_debug_drawer.toggle()
+			_refresh_debug_drawer()
+		)
+		nav_right.add_child(dev_btn)
+		nav_right.move_child(dev_btn, _btn_lang.get_index() + 1)
+	_debug_drawer.set_portrait_keys(_parser.portraits.keys())
+	_debug_drawer.jump_section_requested.connect(func(sec_key: String) -> void:
+		load_section(sec_key, sec_key, true)
+		_refresh_debug_drawer()
+	)
+	_debug_drawer.skip_to_end_requested.connect(func() -> void:
+		_on_skip_pressed()
+		_refresh_debug_drawer()
+	)
+	_debug_drawer.toggle_player_bg_requested.connect(func() -> void:
+		_player_bg = "c_familiar" if _player_bg == "fresh" else "fresh"
+		load_section(_current_section_key, _current_node_id, false)
+		_flash_autosave_indicator("● player_bg -> %s" % _player_bg, LightSkyTheme.COLOR_SKY_BLUE)
+	)
+	_debug_drawer.preview_portrait_requested.connect(func(expr_key: String) -> void:
+		_visuals.set_portrait_expression(expr_key)
+		_flash_autosave_indicator("● 立绘：%s" % expr_key, LightSkyTheme.COLOR_SKY_BLUE)
+	)
+	_debug_drawer.preview_background_requested.connect(func(bg_key: String) -> void:
+		var bp: String = _parser.resolve_background_path(bg_key)
+		if not bp.is_empty():
+			_visuals.set_background_path(bp)
+	)
+	_debug_drawer.reload_scripts_requested.connect(func() -> void:
+		_parser = EP00ScriptParser.load_all_episodes()
+		_debug_drawer.set_portrait_keys(_parser.portraits.keys())
+		load_section(_current_section_key, _current_node_id, false)
+		_flash_autosave_indicator("● 已重载 JSON 剧本", LightSkyTheme.COLOR_PASSED)
+	)
+	_debug_drawer.open_progress_tree_requested.connect(_on_progress_tree_pressed)
+	_debug_drawer.clear_save_requested.connect(func() -> void:
+		var abs_path: String = ProjectSettings.globalize_path(SaveManager.DEFAULT_SAVE_PATH)
+		if FileAccess.file_exists(SaveManager.DEFAULT_SAVE_PATH):
+			DirAccess.remove_absolute(abs_path)
+		_visited_nodes = ["ep00_0"]
+		_passed_nodes = []
+		_player_bg = "fresh"
+		_player_name = ""
+		_refresh_debug_drawer()
+		_flash_autosave_indicator("● 已清空本地存档", LightSkyTheme.COLOR_GOLD)
+	)
+	_refresh_debug_drawer()
+
+
+func _refresh_debug_drawer() -> void:
+	if _debug_drawer == null:
+		return
+	_debug_drawer.update_state(
+		"section: %s (%d/%d)\nplayer_bg: %s | name: %s\npassed: %d | visited: %d" % [
+			_current_section_key,
+			_dialogue_index + 1 if not _dialogue_queue.is_empty() else 0,
+			_dialogue_queue.size(),
+			_player_bg,
+			_player_name if not _player_name.is_empty() else "(空)",
+			_passed_nodes.size(),
+			_visited_nodes.size(),
+		]
+	)
