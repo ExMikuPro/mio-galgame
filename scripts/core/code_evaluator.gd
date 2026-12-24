@@ -410,6 +410,10 @@ static func pick_error_feedback(
 		if picked.is_empty():
 			picked = parser.get_fail_branch(section_key, "generic_compile_error", story_vars)
 	if section_key.begins_with("ep03_"):
+		if picked.is_empty() and err_text.contains("E0301") and section_key == "ep03_1":
+			picked = parser.get_fail_branch(section_key, "pair_type_mismatch", story_vars)
+		if picked.is_empty() and err_text.contains("E0311") and section_key == "ep03_2":
+			picked = parser.get_fail_branch(section_key, "missing_err_branch", story_vars)
 		if picked.is_empty() and err_text.contains("E0306"):
 			picked = parser.get_fail_branch(section_key, "generic_enum_infer", story_vars)
 		if picked.is_empty() and (err_text.contains("FAIL:") or err_text.contains("failed")):

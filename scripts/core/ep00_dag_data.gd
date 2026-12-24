@@ -12,7 +12,7 @@ enum NodeStatus {
 	LOCKED,
 }
 
-const CANVAS_WIDTH: float = 7384.0
+const CANVAS_WIDTH: float = 9508.0
 const CANVAS_HEIGHT: float = 528.0
 
 const MAIN_W: float = 192.0
@@ -40,7 +40,12 @@ const GROUPS: Array[Dictionary] = [
 	{"id": "ep02_2", "section_key": "ep02_2", "x": 5468.0, "width": 428.0},
 	{"id": "ep02_3", "section_key": "ep02_3", "x": 5940.0, "width": 428.0},
 	{"id": "ep02_4", "section_key": "ep02_4", "x": 6412.0, "width": 428.0},
-	{"id": "ep02_end", "section_key": "ep02_end", "x": 6884.0, "width": 428.0},
+	{"id": "ep02_end", "section_key": "ep02_end", "x": 6884.0, "width": 192.0},
+	{"id": "ep03_1", "section_key": "ep03_1", "x": 7120.0, "width": 428.0},
+	{"id": "ep03_2", "section_key": "ep03_2", "x": 7592.0, "width": 428.0},
+	{"id": "ep03_3", "section_key": "ep03_3", "x": 8064.0, "width": 428.0},
+	{"id": "ep03_4", "section_key": "ep03_4", "x": 8536.0, "width": 428.0},
+	{"id": "ep03_end", "section_key": "ep03_end", "x": 9008.0, "width": 428.0},
 ]
 
 const STATUS_META: Dictionary = {
@@ -550,7 +555,7 @@ const NODES: Array[Dictionary] = [
 		"size": Vector2(BRANCH_W, BRANCH_H),
 	},
 
-	# EP02-END & CH03
+	# EP02-END
 	{
 		"id": "ep02_end",
 		"short_code": "END2",
@@ -562,17 +567,170 @@ const NODES: Array[Dictionary] = [
 		"pos": Vector2(6884.0, MAIN_Y),
 		"size": Vector2(MAIN_W, MAIN_H),
 	},
+
+	# EP03-1
 	{
-		"id": "ch03_locked",
-		"short_code": "CH03",
-		"title": "Chapter 03",
-		"requires_ep": "EP02",
-		"group": "ep02_end",
-		"section_key": "ep02_end",
+		"id": "ep03_1_main",
+		"short_code": "03-1",
+		"group": "ep03_1",
+		"section_key": "ep03_1",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(7120.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep03_1_self",
+		"short_code": "BR-31A",
+		"group": "ep03_1",
+		"section_key": "ep03_1",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(7356.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep03_1_help",
+		"short_code": "BR-31B",
+		"group": "ep03_1",
+		"section_key": "ep03_1",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(7356.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP03-2
+	{
+		"id": "ep03_2_main",
+		"short_code": "03-2",
+		"group": "ep03_2",
+		"section_key": "ep03_2",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(7592.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep03_2_self",
+		"short_code": "BR-32A",
+		"group": "ep03_2",
+		"section_key": "ep03_2",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(7828.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep03_2_help",
+		"short_code": "BR-32B",
+		"group": "ep03_2",
+		"section_key": "ep03_2",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(7828.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP03-3
+	{
+		"id": "ep03_3_main",
+		"short_code": "03-3",
+		"group": "ep03_3",
+		"section_key": "ep03_3",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(8064.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep03_3_self",
+		"short_code": "BR-33A",
+		"group": "ep03_3",
+		"section_key": "ep03_3",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(8300.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep03_3_help",
+		"short_code": "BR-33B",
+		"group": "ep03_3",
+		"section_key": "ep03_3",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(8300.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP03-4
+	{
+		"id": "ep03_4_main",
+		"short_code": "03-4",
+		"group": "ep03_4",
+		"section_key": "ep03_4",
+		"role": "main",
+		"kind": "main",
+		"is_branch": false,
+		"pos": Vector2(8536.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ep03_4_self",
+		"short_code": "BR-34A",
+		"group": "ep03_4",
+		"section_key": "ep03_4",
+		"role": "help_self",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(8772.0, BRANCH_TOP_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+	{
+		"id": "ep03_4_help",
+		"short_code": "BR-34B",
+		"group": "ep03_4",
+		"section_key": "ep03_4",
+		"role": "help_levels",
+		"kind": "branch",
+		"is_branch": true,
+		"pos": Vector2(8772.0, BRANCH_BOT_Y),
+		"size": Vector2(BRANCH_W, BRANCH_H),
+	},
+
+	# EP03-END & CH04
+	{
+		"id": "ep03_end",
+		"short_code": "END3",
+		"group": "ep03_end",
+		"section_key": "ep03_end",
+		"role": "end",
+		"kind": "end",
+		"is_branch": false,
+		"pos": Vector2(9008.0, MAIN_Y),
+		"size": Vector2(MAIN_W, MAIN_H),
+	},
+	{
+		"id": "ch04_locked",
+		"short_code": "CH04",
+		"title": "Chapter 04",
+		"requires_ep": "EP03",
+		"group": "ep03_end",
+		"section_key": "ep03_end",
 		"role": "locked",
 		"kind": "locked",
 		"is_branch": false,
-		"pos": Vector2(7120.0, MAIN_Y),
+		"pos": Vector2(9244.0, MAIN_Y),
 		"size": Vector2(MAIN_W, MAIN_H),
 	},
 ]
@@ -663,8 +821,35 @@ const EDGES: Array[Dictionary] = [
 	{"from": "ep02_4_self", "to": "ep02_end", "style": "solid", "label": ""},
 	{"from": "ep02_4_help", "to": "ep02_end", "style": "dashed", "label": ""},
 
-	# EP02-END -> Chapter 03 locked
-	{"from": "ep02_end", "to": "ch03_locked", "style": "dashed", "label": "LOCKED"},
+	# EP02-END -> EP03-1
+	{"from": "ep02_end", "to": "ep03_1_main", "style": "solid", "label": "EP03"},
+
+	# EP03-1 fork & merge
+	{"from": "ep03_1_main", "to": "ep03_1_self", "style": "solid", "label": "self"},
+	{"from": "ep03_1_main", "to": "ep03_1_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep03_1_self", "to": "ep03_2_main", "style": "solid", "label": ""},
+	{"from": "ep03_1_help", "to": "ep03_2_main", "style": "dashed", "label": ""},
+
+	# EP03-2 fork & merge
+	{"from": "ep03_2_main", "to": "ep03_2_self", "style": "solid", "label": "self"},
+	{"from": "ep03_2_main", "to": "ep03_2_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep03_2_self", "to": "ep03_3_main", "style": "solid", "label": ""},
+	{"from": "ep03_2_help", "to": "ep03_3_main", "style": "dashed", "label": ""},
+
+	# EP03-3 fork & merge
+	{"from": "ep03_3_main", "to": "ep03_3_self", "style": "solid", "label": "self"},
+	{"from": "ep03_3_main", "to": "ep03_3_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep03_3_self", "to": "ep03_4_main", "style": "solid", "label": ""},
+	{"from": "ep03_3_help", "to": "ep03_4_main", "style": "dashed", "label": ""},
+
+	# EP03-4 fork & merge
+	{"from": "ep03_4_main", "to": "ep03_4_self", "style": "solid", "label": "self"},
+	{"from": "ep03_4_main", "to": "ep03_4_help", "style": "dashed", "label": "Lv1-3"},
+	{"from": "ep03_4_self", "to": "ep03_end", "style": "solid", "label": ""},
+	{"from": "ep03_4_help", "to": "ep03_end", "style": "dashed", "label": ""},
+
+	# EP03-END -> Chapter 04 locked
+	{"from": "ep03_end", "to": "ch04_locked", "style": "dashed", "label": "LOCKED"},
 ]
 
 
@@ -715,7 +900,20 @@ static func get_default_demo_state() -> Dictionary:
 			"ep02_4_self": NodeStatus.UNVISITED,
 			"ep02_4_help": NodeStatus.UNVISITED,
 			"ep02_end": NodeStatus.UNVISITED,
-			"ch03_locked": NodeStatus.LOCKED,
+			"ep03_1_main": NodeStatus.UNVISITED,
+			"ep03_1_self": NodeStatus.UNVISITED,
+			"ep03_1_help": NodeStatus.UNVISITED,
+			"ep03_2_main": NodeStatus.UNVISITED,
+			"ep03_2_self": NodeStatus.UNVISITED,
+			"ep03_2_help": NodeStatus.UNVISITED,
+			"ep03_3_main": NodeStatus.UNVISITED,
+			"ep03_3_self": NodeStatus.UNVISITED,
+			"ep03_3_help": NodeStatus.UNVISITED,
+			"ep03_4_main": NodeStatus.UNVISITED,
+			"ep03_4_self": NodeStatus.UNVISITED,
+			"ep03_4_help": NodeStatus.UNVISITED,
+			"ep03_end": NodeStatus.UNVISITED,
+			"ch04_locked": NodeStatus.LOCKED,
 		},
 	}
 
@@ -730,12 +928,13 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 
 	if save_data.is_empty():
 		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
-		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep02_1", "ep02_2", "ep02_3", "ep02_4"]:
+		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep02_1", "ep02_2", "ep02_3", "ep02_4", "ep03_1", "ep03_2", "ep03_3", "ep03_4"]:
 			statuses["%s_main" % sec_id] = NodeStatus.LOCKED
 			statuses["%s_self" % sec_id] = NodeStatus.LOCKED
 			statuses["%s_help" % sec_id] = NodeStatus.LOCKED
 		statuses["ep01_end"] = NodeStatus.LOCKED
 		statuses["ep02_end"] = NodeStatus.LOCKED
+		statuses["ep03_end"] = NodeStatus.LOCKED
 		return {"selected_id": "ep00_0_intro", "statuses": statuses}
 
 	var current_sec: String = str(save_data.get("current_node_id", "ep00_0"))
@@ -802,14 +1001,23 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 		statuses["ep00_end"] = NodeStatus.ACTIVE
 		selected_id = "ep00_end"
 
-	# EP01 解锁条件：ep00_end 通关或 current_sec 进入 ep01_*/ep02_*（或已有 ep01_*/ep02_* 通关记录）
-	var ep02_unlocked: bool = passed_set.has("ep01_end") or current_sec.begins_with("ep02_")
+	# EP03 解锁条件：ep02_end 通关或 current_sec 进入 ep03_*（或已有 ep03_* 通关记录）
+	var ep03_unlocked: bool = passed_set.has("ep02_end") or current_sec.begins_with("ep03_")
+	if not ep03_unlocked:
+		for sec_id in ["ep03_1", "ep03_2", "ep03_3", "ep03_4", "ep03_end"]:
+			if passed_set.has(sec_id):
+				ep03_unlocked = true
+				break
+
+	# EP02 解锁条件：ep01_end 通关或已进入/解锁 ep02_*/ep03_*
+	var ep02_unlocked: bool = ep03_unlocked or passed_set.has("ep01_end") or current_sec.begins_with("ep02_")
 	if not ep02_unlocked:
 		for sec_id in ["ep02_1", "ep02_2", "ep02_3", "ep02_4", "ep02_end"]:
 			if passed_set.has(sec_id):
 				ep02_unlocked = true
 				break
 
+	# EP01 解锁条件：ep00_end 通关或 current_sec 进入 ep01_*/ep02_*/ep03_*（或已有通关记录）
 	var ep01_unlocked: bool = ep02_unlocked or passed_set.has("ep00_end") or current_sec.begins_with("ep01_")
 	if not ep01_unlocked:
 		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep01_end"]:
@@ -871,11 +1079,41 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 		statuses["ep02_end"] = NodeStatus.LOCKED
 	elif passed_set.has("ep02_end"):
 		statuses["ep02_end"] = NodeStatus.PASSED
-		statuses["ch03_locked"] = NodeStatus.LOCKED
-		selected_id = "ep02_end"
+		if current_sec == "ep02_end":
+			selected_id = "ep02_end"
 	elif current_sec == "ep02_end":
 		statuses["ep02_end"] = NodeStatus.ACTIVE
 		selected_id = "ep02_end"
+
+	# EP03-1 ~ EP03-4
+	for sec_id in ["ep03_1", "ep03_2", "ep03_3", "ep03_4"]:
+		var main_id: String = "%s_main" % sec_id
+		var self_id: String = "%s_self" % sec_id
+		var help_id: String = "%s_help" % sec_id
+		if not ep03_unlocked:
+			statuses[main_id] = NodeStatus.LOCKED
+			statuses[self_id] = NodeStatus.LOCKED
+			statuses[help_id] = NodeStatus.LOCKED
+			continue
+		if passed_set.has(sec_id):
+			statuses[main_id] = NodeStatus.PASSED
+			statuses[self_id] = NodeStatus.PASSED
+		elif current_sec == sec_id:
+			statuses[main_id] = NodeStatus.ACTIVE
+			selected_id = main_id
+		if used_help_set.has(sec_id) or used_help_set.has(help_id):
+			statuses[help_id] = NodeStatus.PASSED
+
+	# EP03-END
+	if not ep03_unlocked:
+		statuses["ep03_end"] = NodeStatus.LOCKED
+	elif passed_set.has("ep03_end"):
+		statuses["ep03_end"] = NodeStatus.PASSED
+		statuses["ch04_locked"] = NodeStatus.LOCKED
+		selected_id = "ep03_end"
+	elif current_sec == "ep03_end":
+		statuses["ep03_end"] = NodeStatus.ACTIVE
+		selected_id = "ep03_end"
 
 	# 保证若 selected_id 指向的节点不是当前唯一 ACTIVE，则优先选中 ACTIVE 节点
 	if int(statuses.get(selected_id, NodeStatus.UNVISITED)) != NodeStatus.ACTIVE:
