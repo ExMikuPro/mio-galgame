@@ -54,25 +54,33 @@ func resolve_mio_binary() -> String:
 
 func run_source(source: String, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
+	var abs_script: String = ProjectSettings.globalize_path(TEMP_SCRIPT_VIRTUAL_PATH)
+	return run_source_at(source, bin, abs_script)
+
+
+static func run_source_at(source: String, bin: String, abs_script: String) -> Dictionary:
 	if bin.is_empty():
 		return _make_error_result(false, "", "[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）")
 
-	var f := FileAccess.open(TEMP_SCRIPT_VIRTUAL_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(abs_script, FileAccess.WRITE)
 	if f == null:
-		return _make_error_result(true, bin, "[MioRunner] 无法写入临时脚本：%s" % TEMP_SCRIPT_VIRTUAL_PATH)
+		return _make_error_result(true, bin, "[MioRunner] 无法写入临时脚本：%s" % abs_script)
 	f.store_string(source)
 	f.close()
 
-	var abs_script: String = ProjectSettings.globalize_path(TEMP_SCRIPT_VIRTUAL_PATH)
 	return _exec_mio_command(bin, PackedStringArray(["run", abs_script]), "编译或运行失败")
 
 
 func run_project(entry_rel: String, files: Dictionary, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
+	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_pkg")
+	return run_project_at(entry_rel, files, bin, base_abs)
+
+
+static func run_project_at(entry_rel: String, files: Dictionary, bin: String, base_abs: String) -> Dictionary:
 	if bin.is_empty():
 		return _make_error_result(false, "", "[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）")
 
-	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_pkg")
 	var write_err: String = _write_temp_files(base_abs, files, "临时项目文件")
 	if not write_err.is_empty():
 		return _make_error_result(true, bin, write_err)
@@ -83,10 +91,14 @@ func run_project(entry_rel: String, files: Dictionary, mio_binary: String = "") 
 
 func run_test_project(files: Dictionary, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
+	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_test")
+	return run_test_project_at(files, bin, base_abs)
+
+
+static func run_test_project_at(files: Dictionary, bin: String, base_abs: String) -> Dictionary:
 	if bin.is_empty():
 		return _make_error_result(false, "", "[MioRunner] 未找到独立 mio 编译器（res://bin/mio 或系统 PATH）")
 
-	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_test")
 	var write_err: String = _write_temp_files(base_abs, files, "临时测试文件")
 	if not write_err.is_empty():
 		return _make_error_result(true, bin, write_err)
@@ -94,7 +106,7 @@ func run_test_project(files: Dictionary, mio_binary: String = "") -> Dictionary:
 	return _exec_mio_command(bin, PackedStringArray(["test", base_abs]), "测试失败")
 
 
-func _make_error_result(found: bool, bin: String, message: String) -> Dictionary:
+static func _make_error_result(found: bool, bin: String, message: String) -> Dictionary:
 	return {
 		"found": found,
 		"ok": false,
@@ -106,7 +118,7 @@ func _make_error_result(found: bool, bin: String, message: String) -> Dictionary
 	}
 
 
-func _write_temp_files(base_abs: String, files: Dictionary, label: String) -> String:
+static func _write_temp_files(base_abs: String, files: Dictionary, label: String) -> String:
 	_remove_dir_recursive(base_abs)
 	DirAccess.make_dir_recursive_absolute(base_abs)
 	for raw_rel in files.keys():
@@ -121,7 +133,7 @@ func _write_temp_files(base_abs: String, files: Dictionary, label: String) -> St
 	return ""
 
 
-func _exec_mio_command(bin: String, args: PackedStringArray, fallback_label: String) -> Dictionary:
+static func _exec_mio_command(bin: String, args: PackedStringArray, fallback_label: String) -> Dictionary:
 	var exec_out: Array = []
 	var exit_code: int = OS.execute(bin, args, exec_out, true, false)
 
@@ -152,7 +164,7 @@ func _exec_mio_command(bin: String, args: PackedStringArray, fallback_label: Str
 	}
 
 
-func _remove_dir_recursive(abs_path: String) -> void:
+static func _remove_dir_recursive(abs_path: String) -> void:
 	if not DirAccess.dir_exists_absolute(abs_path):
 		return
 	var d := DirAccess.open(abs_path)

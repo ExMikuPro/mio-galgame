@@ -10,26 +10,62 @@ const DEFAULT_CALL_YOU_PLACEHOLDER: String = "你的名字"
 
 
 static func evaluate(runner: MioRunner, src: String, project_cfg: Dictionary = {}) -> Dictionary:
-	var vars: Dictionary = extract_string_decls(src)
-	var bool_vars: Dictionary = extract_bool_decls(src)
-	for k in bool_vars.keys():
-		vars[k] = bool_vars[k]
-	var run_res: Dictionary = {}
+	var job: Dictionary = prepare_eval_job(runner, src, project_cfg)
+	return execute_eval_job(job)
+
+
+## 在主线程准备异步编译任务所需的纯数据快照（不携带任何 Node 引用，供工作线程安全执行）。
+static func prepare_eval_job(runner: MioRunner, src: String, project_cfg: Dictionary = {}) -> Dictionary:
+	var mio_bin: String = runner.resolve_mio_binary() if runner != null else ""
+	var mode: String = "source"
+	var entry_rel: String = ""
+	var files: Dictionary = {}
+	var abs_script: String = ProjectSettings.globalize_path(MioRunner.TEMP_SCRIPT_VIRTUAL_PATH)
+	var base_abs: String = ""
+
 	if not project_cfg.is_empty() and project_cfg.has("edit_path"):
-		var files: Dictionary = {}
 		var companions: Variant = project_cfg.get("companion_files", {})
 		if companions is Dictionary:
 			for ck in (companions as Dictionary).keys():
 				files[str(ck)] = str((companions as Dictionary)[ck])
 		files[str(project_cfg["edit_path"])] = src
 		if str(project_cfg.get("mode", "run")) == "test":
-			run_res = runner.run_test_project(files)
+			mode = "test"
+			base_abs = ProjectSettings.globalize_path("user://tmp_stage_test")
 		elif project_cfg.has("entry"):
-			run_res = runner.run_project(str(project_cfg["entry"]), files)
-		else:
-			run_res = runner.run_source(src)
+			mode = "project"
+			entry_rel = str(project_cfg["entry"])
+			base_abs = ProjectSettings.globalize_path("user://tmp_stage_pkg")
+
+	return {
+		"mio_binary": mio_bin,
+		"src": src,
+		"mode": mode,
+		"entry_rel": entry_rel,
+		"files": files,
+		"abs_script": abs_script,
+		"base_abs": base_abs,
+	}
+
+
+## 纯静态编译/预览执行入口，可在 WorkerThreadPool 工作线程中安全调用。
+static func execute_eval_job(job: Dictionary) -> Dictionary:
+	var src: String = str(job.get("src", ""))
+	var mio_bin: String = str(job.get("mio_binary", ""))
+	var mode: String = str(job.get("mode", "source"))
+	var vars: Dictionary = extract_string_decls(src)
+	var bool_vars: Dictionary = extract_bool_decls(src)
+	for k in bool_vars.keys():
+		vars[k] = bool_vars[k]
+
+	var run_res: Dictionary = {}
+	if mode == "test":
+		run_res = MioRunner.run_test_project_at(job.get("files", {}), mio_bin, str(job.get("base_abs", "")))
+	elif mode == "project":
+		run_res = MioRunner.run_project_at(str(job.get("entry_rel", "")), job.get("files", {}), mio_bin, str(job.get("base_abs", "")))
 	else:
-		run_res = runner.run_source(src)
+		run_res = MioRunner.run_source_at(src, mio_bin, str(job.get("abs_script", "")))
+
 	var used_real_compiler: bool = bool(run_res.get("found", false))
 	var outputs: Array[String] = []
 	var errors: Array[String] = []

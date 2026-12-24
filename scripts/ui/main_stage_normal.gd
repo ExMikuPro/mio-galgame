@@ -59,6 +59,11 @@ var _active_ui_state: Dictionary = {
 	"show_mcp": false,
 }
 var _is_readonly_preview: bool = false
+var _is_compiling: bool = false
+var _run_request_id: int = 0
+var _active_compile_task_id: int = -1
+var _active_compile_state: Dictionary = {}
+var _run_btn_default_text: String = "▸ 运行"
 var _main_file_name: String = "ch00_01_hello.mio"
 var _main_code_draft: String = ""
 var _autosave_tween: Tween
@@ -133,11 +138,14 @@ func _ready() -> void:
 	_setup_styles()
 	_setup_code_highlighter()
 	_file_tree_panel.setup(_mono_font, _sans_font)
+	if not _btn_run.text.is_empty():
+		_run_btn_default_text = _btn_run.text
 
 	_visuals = StageVisuals.new()
 	_visuals.setup(self, _bg_rect, _mio_portrait, _parser)
 	_cursor = CursorChoreographer.new()
 	_cursor.setup(self, _mio_cursor, _code_edit, _parser)
+	_cursor.typing_state_changed.connect(_on_cursor_typing_state_changed)
 	_dialogue = DialoguePresenter.new()
 	_dialogue.setup(self, _dialogue_text, _sans_font)
 
@@ -162,6 +170,10 @@ func _ready() -> void:
 
 	if play_intro_cursor_on_ready:
 		call_deferred("play_cursor_intro_demo")
+
+
+func _exit_tree() -> void:
+	_cancel_pending_compile()
 
 
 func _process(delta: float) -> void:
@@ -255,18 +267,22 @@ func _setup_styles() -> void:
 	var run_normal := LightSkyTheme.make_stylebox(navy, navy, 1, 14, 14, 6, 6)
 	var run_hover := LightSkyTheme.make_stylebox(Color(0.165, 0.227, 0.325, 1.0), sky, 1, 14, 14, 6, 6)
 	var run_press := LightSkyTheme.make_stylebox(sky, sky, 1, 14, 14, 6, 6)
+	var run_disabled := LightSkyTheme.make_stylebox(Color(0.580, 0.639, 0.722, 0.85), Color(0.580, 0.639, 0.722, 0.85), 1, 14, 14, 6, 6)
 	_btn_run.add_theme_stylebox_override("normal", run_normal)
 	_btn_run.add_theme_stylebox_override("hover", run_hover)
 	_btn_run.add_theme_stylebox_override("pressed", run_press)
 	_btn_run.add_theme_stylebox_override("focus", run_hover)
+	_btn_run.add_theme_stylebox_override("disabled", run_disabled)
 	_btn_run.add_theme_color_override("font_color", Color.WHITE)
 	_btn_run.add_theme_color_override("font_hover_color", Color.WHITE)
 	_btn_run.add_theme_color_override("font_pressed_color", Color.WHITE)
+	_btn_run.add_theme_color_override("font_disabled_color", Color(1.0, 1.0, 1.0, 0.92))
 
 	var ce_sb := LightSkyTheme.make_stylebox(Color(1.0, 1.0, 1.0, 0.96), Color.TRANSPARENT, 0, 12, 12, 10, 10)
+	var ce_ro_sb := LightSkyTheme.make_stylebox(Color(0.972, 0.980, 0.992, 0.96), Color.TRANSPARENT, 0, 12, 12, 10, 10)
 	_code_edit.add_theme_stylebox_override("normal", ce_sb)
 	_code_edit.add_theme_stylebox_override("focus", ce_sb)
-	_code_edit.add_theme_stylebox_override("read_only", ce_sb)
+	_code_edit.add_theme_stylebox_override("read_only", ce_ro_sb)
 	_code_edit.add_theme_color_override("font_color", text_main)
 	_code_edit.add_theme_color_override("font_placeholder_color", text_sub)
 	_code_edit.add_theme_color_override("background_color", Color(1.0, 1.0, 1.0, 0.96))
@@ -376,10 +392,12 @@ func _bind_signals() -> void:
 
 ## 动态加载 res://data/ep00_story.json 中的指定章节。
 func load_section(section_key: String, node_id: String = "", reset_code: bool = true) -> void:
+	_cancel_pending_compile()
 	var sec: Dictionary = _parser.get_section(section_key)
 	if sec.is_empty():
 		_nav_title.text = "EP00 · %s" % section_key
 		_dialogue_text.text = ""
+		_refresh_editor_lock_state()
 		return
 
 	_current_section_key = section_key
@@ -394,7 +412,6 @@ func load_section(section_key: String, node_id: String = "", reset_code: bool = 
 	var mio_file: String = str(sec.get("code_file", sec.get("mio_file", "ch00_01_hello.mio")))
 	_main_file_name = mio_file if not mio_file.is_empty() else "—"
 	_is_readonly_preview = false
-	_code_edit.editable = true
 	_tab_filename.text = _main_file_name
 	_tab_indicator.color = LightSkyTheme.COLOR_SKY_BLUE
 
@@ -434,12 +451,14 @@ func _render_current_dialogue() -> void:
 	_dialogue.clear_pending()
 	if _dialogue_queue.is_empty():
 		_dialogue_text.text = ""
+		_refresh_editor_lock_state()
 		return
 
 	var entry: Dictionary = _dialogue_queue[_dialogue_index]
 	if str(entry.get("type", "dialogue")) == "choice":
 		_dialogue.finish_typewriter()
 		_dialogue.show_choice_overlay(entry, _on_choice_selected)
+		_refresh_editor_lock_state()
 		return
 
 	_dialogue.hide_choice_overlay()
@@ -488,6 +507,7 @@ func _render_current_dialogue() -> void:
 				call_deferred("highlight_keyword_with_cursor", str(ca.get("select_text", "")))
 
 	_dialogue.record_history(entry)
+	_refresh_editor_lock_state()
 	_refresh_debug_drawer()
 
 
@@ -563,6 +583,44 @@ func finish_cursor_intro_immediately() -> void:
 	_cursor.finish_immediately()
 
 
+func _is_mio_explaining() -> bool:
+	if _cursor != null and _cursor.is_typing_active():
+		return true
+	if _dialogue != null and _dialogue.is_waiting_for_choice():
+		return true
+	if _dialogue_queue.is_empty():
+		return false
+	return _dialogue_index < _dialogue_queue.size() - 1
+
+
+func _refresh_editor_lock_state() -> void:
+	var explaining: bool = _is_mio_explaining()
+	var locked: bool = explaining or _is_compiling or _is_readonly_preview
+	if _code_edit != null:
+		_code_edit.editable = not locked
+		_code_edit.modulate.a = 0.90 if locked else 1.0
+	if _btn_run != null:
+		var run_disabled: bool = _is_compiling or explaining
+		_btn_run.disabled = run_disabled
+		_btn_run.modulate.a = 0.72 if run_disabled else 1.0
+
+
+func _on_cursor_typing_state_changed(_active: bool) -> void:
+	_refresh_editor_lock_state()
+
+
+func _cancel_pending_compile() -> void:
+	_run_request_id += 1
+	if not _active_compile_state.is_empty():
+		_active_compile_state["cancelled"] = true
+		_active_compile_state = {}
+	_active_compile_task_id = -1
+	if _is_compiling:
+		_is_compiling = false
+		if _btn_run != null:
+			_btn_run.text = _run_btn_default_text
+
+
 func _on_file_tree_selected(entry: Dictionary) -> void:
 	var entry_path: String = str(entry.get("path", entry.get("name", "")))
 	if entry_path == _file_tree_panel.get_main_file_path() or bool(entry.get("active", false)):
@@ -572,7 +630,7 @@ func _on_file_tree_selected(entry: Dictionary) -> void:
 	if not _is_readonly_preview:
 		_main_code_draft = _code_edit.text
 	_is_readonly_preview = true
-	_code_edit.editable = false
+	_refresh_editor_lock_state()
 	var preview_code: String = str(entry.get("preview_code", ""))
 	if preview_code.is_empty():
 		var badge: String = str(entry.get("badge", ""))
@@ -619,12 +677,12 @@ func _exit_readonly_preview(restore_draft: bool) -> void:
 	if not _is_readonly_preview:
 		return
 	_is_readonly_preview = false
-	_code_edit.editable = true
 	if restore_draft:
 		_code_edit.text = _main_code_draft
 	_tab_filename.text = _main_file_name
 	_tab_indicator.color = LightSkyTheme.COLOR_SKY_BLUE
 	_file_tree_panel.select_main_file()
+	_refresh_editor_lock_state()
 
 
 func _highlight_keyword_in_current_view(keyword: String) -> void:
@@ -647,24 +705,77 @@ func _on_code_edit_text_changed() -> void:
 
 
 func _on_run_pressed() -> void:
+	if _is_compiling or _is_mio_explaining():
+		return
 	_cursor.hide_cursor(0.12)
 	if _is_readonly_preview:
 		_exit_readonly_preview(true)
 		_flash_autosave_indicator("● 已切回主文件并运行", LightSkyTheme.COLOR_SKY_BLUE)
+
 	var src: String = _code_edit.text
 	var raw_proj: Variant = _parser.get_section(_current_section_key).get("run_project", {})
 	var project_cfg: Dictionary = raw_proj if raw_proj is Dictionary else {}
-	var eval_res: Dictionary = CodeEvaluator.evaluate(_runner, src, project_cfg)
-	var used_real_compiler: bool = bool(eval_res["used_real_compiler"])
-	var outputs: Array[String] = eval_res["outputs"]
-	var errors: Array[String] = eval_res["errors"]
-	var vars: Dictionary = eval_res["vars"]
+	var job: Dictionary = CodeEvaluator.prepare_eval_job(_runner, src, project_cfg)
+	var run_ctx: Dictionary = {
+		"section_key": _current_section_key,
+		"node_id": _current_node_id,
+		"src": src,
+		"tab_filename": _tab_filename.text,
+	}
+
+	_run_request_id += 1
+	var req_id: int = _run_request_id
+	var job_state: Dictionary = {"cancelled": false}
+	_active_compile_state = job_state
+	_is_compiling = true
+	_btn_run.text = "编译中…"
+	_refresh_editor_lock_state()
+	_set_console_state(LightSkyTheme.COLOR_SKY_BLUE, "正在编译运行… | 输出 / Console")
+
+	var weak_self: WeakRef = weakref(self)
+	var task_id: int = WorkerThreadPool.add_task(func() -> void:
+		var eval_res: Dictionary = CodeEvaluator.execute_eval_job(job)
+		if bool(job_state.get("cancelled", false)):
+			return
+		var host: Object = weak_self.get_ref()
+		if host != null and is_instance_valid(host):
+			host.call_deferred("_on_compile_finished", req_id, eval_res, run_ctx)
+	)
+	_active_compile_task_id = task_id
+	if task_id == -1:
+		_active_compile_state = {}
+		_is_compiling = false
+		_btn_run.text = _run_btn_default_text
+		_refresh_editor_lock_state()
+		_set_console_state(LightSkyTheme.COLOR_ERROR, "编译任务启动失败 | 输出 / Console")
+
+
+func _on_compile_finished(req_id: int, eval_res: Dictionary, run_ctx: Dictionary) -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	if req_id != _run_request_id:
+		return
+
+	_is_compiling = false
+	_active_compile_task_id = -1
+	_active_compile_state = {}
+	_btn_run.text = _run_btn_default_text
+	_refresh_editor_lock_state()
+
+	var section_key: String = str(run_ctx.get("section_key", _current_section_key))
+	var node_id: String = str(run_ctx.get("node_id", _current_node_id))
+	var src: String = str(run_ctx.get("src", ""))
+	var tab_filename: String = str(run_ctx.get("tab_filename", _tab_filename.text))
+	var used_real_compiler: bool = bool(eval_res.get("used_real_compiler", false))
+	var outputs: Array[String] = eval_res.get("outputs", [] as Array[String])
+	var errors: Array[String] = eval_res.get("errors", [] as Array[String])
+	var vars: Dictionary = eval_res.get("vars", {})
 
 	if not errors.is_empty():
 		var err_text: String = "\n".join(PackedStringArray(errors))
 		_set_console_state(LightSkyTheme.COLOR_ERROR, "编译/运行出错 · %d 行 | 输出 / Console" % errors.size())
 		_console_output.text = err_text
-		if _current_section_key == "ep01_2" and err_text.contains("E0205"):
+		if section_key == "ep01_2" and err_text.contains("E0205"):
 			var cnt_e2: int = int(_section_nudge_counts.get("missing_koukai", 0)) + 1
 			_section_nudge_counts["missing_koukai"] = cnt_e2
 			if cnt_e2 >= 2:
@@ -677,7 +788,7 @@ func _on_run_pressed() -> void:
 			if not q_e2_err.is_empty():
 				_play_feedback_queue(q_e2_err)
 				return
-		var picked: Dictionary = CodeEvaluator.pick_error_feedback(_parser, _current_section_key, src, err_text, _get_story_vars())
+		var picked: Dictionary = CodeEvaluator.pick_error_feedback(_parser, section_key, src, err_text, _get_story_vars())
 		var dlg: String = str(picked.get("text", picked.get("dialogue", "")))
 		if not dlg.is_empty():
 			_dialogue.start_typewriter(dlg)
@@ -692,7 +803,7 @@ func _on_run_pressed() -> void:
 	_set_console_state(LightSkyTheme.COLOR_PASSED, "运行完成（%s） · %d 行输出 | 输出 / Console" % [engine_tag, outputs.size()])
 	_console_output.text = "(无输出)" if outputs.is_empty() else "\n".join(PackedStringArray(outputs))
 
-	var call_check: Dictionary = CodeEvaluator.check_call_vars_feedback(_parser, _current_section_key, _tab_filename.text, vars, _get_story_vars(), src)
+	var call_check: Dictionary = CodeEvaluator.check_call_vars_feedback(_parser, section_key, tab_filename, vars, _get_story_vars(), src)
 	if bool(call_check["has_player_name"]):
 		_player_name = str(call_check["player_name"])
 	if bool(call_check["intercepted"]):
@@ -712,12 +823,12 @@ func _on_run_pressed() -> void:
 			_section_nudge_counts[reason] = cnt
 			if cnt >= 2:
 				var insist_id: String = reason + "_insist"
-				var insist_fb: Dictionary = _parser.get_fail_branch(_current_section_key, insist_id, _get_story_vars())
+				var insist_fb: Dictionary = _parser.get_fail_branch(section_key, insist_id, _get_story_vars())
 				if not insist_fb.is_empty():
 					_play_feedback_queue([insist_fb])
 					var kw: String = str(insist_fb.get("cursor_keyword", ""))
 					if kw.is_empty():
-						kw = str(_parser.get_section(_current_section_key).get("nudge_keyword", ""))
+						kw = str(_parser.get_section(section_key).get("nudge_keyword", ""))
 					if kw.is_empty():
 						kw = str(DEFAULT_NUDGE_KEYWORDS.get(reason, ""))
 					if not kw.is_empty():
@@ -726,12 +837,12 @@ func _on_run_pressed() -> void:
 		_play_feedback_queue(call_check["queue"])
 		return
 
-	if not _passed_nodes.has(_current_node_id):
-		_passed_nodes.append(_current_node_id)
+	if not _passed_nodes.has(node_id):
+		_passed_nodes.append(node_id)
 
-	var pass_steps: Array[Dictionary] = _parser.get_pass_feedback(_current_section_key, _get_story_vars())
-	if _current_section_key == "ep00_2" and _ep00_2_mio_autofixed:
-		var autofix_raw: Array = _parser.get_section(_current_section_key).get("pass_feedback_autofix", [])
+	var pass_steps: Array[Dictionary] = _parser.get_pass_feedback(section_key, _get_story_vars())
+	if section_key == "ep00_2" and _ep00_2_mio_autofixed:
+		var autofix_raw: Array = _parser.get_section(section_key).get("pass_feedback_autofix", [])
 		if not autofix_raw.is_empty():
 			var sv: Dictionary = _get_story_vars()
 			pass_steps = []
@@ -848,6 +959,7 @@ func _on_dialogue_gui_input(event: InputEvent) -> void:
 
 
 func _on_progress_tree_pressed() -> void:
+	_cancel_pending_compile()
 	auto_save()
 	var err: Error = get_tree().change_scene_to_file(PROGRESS_TREE_SCENE)
 	if err != OK:
@@ -884,9 +996,12 @@ func _on_auto_pressed() -> void:
 
 
 func _on_skip_pressed() -> void:
-	if not _dialogue_queue.is_empty():
-		_dialogue_index = _dialogue_queue.size() - 1
-		_render_current_dialogue()
+	if _dialogue_queue.is_empty():
+		return
+	if _cursor.is_typing_active():
+		_cursor.finish_immediately()
+	_dialogue_index = _dialogue_queue.size() - 1
+	_render_current_dialogue()
 
 
 func _on_free_ask_pressed() -> void:

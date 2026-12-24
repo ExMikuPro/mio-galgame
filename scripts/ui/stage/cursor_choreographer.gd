@@ -6,6 +6,8 @@ extends RefCounted
 ## - finish_immediately()：点击快进时立即补全代码并定位指针
 ## - highlight_keyword()：移动指针并框选指定关键字
 
+signal typing_state_changed(active: bool)
+
 const CURSOR_REGION: Rect2 = Rect2(878.0, 280.0, 1002.0, 1034.0)
 const CURSOR_SIZE: Vector2 = Vector2(36.0, 37.0)
 const CURSOR_FINGERTIP_PIVOT: Vector2 = Vector2(2.4, 0.5)
@@ -51,8 +53,15 @@ func is_typing_active() -> bool:
 	return _typing_active
 
 
+func _set_typing_active(active: bool) -> void:
+	if _typing_active == active:
+		return
+	_typing_active = active
+	typing_state_changed.emit(active)
+
+
 func reset_typing_state() -> void:
-	_typing_active = false
+	_set_typing_active(false)
 
 
 func hide_cursor(fade_sec: float = 0.18) -> void:
@@ -93,7 +102,7 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 		if m != null:
 			target_select = m.get_string(1)
 
-	_typing_active = true
+	_set_typing_active(true)
 	_typing_full_code = code_to_type
 	_typing_select_text = target_select
 
@@ -166,7 +175,7 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 		_tween.parallel().tween_property(_cursor, "scale", Vector2.ONE, 0.09)
 		_tween.tween_property(_cursor, "global_position", sel_end_pos + Vector2(36.0, 32.0), 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(func() -> void:
-		_typing_active = false
+		_set_typing_active(false)
 	)
 	_tween.tween_interval(0.9)
 	_tween.tween_property(_cursor, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
@@ -176,7 +185,7 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 
 
 func finish_immediately() -> void:
-	_typing_active = false
+	_set_typing_active(false)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 
@@ -209,7 +218,7 @@ func finish_immediately() -> void:
 func highlight_keyword(section_key: String, keyword: String) -> void:
 	if keyword.is_empty():
 		return
-	_typing_active = false
+	_set_typing_active(false)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 
@@ -281,7 +290,7 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 	final_lines[found_line] = line_before + new_text + line_after
 	var final_code: String = "\n".join(final_lines)
 
-	_typing_active = true
+	_set_typing_active(true)
 	_typing_full_code = final_code
 	_typing_select_text = new_text
 
@@ -330,7 +339,7 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 	var new_end_pos: Vector2 = type_origin + Vector2(float(found_col + new_text.length()) * CHAR_WIDTH, sel_y)
 	_tween.tween_property(_cursor, "global_position", new_end_pos + Vector2(34.0, 28.0), 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(func() -> void:
-		_typing_active = false
+		_set_typing_active(false)
 	)
 	_tween.tween_interval(0.9)
 	_tween.tween_property(_cursor, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
