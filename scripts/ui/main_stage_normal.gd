@@ -279,11 +279,11 @@ func _setup_styles() -> void:
 	_btn_run.add_theme_color_override("font_disabled_color", Color(1.0, 1.0, 1.0, 0.92))
 
 	var ce_sb := LightSkyTheme.make_stylebox(Color(1.0, 1.0, 1.0, 0.96), Color.TRANSPARENT, 0, 12, 12, 10, 10)
-	var ce_ro_sb := LightSkyTheme.make_stylebox(Color(0.972, 0.980, 0.992, 0.96), Color.TRANSPARENT, 0, 12, 12, 10, 10)
 	_code_edit.add_theme_stylebox_override("normal", ce_sb)
 	_code_edit.add_theme_stylebox_override("focus", ce_sb)
-	_code_edit.add_theme_stylebox_override("read_only", ce_ro_sb)
+	_code_edit.add_theme_stylebox_override("read_only", ce_sb)
 	_code_edit.add_theme_color_override("font_color", text_main)
+	_code_edit.add_theme_color_override("font_readonly_color", text_main)
 	_code_edit.add_theme_color_override("font_placeholder_color", text_sub)
 	_code_edit.add_theme_color_override("background_color", Color(1.0, 1.0, 1.0, 0.96))
 	_code_edit.add_theme_color_override("current_line_color", LightSkyTheme.COLOR_ACTIVE_LINE)
@@ -598,7 +598,7 @@ func _refresh_editor_lock_state() -> void:
 	var locked: bool = explaining or _is_compiling or _is_readonly_preview
 	if _code_edit != null:
 		_code_edit.editable = not locked
-		_code_edit.modulate.a = 0.90 if locked else 1.0
+		_code_edit.modulate.a = 1.0
 	if _btn_run != null:
 		var run_disabled: bool = _is_compiling or explaining
 		_btn_run.disabled = run_disabled
