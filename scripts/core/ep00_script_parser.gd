@@ -311,44 +311,8 @@ func _normalize_node(raw: Dictionary, nid: String, default_episode: String = "EP
 	}
 
 	# Pass feedback (supports {player_name} placeholder)
-	var pass_feedback: Array[Dictionary] = []
-	var raw_pass: Variant = raw.get("pass_feedback", [])
-	if raw_pass is Array:
-		for pf in (raw_pass as Array):
-			if pf is Dictionary:
-				var pexpr: String = str(pf.get("expression", "smile"))
-				var ptxt: String = str(pf.get("text", ""))
-				var pf_entry := {
-					"speaker": str(pf.get("speaker", "Mio")),
-					"expression": pexpr,
-					"portrait": str(pf.get("portrait", get_portrait_path(pexpr))),
-					"delay_sec": float(pf.get("delay_sec", 0.0)),
-					"sfx": str(pf.get("sfx", "")),
-					"when": str(pf.get("when", "")),
-					"text": ptxt,
-					"tts_id": str(pf.get("tts_id", "")),
-				}
-				if pf.has("cursor_action") and pf["cursor_action"] is Dictionary:
-					pf_entry["cursor_action"] = (pf["cursor_action"] as Dictionary).duplicate(true)
-				pass_feedback.append(pf_entry)
-
-	var pass_feedback_autofix: Array[Dictionary] = []
-	var raw_pass_autofix: Variant = raw.get("pass_feedback_autofix", [])
-	if raw_pass_autofix is Array:
-		for pf in (raw_pass_autofix as Array):
-			if pf is Dictionary:
-				var pexpr: String = str(pf.get("expression", "smile"))
-				var ptxt: String = str(pf.get("text", ""))
-				pass_feedback_autofix.append({
-					"speaker": str(pf.get("speaker", "Mio")),
-					"expression": pexpr,
-					"portrait": str(pf.get("portrait", get_portrait_path(pexpr))),
-					"delay_sec": float(pf.get("delay_sec", 0.0)),
-					"sfx": str(pf.get("sfx", "")),
-					"when": str(pf.get("when", "")),
-					"text": ptxt,
-					"tts_id": str(pf.get("tts_id", "")),
-				})
+	var pass_feedback: Array[Dictionary] = _normalize_pass_feedback_list(raw.get("pass_feedback", []), true)
+	var pass_feedback_autofix: Array[Dictionary] = _normalize_pass_feedback_list(raw.get("pass_feedback_autofix", []), false)
 
 	var next_val: Variant = raw.get("next", null)
 	var next_id_str: String = "" if next_val == null else str(next_val)
@@ -393,6 +357,32 @@ func _normalize_node(raw: Dictionary, nid: String, default_episode: String = "EP
 		if not norm_node.has(rks):
 			norm_node[rks] = raw[rk]
 	return norm_node
+
+
+## 规范化 pass_feedback / pass_feedback_autofix 条目列表。
+func _normalize_pass_feedback_list(raw_list: Variant, keep_cursor_action: bool) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not (raw_list is Array):
+		return result
+	for pf in (raw_list as Array):
+		if not (pf is Dictionary):
+			continue
+		var d: Dictionary = pf
+		var pexpr: String = str(d.get("expression", "smile"))
+		var pf_entry: Dictionary = {
+			"speaker": str(d.get("speaker", "Mio")),
+			"expression": pexpr,
+			"portrait": str(d.get("portrait", get_portrait_path(pexpr))),
+			"delay_sec": float(d.get("delay_sec", 0.0)),
+			"sfx": str(d.get("sfx", "")),
+			"when": str(d.get("when", "")),
+			"text": str(d.get("text", "")),
+			"tts_id": str(d.get("tts_id", "")),
+		}
+		if keep_cursor_action and d.has("cursor_action") and d["cursor_action"] is Dictionary:
+			pf_entry["cursor_action"] = (d["cursor_action"] as Dictionary).duplicate(true)
+		result.append(pf_entry)
+	return result
 
 
 ## 按顺序解析 step 的可选字段：若当前 step 未声明，则继承上一句状态。
@@ -521,8 +511,7 @@ func get_resolved_steps(node_id: String, vars: Dictionary = {}) -> Array[Diction
 		return []
 	var out: Array[Dictionary] = []
 	for step in sec.get("steps", []):
-		var when_expr: String = str(step.get("when", ""))
-		if not when_expr.is_empty() and not _eval_when(when_expr, vars):
+		if not _passes_when(step, vars):
 			continue
 		var copy: Dictionary = step.duplicate(true)
 		if copy.has("text"):
@@ -543,8 +532,7 @@ func get_fail_branch(node_id: String, fail_id: String, vars: Dictionary = {}) ->
 			continue
 		if str(fb.get("id", "")) != fail_id:
 			continue
-		var when_expr: String = str(fb.get("when", ""))
-		if not when_expr.is_empty() and not _eval_when(when_expr, vars):
+		if not _passes_when(fb as Dictionary, vars):
 			continue
 		var copy: Dictionary = (fb as Dictionary).duplicate(true)
 		copy["text"] = _replace_placeholders(str(copy.get("text", "")), vars)
@@ -560,13 +548,17 @@ func get_pass_feedback(node_id: String, vars: Dictionary = {}) -> Array[Dictiona
 	for pf in sec.get("pass_feedback", []):
 		if not (pf is Dictionary):
 			continue
-		var when_expr: String = str(pf.get("when", ""))
-		if not when_expr.is_empty() and not _eval_when(when_expr, vars):
+		if not _passes_when(pf as Dictionary, vars):
 			continue
 		var copy: Dictionary = (pf as Dictionary).duplicate(true)
 		copy["text"] = _replace_placeholders(str(copy.get("text", "")), vars)
 		out.append(copy)
 	return out
+
+
+func _passes_when(entry: Dictionary, vars: Dictionary) -> bool:
+	var when_expr: String = str(entry.get("when", ""))
+	return when_expr.is_empty() or _eval_when(when_expr, vars)
 
 
 func _replace_placeholders(text: String, vars: Dictionary) -> String:

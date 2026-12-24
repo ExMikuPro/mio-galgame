@@ -55,166 +55,75 @@ func resolve_mio_binary() -> String:
 func run_source(source: String, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
 	if bin.is_empty():
-		return {
-			"found": false,
-			"ok": false,
-			"exit_code": -1,
-			"outputs": [] as Array[String],
-			"errors": ["[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）"] as Array[String],
-			"raw": "",
-			"binary": "",
-		}
+		return _make_error_result(false, "", "[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）")
 
 	var f := FileAccess.open(TEMP_SCRIPT_VIRTUAL_PATH, FileAccess.WRITE)
 	if f == null:
-		return {
-			"found": true,
-			"ok": false,
-			"exit_code": -1,
-			"outputs": [] as Array[String],
-			"errors": ["[MioRunner] 无法写入临时脚本：%s" % TEMP_SCRIPT_VIRTUAL_PATH] as Array[String],
-			"raw": "",
-			"binary": bin,
-		}
+		return _make_error_result(true, bin, "[MioRunner] 无法写入临时脚本：%s" % TEMP_SCRIPT_VIRTUAL_PATH)
 	f.store_string(source)
 	f.close()
 
 	var abs_script: String = ProjectSettings.globalize_path(TEMP_SCRIPT_VIRTUAL_PATH)
-	var exec_out: Array = []
-	var exit_code: int = OS.execute(bin, PackedStringArray(["run", abs_script]), exec_out, true, false)
-
-	var combined: String = ""
-	if not exec_out.is_empty():
-		combined = str(exec_out[0]).replace("\r\n", "\n")
-
-	var lines: Array[String] = []
-	for ln in combined.split("\n"):
-		if not ln.is_empty():
-			lines.append(ln)
-
-	var outputs: Array[String] = []
-	var errors: Array[String] = []
-	if exit_code == 0:
-		outputs = lines
-	else:
-		errors = lines if not lines.is_empty() else ["[MioRunner] 编译或运行失败（exit_code=%d）" % exit_code]
-
-	return {
-		"found": true,
-		"ok": exit_code == 0,
-		"exit_code": exit_code,
-		"outputs": outputs,
-		"errors": errors,
-		"raw": combined,
-		"binary": bin,
-	}
+	return _exec_mio_command(bin, PackedStringArray(["run", abs_script]), "编译或运行失败")
 
 
 func run_project(entry_rel: String, files: Dictionary, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
 	if bin.is_empty():
-		return {
-			"found": false,
-			"ok": false,
-			"exit_code": -1,
-			"outputs": [] as Array[String],
-			"errors": ["[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）"] as Array[String],
-			"raw": "",
-			"binary": "",
-		}
+		return _make_error_result(false, "", "[MioRunner] 未找到本机 mio 编译器（已检查 /opt/homebrew/bin/mio、/usr/local/bin/mio 与 PATH）")
 
-	var base_virtual: String = "user://tmp_stage_pkg"
-	var base_abs: String = ProjectSettings.globalize_path(base_virtual)
-	_remove_dir_recursive(base_abs)
-	DirAccess.make_dir_recursive_absolute(base_abs)
-
-	for raw_rel in files.keys():
-		var rel: String = str(raw_rel).trim_prefix("/")
-		var target_abs: String = base_abs.path_join(rel)
-		DirAccess.make_dir_recursive_absolute(target_abs.get_base_dir())
-		var wf := FileAccess.open(target_abs, FileAccess.WRITE)
-		if wf == null:
-			return {
-				"found": true,
-				"ok": false,
-				"exit_code": -1,
-				"outputs": [] as Array[String],
-				"errors": ["[MioRunner] 无法写入临时项目文件：%s" % rel] as Array[String],
-				"raw": "",
-				"binary": bin,
-			}
-		wf.store_string(str(files[raw_rel]))
-		wf.close()
+	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_pkg")
+	var write_err: String = _write_temp_files(base_abs, files, "临时项目文件")
+	if not write_err.is_empty():
+		return _make_error_result(true, bin, write_err)
 
 	var abs_entry: String = base_abs.path_join(entry_rel.trim_prefix("/"))
-	var exec_out: Array = []
-	var exit_code: int = OS.execute(bin, PackedStringArray(["run", abs_entry]), exec_out, true, false)
-
-	var combined: String = ""
-	if not exec_out.is_empty():
-		combined = str(exec_out[0]).replace("\r\n", "\n")
-
-	var lines: Array[String] = []
-	for ln in combined.split("\n"):
-		if not ln.is_empty():
-			lines.append(ln)
-
-	var outputs: Array[String] = []
-	var errors: Array[String] = []
-	if exit_code == 0:
-		outputs = lines
-	else:
-		errors = lines if not lines.is_empty() else ["[MioRunner] 编译或运行失败（exit_code=%d）" % exit_code]
-
-	return {
-		"found": true,
-		"ok": exit_code == 0,
-		"exit_code": exit_code,
-		"outputs": outputs,
-		"errors": errors,
-		"raw": combined,
-		"binary": bin,
-	}
+	return _exec_mio_command(bin, PackedStringArray(["run", abs_entry]), "编译或运行失败")
 
 
 func run_test_project(files: Dictionary, mio_binary: String = "") -> Dictionary:
 	var bin: String = mio_binary if not mio_binary.is_empty() else resolve_mio_binary()
 	if bin.is_empty():
-		return {
-			"found": false,
-			"ok": false,
-			"exit_code": -1,
-			"outputs": [] as Array[String],
-			"errors": ["[MioRunner] 未找到独立 mio 编译器（res://bin/mio 或系统 PATH）"] as Array[String],
-			"raw": "",
-			"binary": "",
-		}
+		return _make_error_result(false, "", "[MioRunner] 未找到独立 mio 编译器（res://bin/mio 或系统 PATH）")
 
-	var base_virtual: String = "user://tmp_stage_test"
-	var base_abs: String = ProjectSettings.globalize_path(base_virtual)
+	var base_abs: String = ProjectSettings.globalize_path("user://tmp_stage_test")
+	var write_err: String = _write_temp_files(base_abs, files, "临时测试文件")
+	if not write_err.is_empty():
+		return _make_error_result(true, bin, write_err)
+
+	return _exec_mio_command(bin, PackedStringArray(["test", base_abs]), "测试失败")
+
+
+func _make_error_result(found: bool, bin: String, message: String) -> Dictionary:
+	return {
+		"found": found,
+		"ok": false,
+		"exit_code": -1,
+		"outputs": [] as Array[String],
+		"errors": [message] as Array[String],
+		"raw": "",
+		"binary": bin,
+	}
+
+
+func _write_temp_files(base_abs: String, files: Dictionary, label: String) -> String:
 	_remove_dir_recursive(base_abs)
 	DirAccess.make_dir_recursive_absolute(base_abs)
-
 	for raw_rel in files.keys():
 		var rel: String = str(raw_rel).trim_prefix("/")
 		var target_abs: String = base_abs.path_join(rel)
 		DirAccess.make_dir_recursive_absolute(target_abs.get_base_dir())
 		var wf := FileAccess.open(target_abs, FileAccess.WRITE)
 		if wf == null:
-			return {
-				"found": true,
-				"ok": false,
-				"exit_code": -1,
-				"outputs": [] as Array[String],
-				"errors": ["[MioRunner] 无法写入临时测试文件：%s" % rel] as Array[String],
-				"raw": "",
-				"binary": bin,
-			}
+			return "[MioRunner] 无法写入%s：%s" % [label, rel]
 		wf.store_string(str(files[raw_rel]))
 		wf.close()
+	return ""
 
+
+func _exec_mio_command(bin: String, args: PackedStringArray, fallback_label: String) -> Dictionary:
 	var exec_out: Array = []
-	var exit_code: int = OS.execute(bin, PackedStringArray(["test", base_abs]), exec_out, true, false)
+	var exit_code: int = OS.execute(bin, args, exec_out, true, false)
 
 	var combined: String = ""
 	if not exec_out.is_empty():
@@ -230,7 +139,7 @@ func run_test_project(files: Dictionary, mio_binary: String = "") -> Dictionary:
 	if exit_code == 0:
 		outputs = lines
 	else:
-		errors = lines if not lines.is_empty() else ["[MioRunner] 测试失败（exit_code=%d）" % exit_code]
+		errors = lines if not lines.is_empty() else ["[MioRunner] %s（exit_code=%d）" % [fallback_label, exit_code]]
 
 	return {
 		"found": true,

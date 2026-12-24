@@ -928,10 +928,13 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 
 	if save_data.is_empty():
 		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
-		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep02_1", "ep02_2", "ep02_3", "ep02_4", "ep03_1", "ep03_2", "ep03_3", "ep03_4"]:
-			statuses["%s_main" % sec_id] = NodeStatus.LOCKED
-			statuses["%s_self" % sec_id] = NodeStatus.LOCKED
-			statuses["%s_help" % sec_id] = NodeStatus.LOCKED
+		var empty_set: Dictionary = {}
+		var locked_sections: Array[String] = [
+			"ep01_1", "ep01_2", "ep01_3", "ep01_4",
+			"ep02_1", "ep02_2", "ep02_3", "ep02_4",
+			"ep03_1", "ep03_2", "ep03_3", "ep03_4",
+		]
+		_apply_episode_section_statuses(statuses, locked_sections, false, "", empty_set, empty_set, "")
 		statuses["ep01_end"] = NodeStatus.LOCKED
 		statuses["ep02_end"] = NodeStatus.LOCKED
 		statuses["ep03_end"] = NodeStatus.LOCKED
@@ -977,143 +980,31 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 		statuses["ep00_0_intro"] = NodeStatus.ACTIVE
 		selected_id = "ep00_0_intro"
 
-	# EP00-1 ~ EP00-4：只有 current_sec == sec_id 且未通关时才是 ACTIVE；
-	# 仅在 visited_nodes 里但不是当前节且未通关的节点保持 UNVISITED。
-	for sec_id in ["ep00_1", "ep00_2", "ep00_3", "ep00_4"]:
-		var main_id: String = "%s_main" % sec_id
-		var self_id: String = "%s_self" % sec_id
-		var help_id: String = "%s_help" % sec_id
-		if passed_set.has(sec_id):
-			statuses[main_id] = NodeStatus.PASSED
-			statuses[self_id] = NodeStatus.PASSED
-		elif current_sec == sec_id:
-			statuses[main_id] = NodeStatus.ACTIVE
-			selected_id = main_id
-		if used_help_set.has(sec_id) or used_help_set.has(help_id):
-			statuses[help_id] = NodeStatus.PASSED
+	# EP00-1 ~ EP00-4 与 EP00-END
+	var ep00_sections: Array[String] = ["ep00_1", "ep00_2", "ep00_3", "ep00_4"]
+	selected_id = _apply_episode_section_statuses(statuses, ep00_sections, true, current_sec, passed_set, used_help_set, selected_id)
+	selected_id = _apply_episode_end_status(statuses, "ep00_end", true, current_sec, passed_set, selected_id)
 
-	# EP00-END
-	if passed_set.has("ep00_end"):
-		statuses["ep00_end"] = NodeStatus.PASSED
-		if current_sec == "ep00_end":
-			selected_id = "ep00_end"
-	elif current_sec == "ep00_end":
-		statuses["ep00_end"] = NodeStatus.ACTIVE
-		selected_id = "ep00_end"
+	# EP03 ~ EP01 解锁判断（高章解锁时低章一并视为已解锁）
+	var ep03_sections: Array[String] = ["ep03_1", "ep03_2", "ep03_3", "ep03_4"]
+	var ep02_sections: Array[String] = ["ep02_1", "ep02_2", "ep02_3", "ep02_4"]
+	var ep01_sections: Array[String] = ["ep01_1", "ep01_2", "ep01_3", "ep01_4"]
 
-	# EP03 解锁条件：ep02_end 通关或 current_sec 进入 ep03_*（或已有 ep03_* 通关记录）
-	var ep03_unlocked: bool = passed_set.has("ep02_end") or current_sec.begins_with("ep03_")
-	if not ep03_unlocked:
-		for sec_id in ["ep03_1", "ep03_2", "ep03_3", "ep03_4", "ep03_end"]:
-			if passed_set.has(sec_id):
-				ep03_unlocked = true
-				break
+	var ep03_unlocked: bool = _is_episode_unlocked("ep03", "ep02_end", ep03_sections, "ep03_end", current_sec, passed_set, false)
+	var ep02_unlocked: bool = _is_episode_unlocked("ep02", "ep01_end", ep02_sections, "ep02_end", current_sec, passed_set, ep03_unlocked)
+	var ep01_unlocked: bool = _is_episode_unlocked("ep01", "ep00_end", ep01_sections, "ep01_end", current_sec, passed_set, ep02_unlocked)
 
-	# EP02 解锁条件：ep01_end 通关或已进入/解锁 ep02_*/ep03_*
-	var ep02_unlocked: bool = ep03_unlocked or passed_set.has("ep01_end") or current_sec.begins_with("ep02_")
-	if not ep02_unlocked:
-		for sec_id in ["ep02_1", "ep02_2", "ep02_3", "ep02_4", "ep02_end"]:
-			if passed_set.has(sec_id):
-				ep02_unlocked = true
-				break
+	# EP01 ~ EP03 各章节与 END 节点状态填充
+	selected_id = _apply_episode_section_statuses(statuses, ep01_sections, ep01_unlocked, current_sec, passed_set, used_help_set, selected_id)
+	selected_id = _apply_episode_end_status(statuses, "ep01_end", ep01_unlocked, current_sec, passed_set, selected_id)
 
-	# EP01 解锁条件：ep00_end 通关或 current_sec 进入 ep01_*/ep02_*/ep03_*（或已有通关记录）
-	var ep01_unlocked: bool = ep02_unlocked or passed_set.has("ep00_end") or current_sec.begins_with("ep01_")
-	if not ep01_unlocked:
-		for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4", "ep01_end"]:
-			if passed_set.has(sec_id):
-				ep01_unlocked = true
-				break
+	selected_id = _apply_episode_section_statuses(statuses, ep02_sections, ep02_unlocked, current_sec, passed_set, used_help_set, selected_id)
+	selected_id = _apply_episode_end_status(statuses, "ep02_end", ep02_unlocked, current_sec, passed_set, selected_id)
 
-	# EP01-1 ~ EP01-4
-	for sec_id in ["ep01_1", "ep01_2", "ep01_3", "ep01_4"]:
-		var main_id: String = "%s_main" % sec_id
-		var self_id: String = "%s_self" % sec_id
-		var help_id: String = "%s_help" % sec_id
-		if not ep01_unlocked:
-			statuses[main_id] = NodeStatus.LOCKED
-			statuses[self_id] = NodeStatus.LOCKED
-			statuses[help_id] = NodeStatus.LOCKED
-			continue
-		if passed_set.has(sec_id):
-			statuses[main_id] = NodeStatus.PASSED
-			statuses[self_id] = NodeStatus.PASSED
-		elif current_sec == sec_id:
-			statuses[main_id] = NodeStatus.ACTIVE
-			selected_id = main_id
-		if used_help_set.has(sec_id) or used_help_set.has(help_id):
-			statuses[help_id] = NodeStatus.PASSED
-
-	# EP01-END
-	if not ep01_unlocked:
-		statuses["ep01_end"] = NodeStatus.LOCKED
-	elif passed_set.has("ep01_end"):
-		statuses["ep01_end"] = NodeStatus.PASSED
-		if current_sec == "ep01_end":
-			selected_id = "ep01_end"
-	elif current_sec == "ep01_end":
-		statuses["ep01_end"] = NodeStatus.ACTIVE
-		selected_id = "ep01_end"
-
-	# EP02-1 ~ EP02-4
-	for sec_id in ["ep02_1", "ep02_2", "ep02_3", "ep02_4"]:
-		var main_id: String = "%s_main" % sec_id
-		var self_id: String = "%s_self" % sec_id
-		var help_id: String = "%s_help" % sec_id
-		if not ep02_unlocked:
-			statuses[main_id] = NodeStatus.LOCKED
-			statuses[self_id] = NodeStatus.LOCKED
-			statuses[help_id] = NodeStatus.LOCKED
-			continue
-		if passed_set.has(sec_id):
-			statuses[main_id] = NodeStatus.PASSED
-			statuses[self_id] = NodeStatus.PASSED
-		elif current_sec == sec_id:
-			statuses[main_id] = NodeStatus.ACTIVE
-			selected_id = main_id
-		if used_help_set.has(sec_id) or used_help_set.has(help_id):
-			statuses[help_id] = NodeStatus.PASSED
-
-	# EP02-END
-	if not ep02_unlocked:
-		statuses["ep02_end"] = NodeStatus.LOCKED
-	elif passed_set.has("ep02_end"):
-		statuses["ep02_end"] = NodeStatus.PASSED
-		if current_sec == "ep02_end":
-			selected_id = "ep02_end"
-	elif current_sec == "ep02_end":
-		statuses["ep02_end"] = NodeStatus.ACTIVE
-		selected_id = "ep02_end"
-
-	# EP03-1 ~ EP03-4
-	for sec_id in ["ep03_1", "ep03_2", "ep03_3", "ep03_4"]:
-		var main_id: String = "%s_main" % sec_id
-		var self_id: String = "%s_self" % sec_id
-		var help_id: String = "%s_help" % sec_id
-		if not ep03_unlocked:
-			statuses[main_id] = NodeStatus.LOCKED
-			statuses[self_id] = NodeStatus.LOCKED
-			statuses[help_id] = NodeStatus.LOCKED
-			continue
-		if passed_set.has(sec_id):
-			statuses[main_id] = NodeStatus.PASSED
-			statuses[self_id] = NodeStatus.PASSED
-		elif current_sec == sec_id:
-			statuses[main_id] = NodeStatus.ACTIVE
-			selected_id = main_id
-		if used_help_set.has(sec_id) or used_help_set.has(help_id):
-			statuses[help_id] = NodeStatus.PASSED
-
-	# EP03-END
-	if not ep03_unlocked:
-		statuses["ep03_end"] = NodeStatus.LOCKED
-	elif passed_set.has("ep03_end"):
-		statuses["ep03_end"] = NodeStatus.PASSED
+	selected_id = _apply_episode_section_statuses(statuses, ep03_sections, ep03_unlocked, current_sec, passed_set, used_help_set, selected_id)
+	selected_id = _apply_episode_end_status(statuses, "ep03_end", ep03_unlocked, current_sec, passed_set, selected_id, true)
+	if ep03_unlocked and passed_set.has("ep03_end"):
 		statuses["ch04_locked"] = NodeStatus.LOCKED
-		selected_id = "ep03_end"
-	elif current_sec == "ep03_end":
-		statuses["ep03_end"] = NodeStatus.ACTIVE
-		selected_id = "ep03_end"
 
 	# 保证若 selected_id 指向的节点不是当前唯一 ACTIVE，则优先选中 ACTIVE 节点
 	if int(statuses.get(selected_id, NodeStatus.UNVISITED)) != NodeStatus.ACTIVE:
@@ -1124,6 +1015,78 @@ static func build_state_from_save(save_data: Dictionary) -> Dictionary:
 				break
 
 	return {"selected_id": selected_id, "statuses": statuses}
+
+
+## 判断指定章节是否已解锁：高章已解锁、上一章 END 通关、当前进度位于本章，或本章已有通关记录。
+static func _is_episode_unlocked(
+	ep_prefix: String,
+	prev_end_id: String,
+	section_ids: Array[String],
+	end_id: String,
+	current_sec: String,
+	passed_set: Dictionary,
+	higher_unlocked: bool
+) -> bool:
+	if higher_unlocked or passed_set.has(prev_end_id) or current_sec.begins_with("%s_" % ep_prefix):
+		return true
+	for sec_id in section_ids:
+		if passed_set.has(sec_id):
+			return true
+	return passed_set.has(end_id)
+
+
+## 填充某一章各小节的 main / self / help 节点状态，返回更新后的 selected_id。
+static func _apply_episode_section_statuses(
+	statuses: Dictionary,
+	section_ids: Array[String],
+	unlocked: bool,
+	current_sec: String,
+	passed_set: Dictionary,
+	used_help_set: Dictionary,
+	selected_id: String
+) -> String:
+	var next_selected: String = selected_id
+	for sec_id in section_ids:
+		var main_id: String = "%s_main" % sec_id
+		var self_id: String = "%s_self" % sec_id
+		var help_id: String = "%s_help" % sec_id
+		if not unlocked:
+			statuses[main_id] = NodeStatus.LOCKED
+			statuses[self_id] = NodeStatus.LOCKED
+			statuses[help_id] = NodeStatus.LOCKED
+			continue
+		if passed_set.has(sec_id):
+			statuses[main_id] = NodeStatus.PASSED
+			statuses[self_id] = NodeStatus.PASSED
+		elif current_sec == sec_id:
+			statuses[main_id] = NodeStatus.ACTIVE
+			next_selected = main_id
+		if used_help_set.has(sec_id) or used_help_set.has(help_id):
+			statuses[help_id] = NodeStatus.PASSED
+	return next_selected
+
+
+## 填充章节 END 节点状态，返回更新后的 selected_id。
+static func _apply_episode_end_status(
+	statuses: Dictionary,
+	end_id: String,
+	unlocked: bool,
+	current_sec: String,
+	passed_set: Dictionary,
+	selected_id: String,
+	force_select_on_passed: bool = false
+) -> String:
+	var next_selected: String = selected_id
+	if not unlocked:
+		statuses[end_id] = NodeStatus.LOCKED
+	elif passed_set.has(end_id):
+		statuses[end_id] = NodeStatus.PASSED
+		if force_select_on_passed or current_sec == end_id:
+			next_selected = end_id
+	elif current_sec == end_id:
+		statuses[end_id] = NodeStatus.ACTIVE
+		next_selected = end_id
+	return next_selected
 
 
 static func get_node_map() -> Dictionary:

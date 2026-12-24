@@ -14,6 +14,15 @@ const MIO_KEYWORDS: Array[String] = [
 	"yobu", "koukai",
 ]
 
+const DEFAULT_NUDGE_KEYWORDS: Dictionary = {
+	"still_skip_2": "2",
+	"still_default_21": "21",
+	"still_default_144": "144.0",
+	"missing_koukai": "waza greet",
+	"still_default_str": "\" v2.0.0\"",
+	"still_default_42": "\"42\"",
+}
+
 @export var mcp_enabled: bool = false
 @export var play_intro_cursor_on_ready: bool = false
 
@@ -664,13 +673,7 @@ func _on_run_pressed() -> void:
 					_play_feedback_queue([insist_e2])
 					call_deferred("highlight_keyword_with_cursor", str(insist_e2.get("cursor_keyword", "waza greet")))
 					return
-			var fb_e2a: Dictionary = _parser.get_fail_branch("ep01_2", "missing_koukai", _get_story_vars())
-			var fb_e2b: Dictionary = _parser.get_fail_branch("ep01_2", "missing_koukai_followup", _get_story_vars())
-			var q_e2_err: Array[Dictionary] = []
-			if not fb_e2a.is_empty():
-				q_e2_err.append(fb_e2a)
-			if not fb_e2b.is_empty():
-				q_e2_err.append(fb_e2b)
+			var q_e2_err: Array[Dictionary] = _build_fail_queue("ep01_2", ["missing_koukai", "missing_koukai_followup"])
 			if not q_e2_err.is_empty():
 				_play_feedback_queue(q_e2_err)
 				return
@@ -697,28 +700,14 @@ func _on_run_pressed() -> void:
 		if str(call_check.get("reason", "")) == "still_hai":
 			_ep00_2_still_hai_count += 1
 			if _ep00_2_still_hai_count >= 2:
-				var fix_fb1: Dictionary = _parser.get_fail_branch("ep00_2", "still_hai_auto_fix", _get_story_vars())
-				var fix_fb2: Dictionary = _parser.get_fail_branch("ep00_2", "still_hai_auto_fix_done", _get_story_vars())
-				var fix_queue: Array[Dictionary] = []
-				if not fix_fb1.is_empty():
-					fix_queue.append(fix_fb1)
-				if not fix_fb2.is_empty():
-					fix_queue.append(fix_fb2)
+				var fix_queue: Array[Dictionary] = _build_fail_queue("ep00_2", ["still_hai_auto_fix", "still_hai_auto_fix_done"])
 				if not fix_queue.is_empty():
 					_play_feedback_queue(fix_queue)
 				_ep00_2_mio_autofixed = true
 				call_deferred("_auto_replace_ep00_2_hai")
 				return
 		var reason: String = str(call_check.get("reason", ""))
-		var nudge_reasons: Array[String] = [
-			"still_skip_2",
-			"still_default_21",
-			"still_default_144",
-			"missing_koukai",
-			"still_default_str",
-			"still_default_42",
-		]
-		if nudge_reasons.has(reason):
+		if DEFAULT_NUDGE_KEYWORDS.has(reason):
 			var cnt: int = int(_section_nudge_counts.get(reason, 0)) + 1
 			_section_nudge_counts[reason] = cnt
 			if cnt >= 2:
@@ -730,13 +719,7 @@ func _on_run_pressed() -> void:
 					if kw.is_empty():
 						kw = str(_parser.get_section(_current_section_key).get("nudge_keyword", ""))
 					if kw.is_empty():
-						match reason:
-							"still_skip_2": kw = "2"
-							"still_default_21": kw = "21"
-							"still_default_144": kw = "144.0"
-							"missing_koukai": kw = "waza greet"
-							"still_default_str": kw = "\" v2.0.0\""
-							"still_default_42": kw = "\"42\""
+						kw = str(DEFAULT_NUDGE_KEYWORDS.get(reason, ""))
 					if not kw.is_empty():
 						call_deferred("highlight_keyword_with_cursor", kw)
 					return
@@ -765,6 +748,16 @@ func _on_run_pressed() -> void:
 
 func _auto_replace_ep00_2_hai() -> void:
 	_cursor.replace_keyword_with_cursor("hai", "iie", "ready")
+
+
+func _build_fail_queue(section_key: String, branch_ids: Array[String]) -> Array[Dictionary]:
+	var queue: Array[Dictionary] = []
+	var story_vars: Dictionary = _get_story_vars()
+	for branch_id in branch_ids:
+		var fb: Dictionary = _parser.get_fail_branch(section_key, branch_id, story_vars)
+		if not fb.is_empty():
+			queue.append(fb)
+	return queue
 
 
 func _play_feedback_queue(entries: Array) -> void:

@@ -116,18 +116,12 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 
 	var cur_line: int = 0
 	var cur_col: int = 0
-	var sel_line: int = -1
-	var sel_col_start: int = -1
-	var sel_col_end: int = -1
 
 	var typed_lines: PackedStringArray = code_to_type.split("\n")
-	for li in range(typed_lines.size()):
-		if not target_select.is_empty() and sel_line < 0:
-			var found_col: int = typed_lines[li].find(target_select)
-			if found_col >= 0:
-				sel_line = li
-				sel_col_start = found_col
-				sel_col_end = found_col + target_select.length()
+	var match_pos: Vector2i = _find_text_position(typed_lines, target_select)
+	var sel_line: int = match_pos.x
+	var sel_col_start: int = match_pos.y
+	var sel_col_end: int = sel_col_start + target_select.length() if sel_line >= 0 else -1
 
 	var step_idx: int = 0
 	var total_len: int = code_to_type.length()
@@ -190,17 +184,10 @@ func finish_immediately() -> void:
 		_code_edit.text = _typing_full_code
 
 	var lines: PackedStringArray = _code_edit.text.replace("\r\n", "\n").split("\n")
-	var sel_line: int = -1
-	var sel_col_start: int = -1
-	var sel_col_end: int = -1
-	if not _typing_select_text.is_empty():
-		for li in range(lines.size()):
-			var col: int = lines[li].find(_typing_select_text)
-			if col >= 0:
-				sel_line = li
-				sel_col_start = col
-				sel_col_end = col + _typing_select_text.length()
-				break
+	var match_pos: Vector2i = _find_text_position(lines, _typing_select_text)
+	var sel_line: int = match_pos.x
+	var sel_col_start: int = match_pos.y
+	var sel_col_end: int = sel_col_start + _typing_select_text.length() if sel_line >= 0 else -1
 
 	_cursor.rotation_degrees = 0.0
 	_cursor.scale = Vector2.ONE
@@ -233,14 +220,9 @@ func highlight_keyword(section_key: String, keyword: String) -> void:
 			_code_edit.text = "\n".join(PackedStringArray(init_lines))
 
 	var lines: PackedStringArray = _code_edit.text.replace("\r\n", "\n").split("\n")
-	var found_line: int = -1
-	var found_col: int = -1
-	for li in range(lines.size()):
-		var col: int = lines[li].find(keyword)
-		if col >= 0:
-			found_line = li
-			found_col = col
-			break
+	var match_pos: Vector2i = _find_text_position(lines, keyword)
+	var found_line: int = match_pos.x
+	var found_col: int = match_pos.y
 	if found_line < 0:
 		return
 
@@ -286,16 +268,9 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 
 	var full_src: String = _code_edit.text.replace("\r\n", "\n")
 	var lines: PackedStringArray = full_src.split("\n")
-	var found_line: int = -1
-	var found_col: int = -1
-	for li in range(lines.size()):
-		if not line_filter.is_empty() and lines[li].find(line_filter) < 0:
-			continue
-		var col: int = lines[li].find(old_text)
-		if col >= 0:
-			found_line = li
-			found_col = col
-			break
+	var match_pos: Vector2i = _find_text_position(lines, old_text, line_filter)
+	var found_line: int = match_pos.x
+	var found_col: int = match_pos.y
 	if found_line < 0:
 		return false
 
@@ -363,3 +338,16 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 		_cursor.visible = false
 	)
 	return true
+
+
+## 在代码行数组中查找目标文本的首个 (line, column) 位置；未找到返回 Vector2i(-1, -1)。
+func _find_text_position(lines: PackedStringArray, needle: String, line_filter: String = "") -> Vector2i:
+	if needle.is_empty():
+		return Vector2i(-1, -1)
+	for li in range(lines.size()):
+		if not line_filter.is_empty() and lines[li].find(line_filter) < 0:
+			continue
+		var col: int = lines[li].find(needle)
+		if col >= 0:
+			return Vector2i(li, col)
+	return Vector2i(-1, -1)

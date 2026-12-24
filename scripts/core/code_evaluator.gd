@@ -52,22 +52,20 @@ static func evaluate(runner: MioRunner, src: String, project_cfg: Dictionary = {
 
 
 static func extract_string_decls(src: String) -> Dictionary:
-	var decls: Dictionary = {}
-	var re_decl := RegEx.new()
-	re_decl.compile("^(?:kaku|teisu)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*\"([^\"]*)\"\\s*;$")
-	for raw_line in src.replace("\r\n", "\n").split("\n"):
-		var m := re_decl.search(raw_line.strip_edges())
-		if m != null:
-			decls[m.get_string(1)] = m.get_string(2)
-	return decls
+	return _extract_decl_group(src, "^(?:kaku|teisu)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*\"([^\"]*)\"\\s*;$")
 
 
 static func extract_bool_decls(src: String) -> Dictionary:
+	return _extract_decl_group(src, "^(?:kaku|teisu)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(hai|iie)\\s*;$")
+
+
+## 按指定正则提取单行 kaku/teisu 声明（group 1 为变量名，group 2 为值）。
+static func _extract_decl_group(src: String, pattern: String) -> Dictionary:
 	var decls: Dictionary = {}
 	var re_decl := RegEx.new()
-	re_decl.compile("^(?:kaku|teisu)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(hai|iie)\\s*;$")
+	re_decl.compile(pattern)
 	for raw_line in src.replace("\r\n", "\n").split("\n"):
-		var m := re_decl.search(raw_line.strip_edges())
+		var m: RegExMatch = re_decl.search(raw_line.strip_edges())
 		if m != null:
 			decls[m.get_string(1)] = m.get_string(2)
 	return decls
@@ -165,25 +163,15 @@ static func check_call_vars_feedback(
 				var extra := story_vars.duplicate()
 				extra["player_name"] = current_name
 				extra["new_call_mio"] = actual_mio
-				var fb1: Dictionary = parser.get_fail_branch("ep00_1", "tamper_call_mio_literal", extra)
-				var fb2: Dictionary = parser.get_fail_branch("ep00_1", "tamper_call_mio_followup", extra)
-				var tamper_queue: Array[Dictionary] = []
-				if not fb1.is_empty():
-					tamper_queue.append(fb1)
-				if not fb2.is_empty():
-					tamper_queue.append(fb2)
+				var tamper_queue: Array[Dictionary] = _build_feedback_queue(parser, "ep00_1", ["tamper_call_mio_literal", "tamper_call_mio_followup"], extra)
 				if not tamper_queue.is_empty():
-					result["intercepted"] = true
-					result["queue"] = tamper_queue
-					return result
+					return _intercept_with(result, tamper_queue)
 		if vars.has("call_you") and (current_name.is_empty() or current_name == DEFAULT_CALL_YOU_PLACEHOLDER):
 			var vars_for_def := story_vars.duplicate()
 			vars_for_def["player_name"] = current_name
-			var def_fb: Dictionary = parser.get_fail_branch("ep00_1", "default_call_you", vars_for_def)
-			if not def_fb.is_empty():
-				result["intercepted"] = true
-				result["queue"] = [def_fb]
-				return result
+			var def_queue: Array[Dictionary] = _build_feedback_queue(parser, "ep00_1", ["default_call_you"], vars_for_def)
+			if not def_queue.is_empty():
+				return _intercept_with(result, def_queue)
 
 	if section_key == "ep00_0":
 		var raw_name: String = ""
@@ -197,153 +185,100 @@ static func check_call_vars_feedback(
 
 	if section_key == "ep00_2" or tab_filename == "ch00_02_branch.mio":
 		if vars.has("ready") and str(vars["ready"]).strip_edges() == "hai":
-			var fb1: Dictionary = parser.get_fail_branch("ep00_2", "still_hai", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep00_2", "still_hai_followup", story_vars)
-			var hai_queue: Array[Dictionary] = []
-			if not fb1.is_empty():
-				hai_queue.append(fb1)
-			if not fb2.is_empty():
-				hai_queue.append(fb2)
+			var hai_queue: Array[Dictionary] = _build_feedback_queue(parser, "ep00_2", ["still_hai", "still_hai_followup"], story_vars)
 			if not hai_queue.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_hai"
-				result["queue"] = hai_queue
-				return result
+				return _intercept_with(result, hai_queue, "still_hai")
 
 	if (section_key == "ep00_3" or tab_filename == "ch00_03_loop.mio") and not src.is_empty():
-		var re_skip2 := RegEx.new()
-		re_skip2.compile("moshi\\s*\\(\\s*i\\s*==\\s*2\\s*\\)")
-		if re_skip2.search(src) != null:
-			var fb1: Dictionary = parser.get_fail_branch("ep00_3", "still_skip_2", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep00_3", "still_skip_2_followup", story_vars)
-			var q3: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q3.append(fb1)
-			if not fb2.is_empty():
-				q3.append(fb2)
+		if _matches_pattern(src, "moshi\\s*\\(\\s*i\\s*==\\s*2\\s*\\)"):
+			var q3: Array[Dictionary] = _build_feedback_queue(parser, "ep00_3", ["still_skip_2", "still_skip_2_followup"], story_vars)
 			if not q3.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_skip_2"
-				result["queue"] = q3
-				return result
+				return _intercept_with(result, q3, "still_skip_2")
 
 	if (section_key == "ep00_4" or tab_filename == "ch00_04_waza_and_mu.mio") and not src.is_empty():
-		var re_d21 := RegEx.new()
-		re_d21.compile("double\\s*\\(\\s*21\\s*\\)")
-		if re_d21.search(src) != null:
-			var fb1: Dictionary = parser.get_fail_branch("ep00_4", "still_default_21", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep00_4", "still_default_21_followup", story_vars)
-			var q4: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q4.append(fb1)
-			if not fb2.is_empty():
-				q4.append(fb2)
+		if _matches_pattern(src, "double\\s*\\(\\s*21\\s*\\)"):
+			var q4: Array[Dictionary] = _build_feedback_queue(parser, "ep00_4", ["still_default_21", "still_default_21_followup"], story_vars)
 			if not q4.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_default_21"
-				result["queue"] = q4
-				return result
+				return _intercept_with(result, q4, "still_default_21")
 
 	# EP01-1: yobu "kiso/math" — intercept bunko/ prefix, absolute/.. path, unchanged 144.0 & gcd(84, 30)
 	if (section_key == "ep01_1" or tab_filename == "ch01_01_yobu_math.mio") and not src.is_empty():
 		var path_fb: Dictionary = _check_yobu_path_error(parser, "ep01_1", src, story_vars)
 		if not path_fb.is_empty():
-			result["intercepted"] = true
-			result["reason"] = str(path_fb.get("id", "bad_import_path"))
-			result["queue"] = [path_fb]
-			return result
-		var re_144 := RegEx.new()
-		re_144.compile("=\\s*144\\.0\\s*;")
-		var re_gcd_def := RegEx.new()
-		re_gcd_def.compile("math\\.gcd\\s*\\(\\s*84\\s*,\\s*30\\s*\\)")
-		if re_144.search(src) != null and re_gcd_def.search(src) != null:
-			var fb1: Dictionary = parser.get_fail_branch("ep01_1", "still_default_144", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep01_1", "still_default_144_followup", story_vars)
-			var q_e1: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q_e1.append(fb1)
-			if not fb2.is_empty():
-				q_e1.append(fb2)
+			return _intercept_with(result, [path_fb], str(path_fb.get("id", "bad_import_path")))
+		if _matches_pattern(src, "=\\s*144\\.0\\s*;") and _matches_pattern(src, "math\\.gcd\\s*\\(\\s*84\\s*,\\s*30\\s*\\)"):
+			var q_e1: Array[Dictionary] = _build_feedback_queue(parser, "ep01_1", ["still_default_144", "still_default_144_followup"], story_vars)
 			if not q_e1.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_default_144"
-				result["queue"] = q_e1
-				return result
+				return _intercept_with(result, q_e1, "still_default_144")
 
 	# EP01-2: koukai visibility — require koukai before waza greet
 	if (section_key == "ep01_2" or tab_filename == "ch01_02_koukai.mio") and not src.is_empty():
-		var re_koukai := RegEx.new()
-		re_koukai.compile("koukai\\s+waza\\s+greet\\b")
-		if re_koukai.search(src) == null:
-			var fb1: Dictionary = parser.get_fail_branch("ep01_2", "missing_koukai", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep01_2", "missing_koukai_followup", story_vars)
-			var q_e2: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q_e2.append(fb1)
-			if not fb2.is_empty():
-				q_e2.append(fb2)
+		if not _matches_pattern(src, "koukai\\s+waza\\s+greet\\b"):
+			var q_e2: Array[Dictionary] = _build_feedback_queue(parser, "ep01_2", ["missing_koukai", "missing_koukai_followup"], story_vars)
 			if not q_e2.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "missing_koukai"
-				result["queue"] = q_e2
-				return result
+				return _intercept_with(result, q_e2, "missing_koukai")
 
 	# EP01-3: kiso/string Builder — intercept string + concat & unchanged default strings
 	if (section_key == "ep01_3" or tab_filename == "ch01_03_string_builder.mio") and not src.is_empty():
 		var path_fb3: Dictionary = _check_yobu_path_error(parser, "ep01_3", src, story_vars)
 		if not path_fb3.is_empty():
-			result["intercepted"] = true
-			result["reason"] = str(path_fb3.get("id", "bad_import_path"))
-			result["queue"] = [path_fb3]
-			return result
+			return _intercept_with(result, [path_fb3], str(path_fb3.get("id", "bad_import_path")))
 		if _has_string_plus_concat(src):
-			var plus_fb: Dictionary = parser.get_fail_branch("ep01_3", "string_plus_concat", story_vars)
-			if not plus_fb.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "string_plus_concat"
-				result["queue"] = [plus_fb]
-				return result
+			var plus_queue: Array[Dictionary] = _build_feedback_queue(parser, "ep01_3", ["string_plus_concat"], story_vars)
+			if not plus_queue.is_empty():
+				return _intercept_with(result, plus_queue, "string_plus_concat")
 		var has_def_mio: bool = src.contains("string.write_string(builder, \"Mio\")")
 		var has_def_ver: bool = src.contains("string.write_string(builder, \" v2.0.0\")")
 		if has_def_mio and has_def_ver:
-			var fb1: Dictionary = parser.get_fail_branch("ep01_3", "still_default_str", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep01_3", "still_default_str_followup", story_vars)
-			var q_e3: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q_e3.append(fb1)
-			if not fb2.is_empty():
-				q_e3.append(fb2)
+			var q_e3: Array[Dictionary] = _build_feedback_queue(parser, "ep01_3", ["still_default_str", "still_default_str_followup"], story_vars)
 			if not q_e3.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_default_str"
-				result["queue"] = q_e3
-				return result
+				return _intercept_with(result, q_e3, "still_default_str")
 
 	# EP01-4: kiso/convert + mu narrowing — intercept bunko/ prefix, bad path & unchanged "42"
 	if (section_key == "ep01_4" or tab_filename == "ch01_04_convert.mio") and not src.is_empty():
 		var path_fb4: Dictionary = _check_yobu_path_error(parser, "ep01_4", src, story_vars)
 		if not path_fb4.is_empty():
-			result["intercepted"] = true
-			result["reason"] = str(path_fb4.get("id", "bad_import_path"))
-			result["queue"] = [path_fb4]
-			return result
-		var re_42 := RegEx.new()
-		re_42.compile("convert\\.parse_int\\s*\\(\\s*\"42\"\\s*\\)")
-		if re_42.search(src) != null:
-			var fb1: Dictionary = parser.get_fail_branch("ep01_4", "still_default_42", story_vars)
-			var fb2: Dictionary = parser.get_fail_branch("ep01_4", "still_default_42_followup", story_vars)
-			var q_e4: Array[Dictionary] = []
-			if not fb1.is_empty():
-				q_e4.append(fb1)
-			if not fb2.is_empty():
-				q_e4.append(fb2)
+			return _intercept_with(result, [path_fb4], str(path_fb4.get("id", "bad_import_path")))
+		if _matches_pattern(src, "convert\\.parse_int\\s*\\(\\s*\"42\"\\s*\\)"):
+			var q_e4: Array[Dictionary] = _build_feedback_queue(parser, "ep01_4", ["still_default_42", "still_default_42_followup"], story_vars)
 			if not q_e4.is_empty():
-				result["intercepted"] = true
-				result["reason"] = "still_default_42"
-				result["queue"] = q_e4
-				return result
+				return _intercept_with(result, q_e4, "still_default_42")
 
 	return result
+
+
+## 按 ID 列表查询 fail_branches 并过滤空项，组装反馈台词队列。
+static func _build_feedback_queue(
+	parser: EP00ScriptParser,
+	section_key: String,
+	branch_ids: Array[String],
+	vars: Dictionary
+) -> Array[Dictionary]:
+	var queue: Array[Dictionary] = []
+	for branch_id in branch_ids:
+		var fb: Dictionary = parser.get_fail_branch(section_key, branch_id, vars)
+		if not fb.is_empty():
+			queue.append(fb)
+	return queue
+
+
+## 填充 intercepted 返回字段并按需写入 reason。
+static func _intercept_with(
+	result: Dictionary,
+	queue: Array[Dictionary],
+	reason: String = ""
+) -> Dictionary:
+	result["intercepted"] = true
+	result["queue"] = queue
+	if not reason.is_empty():
+		result["reason"] = reason
+	return result
+
+
+static func _matches_pattern(text: String, pattern: String) -> bool:
+	var re := RegEx.new()
+	re.compile(pattern)
+	return re.search(text) != null
 
 
 static func _check_yobu_path_error(
@@ -368,9 +303,7 @@ static func _check_yobu_path_error(
 
 
 static func _has_string_plus_concat(src: String) -> bool:
-	var re_str_plus := RegEx.new()
-	re_str_plus.compile("\"[^\"]*\"\\s*\\+|\\+\\s*\"[^\"]*\"")
-	return re_str_plus.search(src) != null
+	return _matches_pattern(src, "\"[^\"]*\"\\s*\\+|\\+\\s*\"[^\"]*\"")
 
 
 static func pick_error_feedback(
