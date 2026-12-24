@@ -73,7 +73,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「欢迎来到 EP02，{player_name}！这一章咱们先不碰复杂的窗口界面，老老实实把复合数据结构打扎实。」",
+          "text": "「EP02 了，{player_name}。先不碰窗口，这章把复合数据结构摸透。」",
           "tts_id": "ep02_1_s01"
         },
         {
@@ -84,7 +84,7 @@
             "mode": "select_keyword",
             "select_text": "kata Point"
           },
-          "text": "「看第 1 行！kata（型）就是结构体——注意用户类型名必须以 ASCII 大写字母开头，字段之间用分号或逗号隔开。」",
+          "text": "「kata（型）就是结构体。类型名首字母得是 ASCII 大写，字段用分号或逗号隔开。」",
           "tts_id": "ep02_1_s02"
         },
         {
@@ -95,7 +95,7 @@
             "mode": "select_keyword",
             "select_text": "y: 4, x: 3"
           },
-          "text": "「构造的时候可以按字段名随便换顺序（比如先写 y 再写 x），但不能缺、不能重、也不能多写；而且已有字段不能通过 p.x = 10; 直接改写哦。」",
+          "text": "「构造的时候按字段名随便换顺序都行，像先 y 后 x。但不能缺、不能重，构造完也不能 p.x = 10; 直接改写。」",
           "tts_id": "ep02_1_s03"
         },
         {
@@ -106,7 +106,7 @@
             "mode": "select_keyword",
             "select_text": "y: 4, x: 3"
           },
-          "text": "「试着把 x 或 y 的数字换成别的整数（也可以先偷偷写一句 p.x = 10; 看看编译器怎么拦你），再点运行吧！」",
+          "text": "「改一下 x 或 y 的数再跑。想看编译器怎么拦你，也可以先偷偷写一句 p.x = 10;。」",
           "tts_id": "ep02_1_s04"
         }
       ],
@@ -117,7 +117,7 @@
           "speaker": "Mio",
           "expression": "no_finger",
           "portrait": "res://assets/characters/mio_no_finger.png",
-          "text": "「抓到啦！Mio 里的 kata 字段不能直接赋值改写，编译器直接报 error[E0101] 了。想换值就重新构造一个 Point 吧！」",
+          "text": "「抓到了。kata 字段不能直接赋值改写，E0101 直接拦下。想换值就重新构造一个 Point。」",
           "tts_id": "ep02_1_err_mutate"
         },
         {
@@ -126,7 +126,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep02_1_err_generic"
         }
       ],
@@ -176,7 +176,7 @@
           "speaker": "Mio",
           "expression": "snap_ok",
           "portrait": "res://assets/characters/mio_snap_ok.png",
-          "text": "「漂亮！把相关的字段装进一个 kata，代码一下就清爽多了。」",
+          "text": "「把相关字段打包进 kata，代码瞬间清爽多了。」",
           "tts_id": "ep02_1_pass_01"
         }
       ]
@@ -215,7 +215,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「如果一个值只可能是有限几种状态，用一堆零散的字符串或数字太容易写错啦——这时候该请出 sentaku（選択）！」",
+          "text": "「一个值如果只可能是那几种状态，别拿零散字符串硬凑了，容易写错。用 sentaku（選択）。」",
           "tts_id": "ep02_2_s01"
         },
         {
@@ -226,7 +226,7 @@
             "mode": "select_keyword",
             "select_text": "Ping(int64)"
           },
-          "text": "「sentaku 的变体既可以不带数据（Idle），也可以自带数据（Ping(int64)）。构造无参变体时也要带括号哦，比如 Signal.Idle()。」",
+          "text": "「变体可以不带数据（Idle），也可以自带数据（Ping(int64)）。不过构造无参变体也记得带括号，比如 Signal.Idle()。」",
           "tts_id": "ep02_2_s02"
         },
         {
@@ -237,7 +237,7 @@
             "mode": "select_keyword",
             "select_text": "Signal.Ping(42)"
           },
-          "text": "「把 Signal.Ping(42) 换成别的整数，或者改成 Signal.Idle()，跑一次看看结果！」",
+          "text": "「把 Signal.Ping(42) 换个数，或者改成 Signal.Idle() 跑一遍看看。」",
           "tts_id": "ep02_2_s03"
         }
       ],
@@ -248,7 +248,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep02_2_err_generic"
         }
       ],
@@ -298,7 +298,7 @@
           "speaker": "Mio",
           "expression": "snap_ok",
           "portrait": "res://assets/characters/mio_snap_ok.png",
-          "text": "「不错嘛！接下来看看，如果新增了一个状态却忘了处理，编译器会怎么提醒你。」",
+          "text": "「不错。接下来看看，要是新加了状态却忘了处理，编译器会怎么算账。」",
           "tts_id": "ep02_2_pass_01"
         }
       ]
@@ -336,7 +336,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「我刚在 Signal 里加了一个新变体 Reset，但故意没在下面的 awase (s) 里写它的 baai 分支。」",
+          "text": "「我刚在 Signal 里塞了个新变体 Reset，下面 awase (s) 里故意没写它。」",
           "tts_id": "ep02_3_s01"
         },
         {
@@ -347,7 +347,7 @@
             "mode": "select_keyword",
             "select_text": "awase (s)"
           },
-          "text": "「不信你现在就点运行！编译器会当场报 error[E0311]: Reset 把你拦下来——自己补上 baai Reset { chant(\"reset\"); } 再跑吧！」",
+          "text": "「现在点运行试试，看它会不会报 error[E0311]: Reset 把你拦下。再自己补上 baai Reset { chant(\"reset\"); }。」",
           "tts_id": "ep02_3_s02"
         }
       ],
@@ -358,7 +358,7 @@
           "speaker": "Mio",
           "expression": "no_finger",
           "portrait": "res://assets/characters/mio_no_finger.png",
-          "text": "「抓个正着！编译器报 error[E0311]: Reset 了——awase 必须把所有变体都覆盖到，不能漏、也不能重哦！」",
+          "text": "「抓正着了吧，error[E0311]: Reset。awase 必须把所有变体全写齐，不能漏。」",
           "tts_id": "ep02_3_err_exhaustive"
         },
         {
@@ -367,7 +367,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep02_3_err_generic"
         }
       ],
@@ -417,7 +417,7 @@
           "speaker": "Mio",
           "expression": "happy_cheer",
           "portrait": "res://assets/characters/mio_happy_cheer.png",
-          "text": "「太稳了！以后不管加多少种状态，只要有漏写的分支，编译器都会第一时间替你兜底！」",
+          "text": "「以后不管加多少状态，漏写了编译器都会替你盯着，省心。」",
           "tts_id": "ep02_3_pass_01"
         }
       ]
@@ -460,7 +460,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「EP02 最后一节！聊聊每天都会用到的两种集合：同质数组 []T，和键值表 Map<K, V>。」",
+          "text": "「EP02 最后一节，看两个天天都要用的集合：数组 []T，还有键值表 Map<K, V>。」",
           "tts_id": "ep02_4_s01"
         },
         {
@@ -471,7 +471,7 @@
             "mode": "select_keyword",
             "select_text": "array.push"
           },
-          "text": "「数组用 array.push 动态追加，内置 len(nums) 只接受数组。记住：数组和 Map 赋值或传参都是共享引用！」",
+          "text": "「数组用 array.push 往里塞，len(nums) 只认数组。记得它们传参赋值都是共享引用。」",
           "tts_id": "ep02_4_s02"
         },
         {
@@ -482,7 +482,7 @@
             "mode": "select_keyword",
             "select_text": "s != mu"
           },
-          "text": "「Map 查表可能找不到键，所以返回的是可空类型 V?——如果直接 chant(scores[\"Mio\"])，编译器会报 error[E0303]，必须先用 moshi (s != mu) 收窄！」",
+          "text": "「Map 查键可能查不到，所以返回可空 V?。直接 chant(scores[\"Mio\"]) 会吃 E0303，得先用 moshi (s != mu) 收窄。」",
           "tts_id": "ep02_4_s03"
         },
         {
@@ -493,7 +493,7 @@
             "mode": "select_keyword",
             "select_text": "scores[\"Mio\"]"
           },
-          "text": "「试着再往 nums 里 push 一个数，或者把 Map 的分数改掉（也可以试试查一个不存在的键），跑一次看看吧！」",
+          "text": "「往 nums 里多 push 一个数，或者改改 Map 里的分数再跑。想试查不存在的键也行。」",
           "tts_id": "ep02_4_s04"
         }
       ],
@@ -504,7 +504,7 @@
           "speaker": "Mio",
           "expression": "no_finger",
           "portrait": "res://assets/characters/mio_no_finger.png",
-          "text": "「抓到啦！Map 查表出来的是 int64?（可能为 mu），直接传给 chant 会触发 error[E0303]！先用 moshi (s != mu) 收窄再输出哦。」",
+          "text": "「抓到了。查出来的是 int64?，可能为 mu，直接 chant 会报 E0303。先用 moshi (s != mu) 拦一层。」",
           "tts_id": "ep02_4_err_nullable"
         },
         {
@@ -513,7 +513,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep02_4_err_generic"
         }
       ],
@@ -563,7 +563,7 @@
           "speaker": "Mio",
           "expression": "happy_cheer",
           "portrait": "res://assets/characters/mio_happy_cheer.png",
-          "text": "「太棒了，{player_name}！kata、sentaku、awase / baai 再加上 []T 和 Map，EP02 全部通关！」",
+          "text": "「EP02 通了，{player_name}。kata、sentaku、awase 再加上数组和 Map，全收下了。」",
           "tts_id": "ep02_4_pass_01"
         }
       ]
@@ -601,7 +601,7 @@
             "show_run_btn": false,
             "show_mcp": false
           },
-          "text": "「哼哼～现在你不仅会写函数和分包，还能用 kata 和 sentaku 把现实世界的状态装得整整齐齐了！」",
+          "text": "「哼哼，现在不光会写函数分包，状态也能用 kata 和 sentaku 管得井井有条了。」",
           "tts_id": "ep02_end_s01"
         },
         {
@@ -609,7 +609,7 @@
           "expression": "shy_smile",
           "portrait": "res://assets/characters/mio_shy_smile.png",
           "slot": "center",
-          "text": "「下一章 Chapter 03，我们就把泛型、Result<T, E> 和 _test.mio 实战测试串起来——等基础再稳一点，再一起去挑战原生窗口吧！」",
+          "text": "「下一章就剩泛型、错误流和 _test.mio 了。收完尾，咱们再去动原生窗口。」",
           "tts_id": "ep02_end_s02"
         }
       ],
@@ -618,7 +618,7 @@
           "speaker": "Mio",
           "expression": "snap_ok",
           "portrait": "res://assets/characters/mio_snap_ok.png",
-          "text": "「EP02 通关完成！{player_name}，下一章 Chapter 03 见。」",
+          "text": "「EP02 过了。{player_name}，下一章见。」",
           "tts_id": "ep02_end_pass_01"
         }
       ]

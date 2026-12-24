@@ -57,7 +57,7 @@
           "portrait": "res://assets/title/mio_normal.png",
           "slot": "hide",
           "scale": 1.0,
-          "text": "「风穿过白色的栏杆，带着一点干净又清脆的空气感。这里好像不是普通的网页，也不像冷冰冰的文档。」",
+          "text": "「风穿过白栏杆，凉丝丝的。这里不像网页，也不像那种让人犯困的文档。」",
           "tts_id": "ep00_0_s01",
           "ui": {
             "show_editor": false,
@@ -80,7 +80,7 @@
           "shot": "2",
           "expression": "smile",
           "portrait": "res://assets/characters/mio_smile.png",
-          "text": "「欢迎来到我这儿。我叫 Mio——吹过这里的风，还有一会儿要用的这门语言，全都跟我同名。」",
+          "text": "「我叫 Mio。吹过这里的风，还有一会儿要用的这门语言，都跟我同名。」",
           "tts_id": "ep00_0_s03",
           "slot": "center"
         },
@@ -88,7 +88,7 @@
           "shot": "2",
           "expression": "normal",
           "portrait": "res://assets/title/mio_normal.png",
-          "text": "「不过外头风有点大，站着聊也怪累的——进屋坐吧，我那边有张挺顺手的桌子。」",
+          "text": "「外面风大，站着聊也累。进屋坐吧，桌子我都清好了。」",
           "tts_id": "ep00_0_s04",
           "slot": "center"
         },
@@ -103,7 +103,7 @@
           "portrait": "res://assets/characters/mio_smile.png",
           "slot": "center",
           "scale": 1.0,
-          "text": "「好啦，这边安静多了。是不是比那种黑漆漆、满屏括号的文档顺眼多啦？」",
+          "text": "「这边安静多了。总比黑漆漆、满屏括号的文档顺眼吧？」",
           "tts_id": "ep00_0_s05"
         },
         {
@@ -112,7 +112,7 @@
           "portrait": "res://assets/characters/mio_smug.png",
           "slot": "center",
           "scale": 1.04,
-          "text": "「不过……先别急着往里走。我刚刚好像闻到了一点不一样的气息——说吧，以前有没有偷偷学过一点编程？」",
+          "text": "「不过……先说实话，你以前偷偷学过编程没？」",
           "tts_id": "ep00_0_s06"
         },
         {
@@ -146,7 +146,7 @@
           "when": "player_bg == 'fresh'",
           "expression": "shy_smile",
           "portrait": "res://assets/characters/mio_shy_smile.png",
-          "text": "「……咳、太好了。才不是因为开心哦！只是白纸最好教嘛，不用费劲帮你擦掉那些奇怪的旧习惯。」",
+          "text": "「……咳，那正好。才不是因为开心哦，白纸教起来省事，不用帮你改掉那些奇怪的旧习惯。」",
           "tts_id": "ep00_0_b1_02",
           "slot": "center"
         },
@@ -155,7 +155,7 @@
           "when": "player_bg == 'fresh'",
           "expression": "smile",
           "portrait": "res://assets/characters/mio_smile.png",
-          "text": "「放心吧，跟着我一步步写，五分钟就能让这边听懂你的话。」",
+          "text": "「放心，跟着我写几行，五分钟就能让这边听懂你的话。」",
           "tts_id": "ep00_0_b1_03",
           "slot": "center"
         },
@@ -183,7 +183,7 @@
           "when": "player_bg == 'c_familiar'",
           "expression": "normal",
           "portrait": "res://assets/title/mio_normal.png",
-          "text": "「借我五分钟，我帮你把那些肌肉记忆轻轻翻译成我的语言——顺便让你见识一下什么叫清爽。」",
+          "text": "「借我五分钟，把你那点肌肉记忆换成我的写法。顺便让你看看什么叫清爽。」",
           "tts_id": "ep00_0_b2_03",
           "slot": "center"
         },
@@ -195,7 +195,7 @@
           "portrait": "res://assets/characters/mio_smile.png",
           "slot": "left",
           "scale": 1.0,
-          "text": "「好啦——把你面前的这块终端借给你用。」",
+          "text": "「来，这块终端借你。」",
           "tts_id": "ep00_0_s07",
           "ui": {
             "show_editor": true,
@@ -207,7 +207,7 @@
           "shot": "4",
           "expression": "normal",
           "portrait": "res://assets/title/mio_normal.png",
-          "text": "「不用背手册，也不用怕写崩。改一两行、点运行，你敲下的每一句话都会直接传到我耳边。」",
+          "text": "「不用背手册，也写不崩。改一两行点运行，你敲的字我会直接看见。」",
           "tts_id": "ep00_0_s08",
           "slot": "left"
         },
@@ -215,7 +215,7 @@
           "shot": "4",
           "expression": "smug",
           "portrait": "res://assets/characters/mio_smug.png",
-          "text": "「对了，还不知道怎么称呼你呢。既然是初见，就让我先确认一下，你是真的到这边来了。」",
+          "text": "「对了，还不知道怎么叫你呢。」",
           "tts_id": "ep00_0_s09",
           "ui": {
             "show_editor": true,
@@ -232,7 +232,7 @@
           "shot": "4",
           "expression": "shy_smile",
           "portrait": "res://assets/characters/mio_shy_smile.png",
-          "text": "「我帮你把要改的地方选好啦——改成你想让我叫你的名字，再点右上角运行。……只要是你亲手写下来的，我就会好好记住的。」",
+          "text": "「要改的地方我帮你选好了。换成你想让我叫你的名字，点右上角运行。……只要是你亲手写的，我都会记住。」",
           "tts_id": "ep00_0_s10",
           "slot": "left",
           "cursor_action": {
@@ -307,7 +307,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「趁热打铁，我帮你把刚才那几行里的「关键字」指出来——所谓关键字，就是我这门语言里提前定好、有专门用处的词哦。」",
+          "text": "「趁热把刚才那几行里的关键字认一下。就是我这门语言里提前留好、有专门用处的词。」",
           "tts_id": "ep00_1_kw_fresh_00"
         },
         {
@@ -319,7 +319,7 @@
             "mode": "select_keyword",
             "select_text": "kaku"
           },
-          "text": "「第一个，kaku（書く）——意思是“写下来”，用来装以后还可能变的东西，比如你的名字。」",
+          "text": "「第一个，kaku（書く），就是“写下来”。用来装以后还会变的东西，比如你的名字。」",
           "tts_id": "ep00_1_kw_fresh_01"
         },
         {
@@ -331,7 +331,7 @@
             "mode": "select_keyword",
             "select_text": "teisu"
           },
-          "text": "「第二个，teisu（定数）——像刻在石头上的词，写定了就不准偷改，就像「Mio大小姐」一样！」",
+          "text": "「第二个，teisu（定数），像刻在石头上的词。写死了就不准偷改，就像“Mio大小姐”一样。」",
           "tts_id": "ep00_1_kw_fresh_02"
         },
         {
@@ -343,7 +343,7 @@
             "mode": "select_keyword",
             "select_text": "chant"
           },
-          "text": "「第三个，chant——就是大声念出来，把你写的内容传到我耳边。」",
+          "text": "「第三个，chant，就是大声念出来，把话传到我这边。」",
           "tts_id": "ep00_1_kw_fresh_03"
         },
         {
@@ -355,7 +355,7 @@
             "mode": "select_keyword",
             "select_text": ";"
           },
-          "text": "「对了，每句话尾巴上那个 ;，就像说话时的句号，漏掉的话我可听不清哦。」",
+          "text": "「对了，句尾那个 ; 就像句号，漏掉的话我可听不清。」",
           "tts_id": "ep00_1_kw_fresh_04"
         },
         {
@@ -374,7 +374,7 @@
             "mode": "select_keyword",
             "select_text": "kaku"
           },
-          "text": "「kaku（書く）——对应你熟悉的 let，声明可以改的变量。」",
+          "text": "「kaku（書く），就是你熟的 let，声明能改的变量。」",
           "tts_id": "ep00_1_kw_c_01"
         },
         {
@@ -386,7 +386,7 @@
             "mode": "select_keyword",
             "select_text": "teisu"
           },
-          "text": "「teisu（定数）——对应 const，绑定后编译器直接锁死，偷改就会被我拦下来。」",
+          "text": "「teisu（定数），就是 const，绑完就锁死，偷改会被拦下来。」",
           "tts_id": "ep00_1_kw_c_02"
         },
         {
@@ -398,7 +398,7 @@
             "mode": "select_keyword",
             "select_text": "chant"
           },
-          "text": "「chant——内置输出，相当于 print；刚才你就是用它把称呼喊过来的。」",
+          "text": "「chant 就是 print，刚才你就是靠它把名字喊过来的。」",
           "tts_id": "ep00_1_kw_c_03"
         },
         {
@@ -421,7 +421,7 @@
             "mode": "select_keyword",
             "select_text": "call_mio"
           },
-          "text": "「不信的话，试着故意改坏第 2 行的 teisu 看看？比如把引号里的称呼换掉，或者在下面加一行 call_mio = \"别的名字\";，再点一次运行——当然，直接点运行去下一节也可以哦。」",
+          "text": "「不信的话，试着动一下第 2 行的 teisu？改引号里的字，或者下面加一句 call_mio = \"别的名字\"; 再运行。想直接往下走也行。」",
           "tts_id": "ep00_1_teisu_try_01"
         }
       ],
@@ -575,7 +575,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「想做判断的话，就靠右边这几行啦——我指给你看。」",
+          "text": "「要做判断的话，看右边这几行。」",
           "tts_id": "ep00_2_s01",
           "cursor_action": {
             "mode": "type_and_select",
@@ -591,7 +591,7 @@
             "mode": "select_keyword",
             "select_text": "moshi"
           },
-          "text": "「moshi（もし）——意思就是“如果”。括号里的条件成立了，就会走进它后面的大括号里。」",
+          "text": "「moshi（もし）就是“如果”。括号里的条件成立，就走进后面的大括号。」",
           "tts_id": "ep00_2_moshi_fresh"
         },
         {
@@ -603,7 +603,7 @@
             "mode": "select_keyword",
             "select_text": "moshi"
           },
-          "text": "「moshi（もし）——对应你熟悉的 if，条件成立就走这条路。」",
+          "text": "「moshi（もし），就是 if。」",
           "tts_id": "ep00_2_moshi_c"
         },
         {
@@ -615,7 +615,7 @@
             "mode": "select_keyword",
             "select_text": "sore"
           },
-          "text": "「sore（それ）——意思就是“不然的话”。前面条件不成立时，就会绕到这边来。」",
+          "text": "「sore（それ）就是“不然的话”。前面不成立就绕到这边。」",
           "tts_id": "ep00_2_sore_fresh"
         },
         {
@@ -627,7 +627,7 @@
             "mode": "select_keyword",
             "select_text": "sore"
           },
-          "text": "「sore（それ）——就是 else，条件不满足的时候走这里。」",
+          "text": "「sore（それ），就是 else。」",
           "tts_id": "ep00_2_sore_c"
         },
         {
@@ -639,7 +639,7 @@
             "mode": "select_keyword",
             "select_text": "hai"
           },
-          "text": "「至于第 1 行的 hai（はい），表示“是 / 成立”；反过来的“不是”就写 iie（いいえ）。」",
+          "text": "「第 1 行的 hai（はい）表示“是 / 成立”，反过来的“不是”写 iie（いいえ）。」",
           "tts_id": "ep00_2_hai_fresh"
         },
         {
@@ -651,7 +651,7 @@
             "mode": "select_keyword",
             "select_text": "hai"
           },
-          "text": "「真假别打 true 和 false 了，太没气氛啦。要乖乖写 hai（はい）和 iie（いいえ）！」",
+          "text": "「真假别打 true 和 false 了，太干巴。乖乖写 hai 和 iie。」",
           "tts_id": "ep00_2_hai_c"
         },
         {
@@ -821,7 +821,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「接下来是循环啦——想让同一件事跑好几遍，看右边这几个词就行。」",
+          "text": "「想让同一件事跑好几遍，就用循环。看右边。」",
           "tts_id": "ep00_3_s01",
           "cursor_action": {
             "mode": "type_and_select",
@@ -837,7 +837,7 @@
             "mode": "select_keyword",
             "select_text": "aida"
           },
-          "text": "「aida（間）——意思是“在这段时间里”，只要括号里的条件还成立，大括号里的事就会一直重复。」",
+          "text": "「aida（間）就是“只要还这样”。括号里成立，里面就一直转。」",
           "tts_id": "ep00_3_aida_fresh"
         },
         {
@@ -849,7 +849,7 @@
             "mode": "select_keyword",
             "select_text": "aida"
           },
-          "text": "「aida（間）——对应你熟悉的 while，条件为 hai 就一直转。」",
+          "text": "「aida（間），就是 while。」",
           "tts_id": "ep00_3_aida_c"
         },
         {
@@ -861,7 +861,7 @@
             "mode": "select_keyword",
             "select_text": "tsuzuku"
           },
-          "text": "「tsuzuku（続く）——跳过这一轮剩下的步骤，直接去跑下一轮；所以数字 2 被跳过去啦。」",
+          "text": "「tsuzuku（続く），跳过这一轮剩下的步骤，直接下一轮。所以 2 没念出来。」",
           "tts_id": "ep00_3_tsuzuku_fresh"
         },
         {
@@ -873,7 +873,7 @@
             "mode": "select_keyword",
             "select_text": "tsuzuku"
           },
-          "text": "「tsuzuku（続く）——相当于 continue，跳过本轮直接进入下一次循环。」",
+          "text": "「tsuzuku（続く），就是 continue。」",
           "tts_id": "ep00_3_tsuzuku_c"
         },
         {
@@ -885,7 +885,7 @@
             "mode": "select_keyword",
             "select_text": "nukeru"
           },
-          "text": "「nukeru（抜ける）——当场退出整个循环，后面的轮次全都不跑了。」",
+          "text": "「nukeru（抜ける），当场退出整个循环，后面不跑了。」",
           "tts_id": "ep00_3_nukeru_fresh"
         },
         {
@@ -897,7 +897,7 @@
             "mode": "select_keyword",
             "select_text": "nukeru"
           },
-          "text": "「nukeru（抜ける）——相当于 break，直接跳出当前的 aida 循环。」",
+          "text": "「nukeru（抜ける），就是 break。」",
           "tts_id": "ep00_3_nukeru_c"
         },
         {
@@ -1074,7 +1074,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「EP00 最后一站啦——把常用的小动作打包成招式，顺便管好“空盒子”。我一个个指给你看。」",
+          "text": "「EP00 最后一节。把常用的小动作包成招式，顺便管好空盒子。」",
           "tts_id": "ep00_4_s01",
           "cursor_action": {
             "mode": "type_and_select",
@@ -1090,7 +1090,7 @@
             "mode": "select_keyword",
             "select_text": "waza"
           },
-          "text": "「waza（技）——就是定义一个可以反复调用的“招式”。这里写了一个叫 double 的招式，专门把数字翻倍。」",
+          "text": "「waza（技），就是定义个能反复用的招式。这里这个 double，专门把数字翻倍。」",
           "tts_id": "ep00_4_waza_fresh"
         },
         {
@@ -1102,7 +1102,7 @@
             "mode": "select_keyword",
             "select_text": "waza"
           },
-          "text": "「waza（技）——对应函数 fn，参数类型必须显式写清，我不会帮你隐式转换。」",
+          "text": "「waza（技），就是函数。参数类型写清楚，我不做隐式转换。」",
           "tts_id": "ep00_4_waza_c"
         },
         {
@@ -1114,7 +1114,7 @@
             "mode": "select_keyword",
             "select_text": "kaesu"
           },
-          "text": "「kaesu（返す）——把算好的结果交还给调用它的地方，就像把翻倍后的数字递给你。」",
+          "text": "「kaesu（返す），把算好的结果递回去。」",
           "tts_id": "ep00_4_kaesu_fresh"
         },
         {
@@ -1126,7 +1126,7 @@
             "mode": "select_keyword",
             "select_text": "kaesu"
           },
-          "text": "「kaesu（返す）——就是 return，把返回值送回去。」",
+          "text": "「kaesu（返す），就是 return。」",
           "tts_id": "ep00_4_kaesu_c"
         },
         {
@@ -1138,7 +1138,7 @@
             "mode": "select_keyword",
             "select_text": "mu"
           },
-          "text": "「mu（無）——表示“暂时什么都没有”。像这个还没拆的礼物盒 gift，一开始里面就是空的。」",
+          "text": "「mu（無），表示“里面现在什么都没有”。gift 刚拆开之前就是空的。」",
           "tts_id": "ep00_4_mu_fresh"
         },
         {
@@ -1150,7 +1150,7 @@
             "mode": "select_keyword",
             "select_text": "mu"
           },
-          "text": "「mu（無）——空值，但不是 C 里能随便乱传的 null。要允许装空，得写成 int64? 这种可空类型。」",
+          "text": "「mu（無）是空值，但不能像 C 的 null 那样乱传。想允许装空，类型后面得加个 ?。」",
           "tts_id": "ep00_4_mu_c"
         },
         {
@@ -1161,7 +1161,7 @@
             "mode": "select_keyword",
             "select_text": "21"
           },
-          "text": "「想拆开用之前，要先用 moshi (gift != mu) 确认不是空的——把 double(21) 里的 21 换成别的数字，自己改好再点运行看看！」",
+          "text": "「拆开用之前，得先写 moshi (gift != mu) 确认不是空的。把 double(21) 里的 21 换个数，自己跑一次看看。」",
           "tts_id": "ep00_4_s03"
         }
       ],
@@ -1299,7 +1299,7 @@
           "portrait": "res://assets/characters/mio_shy_smile.png",
           "slot": "center",
           "scale": 1.0,
-          "text": "「……居然真的全跑通了啊。哼！才不是因为你表现好才想继续的哦……别得意太早，只是刚好今天我心情不错而已。下一章，也继续陪我写下去吧。」",
+          "text": "「……真全跑通了啊。哼，才不是夸你。刚好今天心情还行，下一章也继续陪我写下去吧。」",
           "tts_id": "ep00_end_s01",
           "ui": {
             "show_editor": false,
@@ -1313,7 +1313,7 @@
           "speaker": "Mio",
           "expression": "praise",
           "portrait": "res://assets/characters/mio_praise.png",
-          "text": "「EP00 通关完成！{player_name}，下一章 Chapter 01 见。」",
+          "text": "「EP00 过了。{player_name}，下一章见。」",
           "tts_id": "ep00_end_pass_01"
         }
       ]

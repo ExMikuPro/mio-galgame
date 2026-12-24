@@ -77,7 +77,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「欢迎来到 EP03，{player_name}！你看我手里这张空白卡片——`Pair<T>` 就是一个只画好了两个格子的模板，用的时候再决定里面装什么。」",
+          "text": "「EP03 了哦，{player_name}。先给你个偷懒的好东西：Pair<T>，就是个只挖好两个坑的模板。里面想塞数字还是文字，用的时候再说。」",
           "tts_id": "ep03_1_s01"
         },
         {
@@ -88,7 +88,7 @@
             "mode": "select_keyword",
             "select_text": "kaku words = Pair[int64]"
           },
-          "text": "「看第 7 行的 `words`！左边 `nums` 装数字所以填了 `[int64]`，但 `words` 里装的是文字——直接点运行，看看编译器会说什么，再把 `words` 那行的 `[int64]` 改成 `[string]` 吧！」",
+          "text": "「不过第 7 行我故意填错了。nums 装数字写 [int64]，那 words 呢？先点运行看它怎么骂你，再改成 [string]。」",
           "tts_id": "ep03_1_s02"
         }
       ],
@@ -99,7 +99,7 @@
           "speaker": "Mio",
           "expression": "magnifying_glass",
           "portrait": "res://assets/characters/mio_magnifying_glass.png",
-          "text": "「抓到啦！`expected/actual: int64 / string`——`Pair<T>` 定义不用动，只要把第 7 行 `words` 那里的 `Pair[int64]` 改成 `Pair[string]`，让这张模板装字符串就行！」",
+          "text": "「报错很直白吧，要 int64，你塞了 string。上面的 Pair<T> 别动，只改第 7 行的 [int64] 就行。」",
           "tts_id": "ep03_1_err_e0301"
         },
         {
@@ -108,7 +108,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「让我拿放大镜瞧瞧——先看看控制台提示的那一行，确认只改 `words` 那行的 `Pair[string]` 再试试吧。」",
+          "text": "「报错了，先看控制台那一行。只要改 words 那行的 Pair[string] 就行。」",
           "tts_id": "ep03_1_err_generic"
         }
       ],
@@ -117,7 +117,7 @@
           "speaker": "Mio",
           "expression": "snap_ok",
           "portrait": "res://assets/characters/mio_snap_ok.png",
-          "text": "「搞定！同一张 `Pair<T>` 模板，既能装数字算出 `42`，也能装文字打招呼——这就是泛型最省心的地方。」",
+          "text": "「看，同一张模板，算 42 和打招呼都行。以后少复制粘贴几份代码，挺划算吧？」",
           "tts_id": "ep03_1_pass_01"
         }
       ]
@@ -157,7 +157,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「除法遇到 0 怎么办？与其让程序直接崩掉，不如像我这样双手捧着两条路：算成功了装进 `Ok`，算不了就把原因装进 `Err`！」",
+          "text": "「除数是 0 总不能直接炸掉吧。与其等它崩，不如自己分两条路交卷：算出来了塞 Ok，算不了就把原因塞 Err。」",
           "tts_id": "ep03_2_s01"
         },
         {
@@ -168,7 +168,7 @@
             "mode": "select_keyword",
             "select_text": "baai Ok(v)"
           },
-          "text": "「不过你瞧 `show` 函数里只写了 `baai Ok(v)`，忘了写 `Err`。先点运行试试——看看编译器会不会帮你把漏掉的错误分支揪出来！」",
+          "text": "「但 show 里只写了 baai Ok(v)，装作看不见出错的情况。点运行试试，看放不放你过。」",
           "tts_id": "ep03_2_s02"
         }
       ],
@@ -179,7 +179,7 @@
           "speaker": "Mio",
           "expression": "magnifying_glass",
           "portrait": "res://assets/characters/mio_magnifying_glass.png",
-          "text": "「被当场拦下啦！在 `baai Ok(v) { chant(v); }` 下面补一行 `baai Err(msg) { chant(msg); }`，把出错那条路也接住吧。」",
+          "text": "「果然被拦下了。在 baai Ok(v) 下面补一行 baai Err(msg) { chant(msg); }，别想偷懒跳过报错。」",
           "tts_id": "ep03_2_err_e0311"
         },
         {
@@ -188,7 +188,7 @@
           "speaker": "Mio",
           "expression": "magnifying_glass",
           "portrait": "res://assets/characters/mio_magnifying_glass.png",
-          "text": "「先继续用定义好的 `DivResult` 吧，给 `show` 补上 `baai Err(msg)` 就能跑通啦。」",
+          "text": "「先用上面写好的 DivResult，把 baai Err(msg) 补齐就行。」",
           "tts_id": "ep03_2_err_e0306"
         },
         {
@@ -197,7 +197,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep03_2_err_generic"
         }
       ],
@@ -206,7 +206,7 @@
           "speaker": "Mio",
           "expression": "relieved_sigh",
           "portrait": "res://assets/characters/mio_relieved_sigh.png",
-          "text": "「呼～两条路都稳稳接住啦！以后写可能失败的函数，再也不会默默把错误吞掉。」",
+          "text": "「行，两条路都接住了。至少出错的时候不会装没事发生。」",
           "tts_id": "ep03_2_pass_01"
         }
       ]
@@ -250,7 +250,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「程序越来越大之后，光靠眼睛看输出可不够——拿好这份体检表，我们来跑一份真正的单元测试！」",
+          "text": "「代码一多，靠眼睛盯着控制台看迟早会看漏。写个 _test.mio，让它自己查自己。」",
           "tts_id": "ep03_3_s01"
         },
         {
@@ -261,7 +261,7 @@
             "mode": "select_keyword",
             "select_text": "6 * 7 == 40"
           },
-          "text": "「测试文件以 `_test.mio` 结尾，函数以 `test_` 开头。先直接点运行，看看红灯 `FAIL` 长什么样，再把 `40` 改对吧！」",
+          "text": "「文件名结尾写 _test.mio，函数名用 test_ 开头。先直接点运行，看看挂掉的时候长什么样。」",
           "tts_id": "ep03_3_s02"
         }
       ],
@@ -272,7 +272,7 @@
           "speaker": "Mio",
           "expression": "magnifying_glass",
           "portrait": "res://assets/characters/mio_magnifying_glass.png",
-          "text": "「红灯亮起！控制台已经写着 `answer should be 42` 了——把 `40` 改成 `42` 再运行，看看怎么变绿灯！」",
+          "text": "「红了。提示都写脸上了，answer should be 42。把 40 改掉再跑一次。」",
           "tts_id": "ep03_3_err_fail"
         },
         {
@@ -281,7 +281,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「测试编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「测试编译挂了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep03_3_err_generic"
         }
       ],
@@ -290,7 +290,7 @@
           "speaker": "Mio",
           "expression": "relieved_sigh",
           "portrait": "res://assets/characters/mio_relieved_sigh.png",
-          "text": "「绿灯通过！看到 `PASS: test_answer` 的那一刻是不是超安心？」",
+          "text": "「绿了。比肉眼扫十遍输出靠谱多了吧？」",
           "tts_id": "ep03_3_pass_01"
         }
       ]
@@ -360,7 +360,7 @@
             "show_run_btn": true,
             "show_mcp": false
           },
-          "text": "「EP03 最后一关！左边文件树里的 `calc.mio` 写了公开函数 `double_val(x)`，它直接返回 `x * 2`。」",
+          "text": "「最后一关。左边 calc.mio 里有个 double_val(x)，直接返回 x * 2。」",
           "tts_id": "ep03_4_s01",
           "select_file": "calc/calc.mio"
         },
@@ -372,7 +372,7 @@
             "mode": "select_keyword",
             "select_text": "double_val(21) == 40"
           },
-          "text": "「切回 `calc_test.mio`，先点运行看看 `FAIL` 提示，再把测试里的预期值改对，把整个包跑绿吧！」",
+          "text": "「回 calc_test.mio 跑一遍看看，预期值好像有人手滑写错了。」",
           "tts_id": "ep03_4_s02",
           "select_file": "calc/calc_test.mio"
         }
@@ -384,7 +384,7 @@
           "speaker": "Mio",
           "expression": "magnifying_glass",
           "portrait": "res://assets/characters/mio_magnifying_glass.png",
-          "text": "「测试没过呢！`double_val(21)` 算出来是 `42`，把 `40` 改成 `42` 再跑一次就能全绿啦。」",
+          "text": "「21 * 2 可不等于 40 啊。改成 42 再跑一次。」",
           "tts_id": "ep03_4_err_fail"
         },
         {
@@ -393,7 +393,7 @@
           "speaker": "Mio",
           "expression": "confused",
           "portrait": "res://assets/characters/mio_confused.png",
-          "text": "「编译出错啦，先看看控制台提示的那一行，修完再运行试试。」",
+          "text": "「报错了，先看控制台那一行，修完再跑。」",
           "tts_id": "ep03_4_err_generic"
         }
       ],
@@ -402,7 +402,7 @@
           "speaker": "Mio",
           "expression": "double_thumbs_up",
           "portrait": "res://assets/characters/mio_double_thumbs_up.png",
-          "text": "「全绿通过！{player_name}，从语法基础、分包导出、复合结构到泛型、错误流与单元测试，你已经把 Mio 的核心功底全部打牢啦！」",
+          "text": "「全绿。……行吧，{player_name}，从 kaku 一路写到测试，你这手速还挺像那么回事的。」",
           "tts_id": "ep03_4_pass_01"
         }
       ]
@@ -437,7 +437,7 @@
             "show_run_btn": false,
             "show_mcp": false
           },
-          "text": "「太厉害啦，{player_name}！EP00 到 EP03 全部通关，基础已经稳得不能再稳了！」",
+          "text": "「EP00 到 EP03 全通了。……哼，总算没白费我坐在旁边盯你半天。」",
           "tts_id": "ep03_end_s01"
         },
         {
@@ -445,7 +445,7 @@
           "expression": "shy_smile",
           "portrait": "res://assets/characters/mio_shy_smile.png",
           "slot": "center",
-          "text": "「现在终于可以放心挑战压轴的 Chapter 04——原生窗口（kiso/window）啦！本小姐在下一章等你！」",
+          "text": "「基础就到这儿。下一章开始动真格的——原生窗口 kiso/window，别掉队啊。」",
           "tts_id": "ep03_end_s02"
         }
       ],
@@ -454,7 +454,7 @@
           "speaker": "Mio",
           "expression": "double_thumbs_up",
           "portrait": "res://assets/characters/mio_double_thumbs_up.png",
-          "text": "「EP03 通关完成！{player_name}，下一章 Chapter 04 见。」",
+          "text": "「EP03 过了。{player_name}，下一章见。」",
           "tts_id": "ep03_end_pass_01"
         }
       ]
