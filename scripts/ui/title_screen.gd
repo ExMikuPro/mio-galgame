@@ -3,6 +3,11 @@ extends Control
 
 const MAIN_STAGE_SCENE: String = "res://scenes/02_Main_Stage_Normal.tscn"
 const PROGRESS_TREE_SCENE: String = "res://scenes/04_CI_Progress_Tree.tscn"
+const TITLE_BGM_PATH: String = "res://assets/audio/Seaside Breeze.wav"
+const BGM_TARGET_DB: float = -8.0
+const BGM_SILENT_DB: float = -36.0
+const BGM_FADE_IN_SEC: float = 1.4
+const BGM_FADE_OUT_SEC: float = 0.45
 const DEBUG_DRAWER_SCRIPT := preload("res://scripts/ui/stage/debug_drawer.gd")
 
 # Design palette tokens (reused from LightSkyTheme)
@@ -85,6 +90,9 @@ var _menu_markers: Dictionary = {}
 var _menu_underlines: Dictionary = {}
 var _menu_tweens: Dictionary = {}
 var _debug_drawer: Control
+var _bgm_player: AudioStreamPlayer
+var _bgm_tween: Tween
+var _is_leaving: bool = false
 
 var _sans_font: SystemFont
 var _serif_font: SystemFont
@@ -156,6 +164,7 @@ func _ready() -> void:
 	_apply_language("ZH")
 	_set_selected_menu("start", true)
 	_modal_overlay.visible = false
+	_setup_title_bgm()
 	if OS.is_debug_build():
 		_setup_debug_drawer()
 
@@ -502,18 +511,60 @@ func _apply_language(lang: String) -> void:
 	_update_lang_button_styles()
 
 
+func _setup_title_bgm() -> void:
+	var stream: AudioStream = load(TITLE_BGM_PATH) as AudioStream
+	if stream == null:
+		push_warning("Title BGM not found: %s" % TITLE_BGM_PATH)
+		return
+	if stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream.duplicate() as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		if wav.loop_end <= 0 and wav.mix_rate > 0:
+			wav.loop_end = int(wav.get_length() * wav.mix_rate)
+		stream = wav
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.name = "TitleBGM"
+	_bgm_player.stream = stream
+	_bgm_player.volume_db = BGM_SILENT_DB
+	_bgm_player.finished.connect(func() -> void:
+		if not _is_leaving and is_instance_valid(_bgm_player):
+			_bgm_player.play()
+	)
+	add_child(_bgm_player)
+	_bgm_player.play()
+	_bgm_tween = create_tween()
+	_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_TARGET_DB, BGM_FADE_IN_SEC)
+
+
+func _fade_out_and_change_scene(scene_path: String) -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
+	if _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_tween = create_tween()
+		_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, BGM_FADE_OUT_SEC)
+		await _bgm_tween.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	var err: Error = get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		_is_leaving = false
+		push_error("Failed to switch to %s (err=%d)" % [scene_path, err])
+
+
 func _on_start_pressed() -> void:
 	# 新游戏始终从 ep00_0（晴空露台初见）启动
 	get_tree().set_meta("start_node_id", "ep00_0")
-	var err: Error = get_tree().change_scene_to_file(MAIN_STAGE_SCENE)
-	if err != OK:
-		push_error("Failed to switch to %s (err=%d)" % [MAIN_STAGE_SCENE, err])
+	_fade_out_and_change_scene(MAIN_STAGE_SCENE)
 
 
 func _on_progress_pressed() -> void:
-	var err: Error = get_tree().change_scene_to_file(PROGRESS_TREE_SCENE)
-	if err != OK:
-		push_error("Failed to switch to %s (err=%d)" % [PROGRESS_TREE_SCENE, err])
+	_fade_out_and_change_scene(PROGRESS_TREE_SCENE)
 
 
 func _on_continue_pressed() -> void:
@@ -582,7 +633,7 @@ func _setup_debug_drawer() -> void:
 	_debug_drawer.update_state("scene: 01_Title_Screen\n点击任意章节可直接跳入主舞台")
 	_debug_drawer.jump_section_requested.connect(func(sec_key: String) -> void:
 		get_tree().set_meta("start_node_id", sec_key)
-		get_tree().change_scene_to_file(MAIN_STAGE_SCENE)
+		_fade_out_and_change_scene(MAIN_STAGE_SCENE)
 	)
 	_debug_drawer.open_progress_tree_requested.connect(_on_progress_pressed)
 	_debug_drawer.clear_save_requested.connect(func() -> void:

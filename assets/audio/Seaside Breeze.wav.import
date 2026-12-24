@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c03oc1s8u3sjw"
+path="res://.godot/imported/Seaside Breeze.wav-b47e9bb5888790b74ad96eb00bef7cc7.sample"
+
+[deps]
+
+source_file="res://assets/audio/Seaside Breeze.wav"
+dest_files=["res://.godot/imported/Seaside Breeze.wav-b47e9bb5888790b74ad96eb00bef7cc7.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
