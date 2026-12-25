@@ -4,11 +4,34 @@ extends Control
 const MAIN_STAGE_SCENE: String = "res://scenes/02_Main_Stage_Normal.tscn"
 const PROGRESS_TREE_SCENE: String = "res://scenes/04_CI_Progress_Tree.tscn"
 const TITLE_BGM_PATH: String = "res://assets/audio/Seaside Breeze.wav"
+const HOVER_SFX_PATH: String = "res://assets/audio/ui_hover.wav"
+const HOVER_SFX_DB: float = -6.0
+const CLICK_SFX_PATH: String = "res://assets/audio/mio_click.wav"
+const CLICK_SFX_DB: float = -2.0
 const BGM_TARGET_DB: float = -8.0
 const BGM_SILENT_DB: float = -36.0
 const BGM_FADE_IN_SEC: float = 1.4
 const BGM_FADE_OUT_SEC: float = 0.45
 const DEBUG_DRAWER_SCRIPT := preload("res://scripts/ui/stage/debug_drawer.gd")
+const SETTINGS_DRAWER_SCRIPT := preload("res://scripts/ui/settings_drawer.gd")
+const TRANSITION_STICKERS: Array[String] = [
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_087b887b.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_0b10185d.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_1a4f1f45.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_3403ffd7.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_3b19603c.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_5516e310.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_61fcf74b.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_7352efd8.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_75236b62.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_7fd116d5.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_831befb6.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_8ea226d0.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_cbf25625.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_ed7d7f8e.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_f8f866ac.png",
+	"res://assets/ui/transition/按照第一张图的人设，重绘第二张图的表情包，透明背景，人物居中_faf42663.png",
+]
 
 # Design palette tokens (reused from LightSkyTheme)
 const COLOR_SKY_BLUE: Color = LightSkyTheme.COLOR_SKY_BLUE
@@ -90,7 +113,15 @@ var _menu_markers: Dictionary = {}
 var _menu_underlines: Dictionary = {}
 var _menu_tweens: Dictionary = {}
 var _debug_drawer: Control
+var _settings_drawer: Control
+var _voice_preview_player: AudioStreamPlayer
+var _left_menu_base_x: float = 0.0
+var _left_menu_tween: Tween
 var _bgm_player: AudioStreamPlayer
+var _hover_sfx_player: AudioStreamPlayer
+var _click_sfx_player: AudioStreamPlayer
+var _mio_pat_tween: Tween
+var _mio_base_y: float = 0.0
 var _bgm_tween: Tween
 var _is_leaving: bool = false
 
@@ -99,6 +130,7 @@ var _serif_font: SystemFont
 
 # Node references
 @onready var _bg_gradient: TextureRect = $BG_LeftGradient
+@onready var _left_brand_menu: Control = $UI_Layer/LeftBrandMenu
 @onready var _logo_rect: TextureRect = $UI_Layer/LeftBrandMenu/LogoWrap/LogoTexture
 @onready var _logo_fallback: Label = $UI_Layer/LeftBrandMenu/LogoWrap/LogoFallback
 @onready var _eyebrow_label: Label = $UI_Layer/LeftBrandMenu/EyebrowLabel
@@ -164,9 +196,180 @@ func _ready() -> void:
 	_apply_language("ZH")
 	_set_selected_menu("start", true)
 	_modal_overlay.visible = false
+	_mio_base_y = _mio_sprite.position.y
+	_left_menu_base_x = _left_brand_menu.position.x
 	_setup_title_bgm()
+	_setup_hover_sfx()
+	_setup_click_sfx()
+	_setup_settings_drawer()
 	if OS.is_debug_build():
 		_setup_debug_drawer()
+	if get_tree().has_meta("boot_logo_start_rect"):
+		var start_rect: Rect2 = get_tree().get_meta("boot_logo_start_rect") as Rect2
+		var start_alpha: float = float(get_tree().get_meta("boot_logo_start_alpha")) if get_tree().has_meta("boot_logo_start_alpha") else 1.0
+		get_tree().remove_meta("boot_logo_start_rect")
+		if get_tree().has_meta("boot_logo_start_alpha"):
+			get_tree().remove_meta("boot_logo_start_alpha")
+		_play_boot_logo_landing(start_rect, start_alpha)
+	elif get_tree().has_meta("blueprint_return_in"):
+		get_tree().remove_meta("blueprint_return_in")
+		_play_blueprint_return_in()
+
+
+func _play_blueprint_return_in() -> void:
+	var overlay: CanvasLayer = get_tree().root.get_node_or_null("BlueprintTransitionOverlay") as CanvasLayer
+	if overlay == null:
+		return
+	var curtain: ColorRect = overlay.get_node_or_null("Curtain") as ColorRect
+	if curtain == null:
+		overlay.queue_free()
+		return
+	var badge: Control = overlay.get_node_or_null("BlueprintBadge") as Control
+	var mat: ShaderMaterial = curtain.material as ShaderMaterial
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	await get_tree().create_timer(0.06).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if badge != null:
+		tw.tween_property(badge, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(badge, "position:x", badge.position.x - 28.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(mat):
+					mat.set_shader_parameter("progress", v),
+			1.0, 2.0, 0.48
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+
+
+func _play_boot_logo_landing(start_rect: Rect2, start_alpha: float) -> void:
+	if _logo_rect == null or _logo_rect.texture == null:
+		return
+	var overlay: CanvasLayer = get_tree().root.get_node_or_null("BootTransitionOverlay") as CanvasLayer
+	var curtain: ColorRect = null
+	var flying_logo: TextureRect = null
+	if overlay != null:
+		curtain = overlay.get_node_or_null("Curtain") as ColorRect
+		flying_logo = overlay.get_node_or_null("FlyingLogo") as TextureRect
+	if curtain == null or flying_logo == null:
+		if overlay != null:
+			overlay.queue_free()
+		overlay = CanvasLayer.new()
+		overlay.name = "BootTransitionOverlay"
+		overlay.layer = 128
+
+		curtain = ColorRect.new()
+		curtain.name = "Curtain"
+		curtain.color = Color(0.945, 0.965, 0.992, 1.0)
+		curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+		curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(curtain)
+
+		flying_logo = TextureRect.new()
+		flying_logo.name = "FlyingLogo"
+		flying_logo.texture = _logo_rect.texture
+		flying_logo.expand_mode = _logo_rect.expand_mode
+		flying_logo.stretch_mode = _logo_rect.stretch_mode
+		flying_logo.texture_filter = _logo_rect.texture_filter
+		flying_logo.position = start_rect.position
+		flying_logo.size = start_rect.size
+		flying_logo.modulate.a = start_alpha
+		flying_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(flying_logo)
+		get_tree().root.add_child(overlay)
+
+	# 初始化标题页元素透明度，配合 Logo 飞行同步显现
+	_logo_rect.modulate.a = 0.0
+	_eyebrow_label.modulate.a = 0.0
+	_subtitle_label.modulate.a = 0.0
+	_accent_rule.modulate.a = 0.0
+	_lang_container.modulate.a = 0.0
+	var footer_bar: Control = $UI_Layer/FooterBar
+	var corner_brackets: Control = $FX_CornerBrackets
+	footer_bar.modulate.a = 0.0
+	corner_brackets.modulate.a = 0.0
+
+	var mio_rest_y: float = _mio_sprite.position.y
+	_mio_sprite.modulate.a = 0.0
+	_mio_sprite.position.y = mio_rest_y + 18.0
+
+	var menu_order: Array[String] = ["start", "continue", "progress", "gallery", "config", "exit"]
+	var menu_rows: Array[Control] = []
+	var menu_row_rest_y: Array[float] = []
+	for key in menu_order:
+		var btn: Button = _menu_buttons[key]
+		var row: Control = btn.get_node("Row") as Control
+		btn.modulate.a = 0.0
+		menu_rows.append(row)
+		menu_row_rest_y.append(row.position.y)
+		row.position.y -= 14.0
+
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	var target_rect: Rect2 = _logo_rect.get_global_rect()
+
+	# 1) 直接驱动 root 上的飞行 Logo 移动缩放 + 背景幕布淡出 + 立绘浮现
+	var logo_tw := create_tween()
+	logo_tw.set_parallel(true)
+	logo_tw.tween_property(flying_logo, "position", target_rect.position, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	logo_tw.tween_property(flying_logo, "size", target_rect.size, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if start_alpha < 0.99:
+		logo_tw.tween_property(flying_logo, "modulate:a", 1.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	logo_tw.chain().tween_callback(func() -> void:
+		if not is_instance_valid(self):
+			return
+		# 同一帧内先显示原 Logo 再隐藏飞行副本，避免双层叠绘闪烁
+		_logo_rect.modulate.a = 1.0
+		if is_instance_valid(flying_logo):
+			flying_logo.visible = false
+	)
+
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(curtain, "modulate:a", 0.0, 1.00).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	tw.tween_property(_mio_sprite, "modulate:a", 1.0, 0.98).set_delay(0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_mio_sprite, "position:y", mio_rest_y, 1.08).set_delay(0.10).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	# 辅助文案与边框随后柔和显现
+	tw.tween_property(_eyebrow_label, "modulate:a", 1.0, 0.58).set_delay(0.40)
+	tw.tween_property(_subtitle_label, "modulate:a", 1.0, 0.60).set_delay(0.48)
+	tw.tween_property(_accent_rule, "modulate:a", 1.0, 0.60).set_delay(0.55)
+	tw.tween_property(_lang_container, "modulate:a", 1.0, 0.58).set_delay(0.65)
+	tw.tween_property(footer_bar, "modulate:a", 1.0, 0.58).set_delay(0.70)
+	tw.tween_property(corner_brackets, "modulate:a", 1.0, 0.62).set_delay(0.52)
+
+	# 2) 主页面 6 个选项从上到下依次柔和弹出
+	for i in range(menu_order.size()):
+		var key: String = menu_order[i]
+		var btn: Button = _menu_buttons[key]
+		var row: Control = menu_rows[i]
+		var rest_y: float = menu_row_rest_y[i]
+		var d: float = 0.42 + float(i) * 0.13
+		tw.tween_property(btn, "modulate:a", 1.0, 0.48).set_delay(d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(row, "position:y", rest_y, 0.56).set_delay(d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	await tw.finished
+	if is_instance_valid(overlay):
+		overlay.visible = false
+		overlay.queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -179,6 +382,59 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _modal_overlay.visible and event.is_action_pressed("ui_cancel"):
 		_close_modal()
 		get_viewport().set_input_as_handled()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not _modal_overlay.visible and not _is_leaving and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var sprite_rect: Rect2 = _mio_sprite.get_global_rect()
+		var head_rect := Rect2(
+			sprite_rect.position + Vector2(sprite_rect.size.x * 0.14, sprite_rect.size.y * 0.02),
+			Vector2(sprite_rect.size.x * 0.72, sprite_rect.size.y * 0.36)
+		)
+		if head_rect.has_point(event.global_position):
+			_on_mio_head_patted(event.global_position)
+			accept_event()
+
+
+func _on_mio_head_patted(click_pos: Vector2) -> void:
+	if _click_sfx_player != null:
+		_click_sfx_player.stop()
+		_click_sfx_player.play()
+	# Mio 立绘轻微下沉再回弹
+	if _mio_base_y == 0.0:
+		_mio_base_y = _mio_sprite.position.y
+	if _mio_pat_tween != null and _mio_pat_tween.is_valid():
+		_mio_pat_tween.kill()
+	_mio_sprite.position.y = _mio_base_y
+	_mio_pat_tween = create_tween()
+	_mio_pat_tween.tween_property(_mio_sprite, "position:y", _mio_base_y + 10.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_mio_pat_tween.tween_property(_mio_sprite, "position:y", _mio_base_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# 从点击位置往上飘出 bug - 1
+	var float_lbl := Label.new()
+	float_lbl.text = "bug - 1"
+	float_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	float_lbl.z_index = 50
+	float_lbl.add_theme_font_override("font", _sans_font)
+	float_lbl.add_theme_font_size_override("font_size", 20)
+	float_lbl.add_theme_color_override("font_color", COLOR_GOLD)
+	float_lbl.add_theme_color_override("font_outline_color", Color(1.0, 1.0, 1.0, 0.92))
+	float_lbl.add_theme_constant_override("outline_size", 4)
+	float_lbl.position = click_pos + Vector2(-36.0 + randf_range(-10.0, 10.0), -26.0)
+	float_lbl.pivot_offset = Vector2(36.0, 12.0)
+	float_lbl.scale = Vector2(0.85, 0.85)
+	add_child(float_lbl)
+
+	var ft := create_tween()
+	ft.set_parallel(true)
+	ft.tween_property(float_lbl, "position:y", float_lbl.position.y - 54.0, 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	ft.tween_property(float_lbl, "scale", Vector2(1.06, 1.06), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	ft.tween_property(float_lbl, "scale", Vector2.ONE, 0.16).set_delay(0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	ft.tween_property(float_lbl, "modulate:a", 0.0, 0.48).set_delay(0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	ft.chain().tween_callback(func() -> void:
+		if is_instance_valid(float_lbl):
+			float_lbl.queue_free()
+	)
 
 
 func _setup_fonts() -> void:
@@ -414,6 +670,9 @@ func _set_selected_menu(target_key: String, instant: bool = false) -> void:
 	if not instant and target_key == _selected_menu_key:
 		return
 	_selected_menu_key = target_key
+	if not instant and _hover_sfx_player != null:
+		_hover_sfx_player.stop()
+		_hover_sfx_player.play()
 
 	for key in _menu_buttons:
 		var is_active: bool = (key == _selected_menu_key)
@@ -464,7 +723,7 @@ func _bind_signals() -> void:
 	(_menu_buttons["continue"] as Button).pressed.connect(_on_continue_pressed)
 	(_menu_buttons["progress"] as Button).pressed.connect(_on_progress_pressed)
 	(_menu_buttons["gallery"] as Button).pressed.connect(func() -> void: _open_modal("gallery"))
-	(_menu_buttons["config"] as Button).pressed.connect(func() -> void: _open_modal("config"))
+	(_menu_buttons["config"] as Button).pressed.connect(_open_settings_drawer)
 	(_menu_buttons["exit"] as Button).pressed.connect(_on_exit_pressed)
 
 	_modal_close_x.pressed.connect(_close_modal)
@@ -509,6 +768,32 @@ func _apply_language(lang: String) -> void:
 		_refresh_modal_text(_active_modal_key)
 
 	_update_lang_button_styles()
+	if _settings_drawer != null:
+		_settings_drawer.call("set_ui_language_silent", lang)
+
+
+func _setup_click_sfx() -> void:
+	var stream: AudioStream = load(CLICK_SFX_PATH) as AudioStream
+	if stream == null:
+		push_warning("Click SFX not found: %s" % CLICK_SFX_PATH)
+		return
+	_click_sfx_player = AudioStreamPlayer.new()
+	_click_sfx_player.name = "MioClickSFX"
+	_click_sfx_player.stream = stream
+	_click_sfx_player.volume_db = CLICK_SFX_DB
+	add_child(_click_sfx_player)
+
+
+func _setup_hover_sfx() -> void:
+	var stream: AudioStream = load(HOVER_SFX_PATH) as AudioStream
+	if stream == null:
+		push_warning("Hover SFX not found: %s" % HOVER_SFX_PATH)
+		return
+	_hover_sfx_player = AudioStreamPlayer.new()
+	_hover_sfx_player.name = "UIHoverSFX"
+	_hover_sfx_player.stream = stream
+	_hover_sfx_player.volume_db = HOVER_SFX_DB
+	add_child(_hover_sfx_player)
 
 
 func _setup_title_bgm() -> void:
@@ -542,17 +827,139 @@ func _fade_out_and_change_scene(scene_path: String) -> void:
 	if _is_leaving:
 		return
 	_is_leaving = true
+	if _click_sfx_player != null:
+		_click_sfx_player.stop()
+		_click_sfx_player.play()
+
+	var root: Window = get_tree().root
+	var old_overlay: Node = root.get_node_or_null("SceneTransitionOverlay")
+	if old_overlay != null:
+		old_overlay.queue_free()
+
+	var overlay := CanvasLayer.new()
+	overlay.name = "SceneTransitionOverlay"
+	overlay.layer = 128
+
+	var curtain := ColorRect.new()
+	curtain.name = "Curtain"
+	curtain.color = Color(0.953, 0.976, 1.0, 1.0)
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var wipe_shader: Shader = load("res://scripts/ui/scene_wipe.gdshader") as Shader
+	var wipe_mat: ShaderMaterial = null
+	if wipe_shader != null:
+		wipe_mat = ShaderMaterial.new()
+		wipe_mat.shader = wipe_shader
+		wipe_mat.set_shader_parameter("progress", 0.0)
+		curtain.material = wipe_mat
+	else:
+		curtain.modulate.a = 0.0
+	overlay.add_child(curtain)
+
+	# 居中随机表情包与极细水平线（经典日系 VN 切幕点缀）
+	var accent := Control.new()
+	accent.name = "CenterAccent"
+	accent.set_anchors_preset(Control.PRESET_CENTER)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accent.modulate.a = 0.0
+	overlay.add_child(accent)
+
+	var left_line := ColorRect.new()
+	left_line.color = Color(COLOR_SKY_BLUE.r, COLOR_SKY_BLUE.g, COLOR_SKY_BLUE.b, 0.55)
+	left_line.position = Vector2(-210.0, -0.5)
+	left_line.size = Vector2(72.0, 1.0)
+	left_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accent.add_child(left_line)
+
+	var right_line := ColorRect.new()
+	right_line.color = Color(COLOR_GOLD.r, COLOR_GOLD.g, COLOR_GOLD.b, 0.72)
+	right_line.position = Vector2(138.0, -0.5)
+	right_line.size = Vector2(72.0, 1.0)
+	right_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accent.add_child(right_line)
+
+	var sticker_tex: Texture2D = null
+	if not TRANSITION_STICKERS.is_empty():
+		var chosen_path: String = TRANSITION_STICKERS.pick_random()
+		if ResourceLoader.exists(chosen_path):
+			sticker_tex = load(chosen_path) as Texture2D
+
+	if sticker_tex != null:
+		var sticker := TextureRect.new()
+		sticker.name = "Sticker"
+		sticker.texture = sticker_tex
+		sticker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sticker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sticker.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sticker.position = Vector2(-115.0, -115.0)
+		sticker.size = Vector2(230.0, 230.0)
+		sticker.pivot_offset = Vector2(115.0, 115.0)
+		sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accent.add_child(sticker)
+	else:
+		left_line.position = Vector2(-110.0, -0.5)
+		left_line.size = Vector2(90.0, 1.0)
+		right_line.position = Vector2(20.0, -0.5)
+		right_line.size = Vector2(90.0, 1.0)
+		var star := Label.new()
+		star.text = "✦"
+		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		star.position = Vector2(-18.0, -18.0)
+		star.size = Vector2(36.0, 36.0)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		star.add_theme_font_override("font", _sans_font)
+		star.add_theme_font_size_override("font_size", 20)
+		star.add_theme_color_override("font_color", COLOR_GOLD)
+		accent.add_child(star)
+
+	root.add_child(overlay)
+
+	var fade_in_sec: float = 0.56
+	var hold_sec: float = 0.85
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if wipe_mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(wipe_mat):
+					wipe_mat.set_shader_parameter("progress", v),
+			0.0, 1.0, fade_in_sec
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 1.0, fade_in_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+	# 幕布将近合拢时，随机表情包弹跳显现并轻轻摇晃停留
+	accent.scale = Vector2(0.72, 0.72)
+	tw.tween_property(accent, "modulate:a", 1.0, 0.24).set_delay(0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(accent, "scale", Vector2.ONE, 0.34).set_delay(0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(accent, "rotation_degrees", -4.0, 0.22).set_delay(0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(accent, "rotation_degrees", 3.0, 0.28).set_delay(0.80).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(accent, "rotation_degrees", 0.0, 0.24).set_delay(1.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 	if _bgm_player != null and _bgm_player.playing:
 		if _bgm_tween != null and _bgm_tween.is_valid():
 			_bgm_tween.kill()
 		_bgm_tween = create_tween()
 		_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, BGM_FADE_OUT_SEC)
-		await _bgm_tween.finished
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, fade_in_sec)
+	await tw.finished
 	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
 		return
+	await get_tree().create_timer(hold_sec * 0.15).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	get_tree().set_meta("scene_transition_in", true)
 	var err: Error = get_tree().change_scene_to_file(scene_path)
 	if err != OK:
+		get_tree().remove_meta("scene_transition_in")
+		if is_instance_valid(overlay):
+			overlay.queue_free()
 		_is_leaving = false
 		push_error("Failed to switch to %s (err=%d)" % [scene_path, err])
 
@@ -563,8 +970,131 @@ func _on_start_pressed() -> void:
 	_fade_out_and_change_scene(MAIN_STAGE_SCENE)
 
 
+func _fade_out_to_progress_tree(scene_path: String) -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
+	if _click_sfx_player != null:
+		_click_sfx_player.stop()
+		_click_sfx_player.play()
+
+	var root: Window = get_tree().root
+	var old_overlay: Node = root.get_node_or_null("BlueprintTransitionOverlay")
+	if old_overlay != null:
+		old_overlay.queue_free()
+
+	var overlay := CanvasLayer.new()
+	overlay.name = "BlueprintTransitionOverlay"
+	overlay.layer = 128
+
+	var curtain := ColorRect.new()
+	curtain.name = "Curtain"
+	curtain.color = Color(0.953, 0.976, 1.0, 1.0)
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var bp_shader: Shader = load("res://scripts/ui/blueprint_wipe.gdshader") as Shader
+	var bp_mat: ShaderMaterial = null
+	if bp_shader != null:
+		bp_mat = ShaderMaterial.new()
+		bp_mat.shader = bp_shader
+		bp_mat.set_shader_parameter("progress", 0.0)
+		curtain.material = bp_mat
+	else:
+		curtain.modulate.a = 0.0
+	overlay.add_child(curtain)
+
+	# 居中蓝图流水线标识（契合 CI 进度树的工程/DAG 气质）
+	var badge := HBoxContainer.new()
+	badge.name = "BlueprintBadge"
+	badge.set_anchors_preset(Control.PRESET_CENTER)
+	badge.offset_left = -210.0
+	badge.offset_top = -14.0
+	badge.offset_right = 210.0
+	badge.offset_bottom = 14.0
+	badge.alignment = BoxContainer.ALIGNMENT_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_constant_override("separation", 12)
+	badge.modulate.a = 0.0
+	overlay.add_child(badge)
+
+	var left_rule := ColorRect.new()
+	left_rule.custom_minimum_size = Vector2(64.0, 1.0)
+	left_rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	left_rule.color = Color(COLOR_SKY_BLUE.r, COLOR_SKY_BLUE.g, COLOR_SKY_BLUE.b, 0.65)
+	left_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(left_rule)
+
+	var dot := ColorRect.new()
+	dot.custom_minimum_size = Vector2(6.0, 6.0)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.color = COLOR_SKY_BLUE
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(dot)
+
+	var lbl := Label.new()
+	lbl.text = "PIPELINE // CI PROGRESS"
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_override("font", LightSkyTheme.create_mono_font(true, true))
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", COLOR_NAVY)
+	badge.add_child(lbl)
+
+	var right_rule := ColorRect.new()
+	right_rule.custom_minimum_size = Vector2(64.0, 1.0)
+	right_rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_rule.color = Color(COLOR_NAVY.r, COLOR_NAVY.g, COLOR_NAVY.b, 0.45)
+	right_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(right_rule)
+
+	root.add_child(overlay)
+
+	var sweep_sec: float = 0.48
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if bp_mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(bp_mat):
+					bp_mat.set_shader_parameter("progress", v),
+			0.0, 1.0, sweep_sec
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 1.0, sweep_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+	badge.position.x -= 24.0
+	tw.tween_property(badge, "modulate:a", 1.0, 0.22).set_delay(0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(badge, "position:x", badge.position.x + 24.0, 0.28).set_delay(0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	if _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_tween = create_tween()
+		_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, sweep_sec)
+
+	await tw.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	await get_tree().create_timer(0.18).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	get_tree().set_meta("blueprint_transition_in", true)
+	var err: Error = get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		get_tree().remove_meta("blueprint_transition_in")
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		_is_leaving = false
+		push_error("Failed to switch to %s (err=%d)" % [scene_path, err])
+
+
 func _on_progress_pressed() -> void:
-	_fade_out_and_change_scene(PROGRESS_TREE_SCENE)
+	_fade_out_to_progress_tree(PROGRESS_TREE_SCENE)
 
 
 func _on_continue_pressed() -> void:
@@ -601,6 +1131,94 @@ func _on_modal_overlay_input(event: InputEvent) -> void:
 		var panel_rect := _modal_panel.get_global_rect()
 		if not panel_rect.has_point(event.global_position):
 			_close_modal()
+
+
+func _setup_settings_drawer() -> void:
+	_settings_drawer = SETTINGS_DRAWER_SCRIPT.new()
+	_settings_drawer.name = "SettingsDrawer"
+	$Modal_Layer.add_child(_settings_drawer)
+	_settings_drawer.drawer_visibility_changed.connect(_on_settings_drawer_toggled)
+	_settings_drawer.settings_changed.connect(_on_settings_changed)
+	_settings_drawer.language_changed.connect(func(lang: String) -> void:
+		_apply_language(lang)
+	)
+	_settings_drawer.preview_voice_requested.connect(_on_preview_voice_requested)
+	_settings_drawer.clear_save_requested.connect(func() -> void:
+		var abs_path: String = ProjectSettings.globalize_path(SaveManager.DEFAULT_SAVE_PATH)
+		if FileAccess.file_exists(SaveManager.DEFAULT_SAVE_PATH):
+			DirAccess.remove_absolute(abs_path)
+		if _debug_drawer != null:
+			_debug_drawer.update_state("scene: 01_Title_Screen\n已清空本地存档")
+	)
+	_on_settings_changed(_settings_drawer.call("get_settings"))
+
+
+func _open_settings_drawer() -> void:
+	if _settings_drawer == null:
+		_open_modal("config")
+		return
+	if _click_sfx_player != null:
+		_click_sfx_player.stop()
+		_click_sfx_player.play()
+	_settings_drawer.call("open_drawer")
+
+
+func _on_settings_drawer_toggled(is_open: bool) -> void:
+	if _left_menu_tween != null and _left_menu_tween.is_valid():
+		_left_menu_tween.kill()
+	_left_menu_tween = create_tween()
+	_left_menu_tween.set_parallel(true)
+	var target_alpha: float = 0.0 if is_open else 1.0
+	var target_x: float = (_left_menu_base_x - 24.0) if is_open else _left_menu_base_x
+	var dur: float = 0.24 if is_open else 0.30
+	var trans := Tween.TRANS_CUBIC
+	var ease_mode := Tween.EASE_IN if is_open else Tween.EASE_OUT
+	_left_menu_tween.tween_property(_left_brand_menu, "modulate:a", target_alpha, dur).set_trans(trans).set_ease(ease_mode)
+	_left_menu_tween.tween_property(_left_brand_menu, "position:x", target_x, dur).set_trans(trans).set_ease(ease_mode)
+
+
+func _on_settings_changed(settings: Dictionary) -> void:
+	var bgm_v: float = clampf(float(settings.get("bgm_volume", 0.72)), 0.0, 1.0)
+	var sfx_v: float = clampf(float(settings.get("sfx_volume", 0.75)), 0.0, 1.0)
+	var voice_v: float = clampf(float(settings.get("voice_volume", 0.88)), 0.0, 1.0)
+	var bgm_db: float = BGM_SILENT_DB if bgm_v <= 0.01 else (BGM_TARGET_DB + linear_to_db(bgm_v / 0.72))
+	var sfx_offset: float = -40.0 if sfx_v <= 0.01 else linear_to_db(sfx_v / 0.75)
+	var voice_db: float = -40.0 if voice_v <= 0.01 else clampf(-2.0 + linear_to_db(voice_v / 0.88), -48.0, 2.0)
+	if _bgm_player != null and not _is_leaving:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_player.volume_db = clampf(bgm_db, -48.0, 2.0)
+	if _hover_sfx_player != null:
+		_hover_sfx_player.volume_db = clampf(HOVER_SFX_DB + sfx_offset, -48.0, 2.0)
+	if _click_sfx_player != null:
+		_click_sfx_player.volume_db = clampf(CLICK_SFX_DB + sfx_offset, -48.0, 2.0)
+	if _voice_preview_player != null:
+		_voice_preview_player.volume_db = voice_db
+
+
+func _on_preview_voice_requested(lang: String) -> void:
+	var sample_path: String = "res://data/voice/ep00_ja/ep00_0_s02.wav" if lang == "JA" else "res://data/voice/ep00/ep00_0_s02.wav"
+	if not ResourceLoader.exists(sample_path):
+		if _click_sfx_player != null:
+			_click_sfx_player.stop()
+			_click_sfx_player.play()
+		return
+	var stream: AudioStream = load(sample_path) as AudioStream
+	if stream == null:
+		return
+	if _voice_preview_player == null:
+		_voice_preview_player = AudioStreamPlayer.new()
+		_voice_preview_player.name = "VoicePreviewPlayer"
+		add_child(_voice_preview_player)
+	var voice_v: float = 0.88
+	if _settings_drawer != null:
+		var st: Dictionary = _settings_drawer.call("get_settings")
+		voice_v = clampf(float(st.get("voice_volume", 0.88)), 0.0, 1.0)
+	var voice_db: float = -40.0 if voice_v <= 0.01 else clampf(-2.0 + linear_to_db(voice_v / 0.88), -48.0, 2.0)
+	_voice_preview_player.volume_db = voice_db
+	_voice_preview_player.stream = stream
+	_voice_preview_player.stop()
+	_voice_preview_player.play()
 
 
 func _setup_debug_drawer() -> void:

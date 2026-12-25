@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://daudlidbjjk7o"
+path="res://.godot/imported/Sunny Terrace.wav-124767f27b3327eb10984c91f2f31cef.sample"
+
+[deps]
+
+source_file="res://assets/audio/Sunny Terrace.wav"
+dest_files=["res://.godot/imported/Sunny Terrace.wav-124767f27b3327eb10984c91f2f31cef.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

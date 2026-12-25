@@ -7,7 +7,16 @@ signal jump_requested(node_id: String)
 
 const TITLE_SCENE: String = "res://scenes/01_Title_Screen.tscn"
 const MAIN_STAGE_SCENE: String = "res://scenes/02_Main_Stage_Normal.tscn"
+const CI_BGM_PATH: String = "res://assets/audio/Blueprint Skies.wav"
+const BGM_TARGET_DB: float = -8.0
+const BGM_SILENT_DB: float = -36.0
+const BGM_FADE_IN_SEC: float = 1.2
+const BGM_FADE_OUT_SEC: float = 0.45
 const SCRIPT_PATHS: Array[String] = EP00ScriptParser.ALL_SCRIPT_PATHS
+
+var _bgm_player: AudioStreamPlayer
+var _bgm_tween: Tween
+var _is_leaving: bool = false
 
 # Design palette tokens (reused from LightSkyTheme)
 const COLOR_SKY_BLUE: Color = LightSkyTheme.COLOR_SKY_BLUE
@@ -101,7 +110,52 @@ func _ready() -> void:
 	_build_dag_nodes()
 	_bind_signals()
 	_sync_from_save()
+	_setup_ci_bgm()
 	call_deferred("_scroll_to_selected_node")
+	var tree := get_tree()
+	if tree != null and tree.has_meta("blueprint_transition_in"):
+		tree.remove_meta("blueprint_transition_in")
+		_play_blueprint_transition_in()
+
+
+func _play_blueprint_transition_in() -> void:
+	var overlay: CanvasLayer = get_tree().root.get_node_or_null("BlueprintTransitionOverlay") as CanvasLayer
+	if overlay == null:
+		return
+	var curtain: ColorRect = overlay.get_node_or_null("Curtain") as ColorRect
+	if curtain == null:
+		overlay.queue_free()
+		return
+	var badge: Control = overlay.get_node_or_null("BlueprintBadge") as Control
+	var mat: ShaderMaterial = curtain.material as ShaderMaterial
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	await get_tree().create_timer(0.06).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if badge != null:
+		tw.tween_property(badge, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(badge, "position:x", badge.position.x + 28.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(mat):
+					mat.set_shader_parameter("progress", v),
+			1.0, 2.0, 0.48
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	if is_instance_valid(overlay):
+		overlay.queue_free()
 
 
 func _process(delta: float) -> void:
@@ -955,8 +1009,54 @@ func _draw_dashed_rect(
 	_draw_dashed_line(canvas, bl, tl, color, width, dash_len, gap_len)
 
 
+func _setup_ci_bgm() -> void:
+	var stream: AudioStream = load(CI_BGM_PATH) as AudioStream
+	if stream == null:
+		push_warning("CI Progress Tree BGM not found: %s" % CI_BGM_PATH)
+		return
+	if stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream.duplicate() as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		if wav.loop_end <= 0 and wav.mix_rate > 0:
+			wav.loop_end = int(wav.get_length() * wav.mix_rate)
+		stream = wav
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.name = "CIProgressBGM"
+	_bgm_player.stream = stream
+	_bgm_player.volume_db = BGM_SILENT_DB
+	_bgm_player.finished.connect(func() -> void:
+		if not _is_leaving and is_instance_valid(_bgm_player):
+			_bgm_player.play()
+	)
+	add_child(_bgm_player)
+	_bgm_player.play()
+	_bgm_tween = create_tween()
+	_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_TARGET_DB, BGM_FADE_IN_SEC)
+
+
+func _fade_out_and_change_scene(scene_path: String) -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
+	if _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_tween = create_tween()
+		_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, BGM_FADE_OUT_SEC)
+		await _bgm_tween.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	var err: Error = get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		_is_leaving = false
+		push_error("Failed to switch to %s (err=%d)" % [scene_path, err])
+
+
 func _on_jump_pressed() -> void:
-	if _selected_id.is_empty():
+	if _is_leaving or _selected_id.is_empty():
 		return
 	var status: int = int(_statuses.get(_selected_id, EP00DagData.NodeStatus.UNVISITED))
 	if status == EP00DagData.NodeStatus.LOCKED:
@@ -968,12 +1068,128 @@ func _on_jump_pressed() -> void:
 	var tree := get_tree()
 	if tree != null:
 		tree.set_meta("start_node_id", section_key)
-		var err: Error = tree.change_scene_to_file(MAIN_STAGE_SCENE)
-		if err != OK:
-			push_error("Failed to open %s (err=%d)" % [MAIN_STAGE_SCENE, err])
+		_fade_out_and_change_scene(MAIN_STAGE_SCENE)
+
+
+func _fade_out_with_blueprint(scene_path: String) -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
+
+	var root: Window = get_tree().root
+	var old_overlay: Node = root.get_node_or_null("BlueprintTransitionOverlay")
+	if old_overlay != null:
+		old_overlay.queue_free()
+
+	var overlay := CanvasLayer.new()
+	overlay.name = "BlueprintTransitionOverlay"
+	overlay.layer = 128
+
+	var curtain := ColorRect.new()
+	curtain.name = "Curtain"
+	curtain.color = Color(0.953, 0.976, 1.0, 1.0)
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var bp_shader: Shader = load("res://scripts/ui/blueprint_wipe.gdshader") as Shader
+	var bp_mat: ShaderMaterial = null
+	if bp_shader != null:
+		bp_mat = ShaderMaterial.new()
+		bp_mat.shader = bp_shader
+		bp_mat.set_shader_parameter("progress", 0.0)
+		bp_mat.set_shader_parameter("reverse", true)
+		curtain.material = bp_mat
+	else:
+		curtain.modulate.a = 0.0
+	overlay.add_child(curtain)
+
+	var badge := HBoxContainer.new()
+	badge.name = "BlueprintBadge"
+	badge.set_anchors_preset(Control.PRESET_CENTER)
+	badge.offset_left = -210.0
+	badge.offset_top = -14.0
+	badge.offset_right = 210.0
+	badge.offset_bottom = 14.0
+	badge.alignment = BoxContainer.ALIGNMENT_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_constant_override("separation", 12)
+	badge.modulate.a = 0.0
+	overlay.add_child(badge)
+
+	var left_rule := ColorRect.new()
+	left_rule.custom_minimum_size = Vector2(64.0, 1.0)
+	left_rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	left_rule.color = Color(COLOR_NAVY.r, COLOR_NAVY.g, COLOR_NAVY.b, 0.45)
+	left_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(left_rule)
+
+	var dot := ColorRect.new()
+	dot.custom_minimum_size = Vector2(6.0, 6.0)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.color = COLOR_SKY_BLUE
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(dot)
+
+	var lbl := Label.new()
+	lbl.text = "← RETURN // TITLE"
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_override("font", _mono_font)
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", COLOR_NAVY)
+	badge.add_child(lbl)
+
+	var right_rule := ColorRect.new()
+	right_rule.custom_minimum_size = Vector2(64.0, 1.0)
+	right_rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_rule.color = Color(COLOR_SKY_BLUE.r, COLOR_SKY_BLUE.g, COLOR_SKY_BLUE.b, 0.65)
+	right_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(right_rule)
+
+	root.add_child(overlay)
+
+	var sweep_sec: float = 0.48
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if bp_mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(bp_mat):
+					bp_mat.set_shader_parameter("progress", v),
+			0.0, 1.0, sweep_sec
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 1.0, sweep_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+	badge.position.x += 24.0
+	tw.tween_property(badge, "modulate:a", 1.0, 0.22).set_delay(0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(badge, "position:x", badge.position.x - 24.0, 0.28).set_delay(0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	if _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_tween = create_tween()
+		_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, sweep_sec)
+
+	await tw.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	await get_tree().create_timer(0.18).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	get_tree().set_meta("blueprint_return_in", true)
+	var err: Error = get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		get_tree().remove_meta("blueprint_return_in")
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		_is_leaving = false
+		push_error("Failed to switch to %s (err=%d)" % [scene_path, err])
 
 
 func _on_back_pressed() -> void:
-	var err: Error = get_tree().change_scene_to_file(TITLE_SCENE)
-	if err != OK:
-		push_error("Failed to return to %s (err=%d)" % [TITLE_SCENE, err])
+	_fade_out_with_blueprint(TITLE_SCENE)

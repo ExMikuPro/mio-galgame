@@ -12,6 +12,8 @@ const CURSOR_REGION: Rect2 = Rect2(878.0, 280.0, 1002.0, 1034.0)
 const CURSOR_SIZE: Vector2 = Vector2(36.0, 37.0)
 const CURSOR_FINGERTIP_PIVOT: Vector2 = Vector2(2.4, 0.5)
 const CURSOR_TEXTURE_PATH: String = "res://assets/ui/Anime_mouse_cursor_icon_pointing_4d3e7a95.png"
+const CLICK_SFX_PATH: String = "res://assets/audio/mio_click.wav"
+const CLICK_SFX_DB: float = -4.0
 
 const TYPE_ORIGIN_OFFSET: Vector2 = Vector2(72.0, 26.0)
 const LINE_HEIGHT: float = 28.0
@@ -21,6 +23,7 @@ var _host: Node
 var _cursor: TextureRect
 var _code_edit: CodeEdit
 var _parser: EP00ScriptParser
+var _click_sfx_player: AudioStreamPlayer
 
 var _tween: Tween
 var _typing_active: bool = false
@@ -34,6 +37,27 @@ func setup(host: Node, cursor_rect: TextureRect, code_edit: CodeEdit, parser: EP
 	_code_edit = code_edit
 	_parser = parser
 	_setup_sprite()
+	_setup_click_sfx()
+
+
+func _setup_click_sfx() -> void:
+	if _host == null or _click_sfx_player != null:
+		return
+	var stream: AudioStream = load(CLICK_SFX_PATH)
+	if stream == null:
+		return
+	_click_sfx_player = AudioStreamPlayer.new()
+	_click_sfx_player.name = "MioCursorClickSfx"
+	_click_sfx_player.stream = stream
+	_click_sfx_player.volume_db = CLICK_SFX_DB
+	_host.add_child(_click_sfx_player)
+
+
+func _play_click_sfx() -> void:
+	if _click_sfx_player == null:
+		return
+	_click_sfx_player.stop()
+	_click_sfx_player.play()
 
 
 func _setup_sprite() -> void:
@@ -168,6 +192,7 @@ func play_intro_demo(section_key: String, target_code: String = "", select_text:
 		_tween.tween_property(_cursor, "rotation_degrees", -8.0, 0.07)
 		_tween.parallel().tween_property(_cursor, "scale", Vector2(0.94, 0.94), 0.07)
 		_tween.tween_callback(func() -> void:
+			_play_click_sfx()
 			_code_edit.select(sel_line, sel_col_start, sel_line, sel_col_end)
 		)
 		_tween.tween_property(_cursor, "global_position", sel_end_pos, 0.24).set_trans(Tween.TRANS_SINE)
@@ -252,6 +277,7 @@ func highlight_keyword(section_key: String, keyword: String) -> void:
 	_tween.tween_property(_cursor, "rotation_degrees", -8.0, 0.07)
 	_tween.parallel().tween_property(_cursor, "scale", Vector2(0.94, 0.94), 0.07)
 	_tween.tween_callback(func() -> void:
+		_play_click_sfx()
 		_code_edit.grab_focus()
 		_code_edit.select(found_line, found_col, found_line, col_end)
 		_code_edit.set_caret_line(found_line)
@@ -310,6 +336,7 @@ func replace_keyword_with_cursor(old_text: String, new_text: String, line_filter
 	_tween.tween_property(_cursor, "rotation_degrees", -8.0, 0.07)
 	_tween.parallel().tween_property(_cursor, "scale", Vector2(0.94, 0.94), 0.07)
 	_tween.tween_callback(func() -> void:
+		_play_click_sfx()
 		_code_edit.grab_focus()
 		_code_edit.select(found_line, found_col, found_line, col_end)
 		_code_edit.set_caret_line(found_line)

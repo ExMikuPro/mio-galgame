@@ -1,0 +1,520 @@
+{
+  "fps": 30,
+  "clips": [
+    {
+      "id": "ep00_0_s02",
+      "durationFrames": 120,
+      "file": "audio/ep00/ep00_0_s02.wav"
+    },
+    {
+      "id": "ep00_0_s03",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_0_s03.wav"
+    },
+    {
+      "id": "ep00_0_s04",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_0_s04.wav"
+    },
+    {
+      "id": "ep00_0_s05",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_0_s05.wav"
+    },
+    {
+      "id": "ep00_0_s06",
+      "durationFrames": 195,
+      "file": "audio/ep00/ep00_0_s06.wav"
+    },
+    {
+      "id": "ep00_0_b1_01",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_0_b1_01.wav"
+    },
+    {
+      "id": "ep00_0_b1_02",
+      "durationFrames": 360,
+      "file": "audio/ep00/ep00_0_b1_02.wav"
+    },
+    {
+      "id": "ep00_0_b1_03",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_0_b1_03.wav"
+    },
+    {
+      "id": "ep00_0_b2_01",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_0_b2_01.wav"
+    },
+    {
+      "id": "ep00_0_b2_02",
+      "durationFrames": 345,
+      "file": "audio/ep00/ep00_0_b2_02.wav"
+    },
+    {
+      "id": "ep00_0_b2_03",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_0_b2_03.wav"
+    },
+    {
+      "id": "ep00_0_s07",
+      "durationFrames": 105,
+      "file": "audio/ep00/ep00_0_s07.wav"
+    },
+    {
+      "id": "ep00_0_s08",
+      "durationFrames": 285,
+      "file": "audio/ep00/ep00_0_s08.wav"
+    },
+    {
+      "id": "ep00_0_s09",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_0_s09.wav"
+    },
+    {
+      "id": "ep00_0_s10",
+      "durationFrames": 435,
+      "file": "audio/ep00/ep00_0_s10.wav"
+    },
+    {
+      "id": "ep00_0_pass_02",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_0_pass_02.wav"
+    },
+    {
+      "id": "ep00_0_pass_03",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_0_pass_03.wav"
+    },
+    {
+      "id": "ep00_0_pass_04",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_0_pass_04.wav"
+    },
+    {
+      "id": "ep00_1_kw_fresh_00",
+      "durationFrames": 360,
+      "file": "audio/ep00/ep00_1_kw_fresh_00.wav"
+    },
+    {
+      "id": "ep00_1_kw_fresh_01",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_1_kw_fresh_01.wav"
+    },
+    {
+      "id": "ep00_1_kw_fresh_02",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_1_kw_fresh_02.wav"
+    },
+    {
+      "id": "ep00_1_kw_fresh_03",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_1_kw_fresh_03.wav"
+    },
+    {
+      "id": "ep00_1_kw_fresh_04",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_1_kw_fresh_04.wav"
+    },
+    {
+      "id": "ep00_1_kw_c_01",
+      "durationFrames": 180,
+      "file": "audio/ep00/ep00_1_kw_c_01.wav"
+    },
+    {
+      "id": "ep00_1_kw_c_02",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_1_kw_c_02.wav"
+    },
+    {
+      "id": "ep00_1_kw_c_03",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_1_kw_c_03.wav"
+    },
+    {
+      "id": "ep00_1_kw_c_04",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_1_kw_c_04.wav"
+    },
+    {
+      "id": "ep00_1_teisu_try_01",
+      "durationFrames": 465,
+      "file": "audio/ep00/ep00_1_teisu_try_01.wav"
+    },
+    {
+      "id": "ep00_1_pass_done",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_1_pass_done.wav"
+    },
+    {
+      "id": "ep00_1_err_01",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_1_err_01.wav"
+    },
+    {
+      "id": "ep00_1_err_02_c",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_1_err_02_c.wav"
+    },
+    {
+      "id": "ep00_1_err_02_fresh",
+      "durationFrames": 270,
+      "file": "audio/ep00/ep00_1_err_02_fresh.wav"
+    },
+    {
+      "id": "ep00_1_err_03_a",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_1_err_03_a.wav"
+    },
+    {
+      "id": "ep00_1_err_03_b",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_1_err_03_b.wav"
+    },
+    {
+      "id": "ep00_1_err_04",
+      "durationFrames": 435,
+      "file": "audio/ep00/ep00_1_err_04.wav"
+    },
+    {
+      "id": "ep00_1_err_05",
+      "durationFrames": 375,
+      "file": "audio/ep00/ep00_1_err_05.wav"
+    },
+    {
+      "id": "ep00_1_mcp_self",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_1_mcp_self.wav"
+    },
+    {
+      "id": "ep00_1_mcp_lv1",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_1_mcp_lv1.wav"
+    },
+    {
+      "id": "ep00_1_mcp_lv2",
+      "durationFrames": 390,
+      "file": "audio/ep00/ep00_1_mcp_lv2.wav"
+    },
+    {
+      "id": "ep00_1_mcp_lv3",
+      "durationFrames": 285,
+      "file": "audio/ep00/ep00_1_mcp_lv3.wav"
+    },
+    {
+      "id": "ep00_2_s01",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_2_s01.wav"
+    },
+    {
+      "id": "ep00_2_moshi_fresh",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_2_moshi_fresh.wav"
+    },
+    {
+      "id": "ep00_2_moshi_c",
+      "durationFrames": 90,
+      "file": "audio/ep00/ep00_2_moshi_c.wav"
+    },
+    {
+      "id": "ep00_2_sore_fresh",
+      "durationFrames": 210,
+      "file": "audio/ep00/ep00_2_sore_fresh.wav"
+    },
+    {
+      "id": "ep00_2_sore_c",
+      "durationFrames": 105,
+      "file": "audio/ep00/ep00_2_sore_c.wav"
+    },
+    {
+      "id": "ep00_2_hai_fresh",
+      "durationFrames": 210,
+      "file": "audio/ep00/ep00_2_hai_fresh.wav"
+    },
+    {
+      "id": "ep00_2_hai_c",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_2_hai_c.wav"
+    },
+    {
+      "id": "ep00_2_s03",
+      "durationFrames": 210,
+      "file": "audio/ep00/ep00_2_s03.wav"
+    },
+    {
+      "id": "ep00_2_pass_01",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_2_pass_01.wav"
+    },
+    {
+      "id": "ep00_2_pass_autofix_01",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_2_pass_autofix_01.wav"
+    },
+    {
+      "id": "ep00_2_pass_autofix_02",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_2_pass_autofix_02.wav"
+    },
+    {
+      "id": "ep00_2_err_01",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_2_err_01.wav"
+    },
+    {
+      "id": "ep00_2_err_02",
+      "durationFrames": 405,
+      "file": "audio/ep00/ep00_2_err_02.wav"
+    },
+    {
+      "id": "ep00_2_err_03_a",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_2_err_03_a.wav"
+    },
+    {
+      "id": "ep00_2_err_03_b",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_2_err_03_b.wav"
+    },
+    {
+      "id": "ep00_2_err_04_a",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_2_err_04_a.wav"
+    },
+    {
+      "id": "ep00_2_err_04_b",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_2_err_04_b.wav"
+    },
+    {
+      "id": "ep00_2_mcp_self",
+      "durationFrames": 165,
+      "file": "audio/ep00/ep00_2_mcp_self.wav"
+    },
+    {
+      "id": "ep00_2_mcp_lv1",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_2_mcp_lv1.wav"
+    },
+    {
+      "id": "ep00_2_mcp_lv2",
+      "durationFrames": 390,
+      "file": "audio/ep00/ep00_2_mcp_lv2.wav"
+    },
+    {
+      "id": "ep00_2_mcp_lv3",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_2_mcp_lv3.wav"
+    },
+    {
+      "id": "ep00_3_s01",
+      "durationFrames": 210,
+      "file": "audio/ep00/ep00_3_s01.wav"
+    },
+    {
+      "id": "ep00_3_aida_fresh",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_3_aida_fresh.wav"
+    },
+    {
+      "id": "ep00_3_aida_c",
+      "durationFrames": 105,
+      "file": "audio/ep00/ep00_3_aida_c.wav"
+    },
+    {
+      "id": "ep00_3_tsuzuku_fresh",
+      "durationFrames": 270,
+      "file": "audio/ep00/ep00_3_tsuzuku_fresh.wav"
+    },
+    {
+      "id": "ep00_3_tsuzuku_c",
+      "durationFrames": 120,
+      "file": "audio/ep00/ep00_3_tsuzuku_c.wav"
+    },
+    {
+      "id": "ep00_3_nukeru_fresh",
+      "durationFrames": 195,
+      "file": "audio/ep00/ep00_3_nukeru_fresh.wav"
+    },
+    {
+      "id": "ep00_3_nukeru_c",
+      "durationFrames": 105,
+      "file": "audio/ep00/ep00_3_nukeru_c.wav"
+    },
+    {
+      "id": "ep00_3_inc_c",
+      "durationFrames": 345,
+      "file": "audio/ep00/ep00_3_inc_c.wav"
+    },
+    {
+      "id": "ep00_3_inc_fresh",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_3_inc_fresh.wav"
+    },
+    {
+      "id": "ep00_3_s03",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_3_s03.wav"
+    },
+    {
+      "id": "ep00_3_pass_01",
+      "durationFrames": 270,
+      "file": "audio/ep00/ep00_3_pass_01.wav"
+    },
+    {
+      "id": "ep00_3_err_01",
+      "durationFrames": 390,
+      "file": "audio/ep00/ep00_3_err_01.wav"
+    },
+    {
+      "id": "ep00_3_err_02",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_3_err_02.wav"
+    },
+    {
+      "id": "ep00_3_err_03",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_3_err_03.wav"
+    },
+    {
+      "id": "ep00_3_err_04_a",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_3_err_04_a.wav"
+    },
+    {
+      "id": "ep00_3_err_04_b",
+      "durationFrames": 285,
+      "file": "audio/ep00/ep00_3_err_04_b.wav"
+    },
+    {
+      "id": "ep00_3_err_05",
+      "durationFrames": 345,
+      "file": "audio/ep00/ep00_3_err_05.wav"
+    },
+    {
+      "id": "ep00_3_mcp_self",
+      "durationFrames": 180,
+      "file": "audio/ep00/ep00_3_mcp_self.wav"
+    },
+    {
+      "id": "ep00_3_mcp_lv1",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_3_mcp_lv1.wav"
+    },
+    {
+      "id": "ep00_3_mcp_lv2",
+      "durationFrames": 495,
+      "file": "audio/ep00/ep00_3_mcp_lv2.wav"
+    },
+    {
+      "id": "ep00_3_mcp_lv3",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_3_mcp_lv3.wav"
+    },
+    {
+      "id": "ep00_4_s01",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_4_s01.wav"
+    },
+    {
+      "id": "ep00_4_waza_fresh",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_4_waza_fresh.wav"
+    },
+    {
+      "id": "ep00_4_waza_c",
+      "durationFrames": 240,
+      "file": "audio/ep00/ep00_4_waza_c.wav"
+    },
+    {
+      "id": "ep00_4_kaesu_fresh",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_4_kaesu_fresh.wav"
+    },
+    {
+      "id": "ep00_4_kaesu_c",
+      "durationFrames": 120,
+      "file": "audio/ep00/ep00_4_kaesu_c.wav"
+    },
+    {
+      "id": "ep00_4_mu_fresh",
+      "durationFrames": 255,
+      "file": "audio/ep00/ep00_4_mu_fresh.wav"
+    },
+    {
+      "id": "ep00_4_mu_c",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_4_mu_c.wav"
+    },
+    {
+      "id": "ep00_4_s03",
+      "durationFrames": 390,
+      "file": "audio/ep00/ep00_4_s03.wav"
+    },
+    {
+      "id": "ep00_4_pass_01",
+      "durationFrames": 180,
+      "file": "audio/ep00/ep00_4_pass_01.wav"
+    },
+    {
+      "id": "ep00_4_err_01",
+      "durationFrames": 300,
+      "file": "audio/ep00/ep00_4_err_01.wav"
+    },
+    {
+      "id": "ep00_4_err_02",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_4_err_02.wav"
+    },
+    {
+      "id": "ep00_4_err_03",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_4_err_03.wav"
+    },
+    {
+      "id": "ep00_4_err_04_a",
+      "durationFrames": 270,
+      "file": "audio/ep00/ep00_4_err_04_a.wav"
+    },
+    {
+      "id": "ep00_4_err_04_b",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_4_err_04_b.wav"
+    },
+    {
+      "id": "ep00_4_err_05",
+      "durationFrames": 330,
+      "file": "audio/ep00/ep00_4_err_05.wav"
+    },
+    {
+      "id": "ep00_4_mcp_self",
+      "durationFrames": 150,
+      "file": "audio/ep00/ep00_4_mcp_self.wav"
+    },
+    {
+      "id": "ep00_4_mcp_lv1",
+      "durationFrames": 315,
+      "file": "audio/ep00/ep00_4_mcp_lv1.wav"
+    },
+    {
+      "id": "ep00_4_mcp_lv2",
+      "durationFrames": 405,
+      "file": "audio/ep00/ep00_4_mcp_lv2.wav"
+    },
+    {
+      "id": "ep00_4_mcp_lv3",
+      "durationFrames": 225,
+      "file": "audio/ep00/ep00_4_mcp_lv3.wav"
+    },
+    {
+      "id": "ep00_end_s01",
+      "durationFrames": 360,
+      "file": "audio/ep00/ep00_end_s01.wav"
+    },
+    {
+      "id": "ep00_end_pass_01",
+      "durationFrames": 120,
+      "file": "audio/ep00/ep00_end_pass_01.wav"
+    }
+  ]
+}

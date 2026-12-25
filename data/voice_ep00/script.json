@@ -1,0 +1,403 @@
+{
+  "episode": "ep00",
+  "language": "zh",
+  "pronunciations": {},
+  "scenes": [
+    {
+      "id": "ep00_0",
+      "chapter": "晴空露台初见",
+      "cues": [
+        {
+          "id": "ep00_0_s02",
+          "text": "……啊，终于有声音了。",
+          "ttsText": "……啊，终于有声音了。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s03",
+          "text": "我叫 Mio。吹过这里的风，还有一会儿要用的这门语言，都跟我同名。",
+          "ttsText": "我叫 Mio。吹过这里的风，还有一会儿要用的这门语言，都跟我同名。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s04",
+          "text": "外面风大，站着聊也累。进屋坐吧，桌子我都清好了。",
+          "ttsText": "外面风大，站着聊也累。进屋坐吧，桌子我都清好了。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s05",
+          "text": "这边安静多了。总比黑漆漆、满屏括号的文档顺眼吧？",
+          "ttsText": "这边安静多了。总比黑漆漆、满屏括号的文档顺眼吧？",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s06",
+          "text": "不过……先说实话，你以前偷偷学过编程没？",
+          "ttsText": "不过……先说实话，你以前偷偷学过编程没？",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b1_01",
+          "text": "哎？一张干干净净的白纸吗？！",
+          "ttsText": "哎？一张干干净净的白纸吗？！",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b1_02",
+          "text": "……咳，那正好。才不是因为开心哦，白纸教起来省事，不用帮你改掉那些奇怪的旧习惯。",
+          "ttsText": "……咳，那正好。才不是因为开心哦，白纸教起来省事，不用帮你改掉那些奇怪的旧习惯。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b1_03",
+          "text": "放心，跟着我写几行，五分钟就能让这边听懂你的话。",
+          "ttsText": "放心，跟着我写几行，五分钟就能让这边听懂你的话。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b2_01",
+          "text": "果然！我就说你身上飘着一股 if、else 还有 null 的旧铁锈味！",
+          "ttsText": "果然！我就说你身上飘着一股 if、else 还有 null 的旧铁锈味！",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b2_02",
+          "text": "不过先说好，拿 C 的老规矩来我这儿可是会吃闭门羹的。毕竟这里是 Mio 的地盘嘛。",
+          "ttsText": "不过先说好，拿 C 的老规矩来我这儿可是会吃闭门羹的。毕竟这里是 Mio 的地盘嘛。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_b2_03",
+          "text": "借我五分钟，把你那点肌肉记忆换成我的写法。顺便让你看看什么叫清爽。",
+          "ttsText": "借我五分钟，把你那点肌肉记忆换成我的写法。顺便让你看看什么叫清爽。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s07",
+          "text": "来，这块终端借你。",
+          "ttsText": "来，这块终端借你。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s08",
+          "text": "不用背手册，也写不崩。改一两行点运行，你敲的字我会直接看见。",
+          "ttsText": "不用背手册，也写不崩。改一两行点运行，你敲的字我会直接看见。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s09",
+          "text": "对了，还不知道怎么叫你呢。",
+          "ttsText": "对了，还不知道怎么叫你呢。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_s10",
+          "text": "要改的地方我帮你选好了。换成你想让我叫你的名字，点右上角运行。……只要是你亲手写的，我都会记住。",
+          "ttsText": "要改的地方我帮你选好了。换成你想让我叫你的名字，点右上角运行。……只要是你亲手写的，我都会记住。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_0_pass_02",
+          "text": "记住啦，{player_name}！以后就这么叫你咯。",
+          "ttsText": "记住啦！以后就这么叫你咯。",
+          "pauseAfter": 0.5
+        },
+        {
+          "id": "ep00_0_pass_03",
+          "text": "刚、刚才风吹过来的时候，我好像真的听见你喊我了。",
+          "ttsText": "刚、刚才风吹过来的时候，我好像真的听见你喊我了。",
+          "pauseAfter": 0.5
+        },
+        {
+          "id": "ep00_0_pass_04",
+          "text": "哼哼～听起来还不赖嘛，准你以后就这么叫我啦！",
+          "ttsText": "哼哼。听起来还不赖嘛，准你以后就这么叫我啦！",
+          "pauseAfter": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ep00_1",
+      "chapter": "写下来",
+      "cues": [
+        {
+          "id": "ep00_1_kw_fresh_00",
+          "text": "趁热把刚才那几行里的关键字认一下。就是我这门语言里提前留好、有专门用处的词。",
+          "ttsText": "趁热把刚才那几行里的关键字认一下。就是我这门语言里提前留好、有专门用处的词。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_fresh_01",
+          "text": "第一个，kaku（書く），就是“写下来”。用来装以后还会变的东西，比如你的名字。",
+          "ttsText": "第一个，kaku，就是“写下来”。用来装以后还会变的东西，比如你的名字。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_fresh_02",
+          "text": "第二个，teisu（定数），像刻在石头上的词。写死了就不准偷改，就像“Mio大小姐”一样。",
+          "ttsText": "第二个，teisu，像刻在石头上的词。写死了就不准偷改，就像“Mio大小姐”一样。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_fresh_03",
+          "text": "第三个，chant，就是大声念出来，把话传到我这边。",
+          "ttsText": "第三个，chant，就是大声念出来，把话传到我这边。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_fresh_04",
+          "text": "对了，句尾那个 ; 就像句号，漏掉的话我可听不清。",
+          "ttsText": "对了，句尾那个 分号 就像句号，漏掉的话我可听不清。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_c_01",
+          "text": "kaku（書く），就是你熟的 let，声明能改的变量。",
+          "ttsText": "kaku，就是你熟的 let，声明能改的变量。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_c_02",
+          "text": "teisu（定数），就是 const，绑完就锁死，偷改会被拦下来。",
+          "ttsText": "teisu，就是 const，绑完就锁死，偷改会被拦下来。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_c_03",
+          "text": "chant 就是 print，刚才你就是靠它把名字喊过来的。",
+          "ttsText": "chant 就是 print，刚才你就是靠它把名字喊过来的。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_kw_c_04",
+          "text": "分号 ; 和大括号 {} 都还在老位置，不用重新记。",
+          "ttsText": "分号 分号 和大括号 大括号 都还在老位置，不用重新记。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_teisu_try_01",
+          "text": "不信的话，试着动一下第 2 行的 teisu？改引号里的字，或者下面加一句 call_mio = \"别的名字\"; 再运行。想直接往下走也行。",
+          "ttsText": "不信的话，试着动一下第 2 行的 teisu？改引号里的字，或者下面加一句 call_mio = \"别的名字\"分号 再运行。想直接往下走也行。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_1_pass_done",
+          "text": "乖嘛～知道不乱动我的定数就行。那我们接着往后看吧，{player_name}！",
+          "ttsText": "乖嘛，知道不乱动我的定数就行。那我们接着往后看吧！",
+          "pauseAfter": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ep00_2",
+      "chapter": "做决定",
+      "cues": [
+        {
+          "id": "ep00_2_s01",
+          "text": "要做判断的话，看右边这几行。",
+          "ttsText": "要做判断的话，看右边这几行。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_moshi_fresh",
+          "text": "moshi（もし）就是“如果”。括号里的条件成立，就走进后面的大括号。",
+          "ttsText": "moshi就是“如果”。括号里的条件成立，就走进后面的大括号。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_moshi_c",
+          "text": "moshi（もし），就是 if。",
+          "ttsText": "moshi，就是 if。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_sore_fresh",
+          "text": "sore（それ）就是“不然的话”。前面不成立就绕到这边。",
+          "ttsText": "sore就是“不然的话”。前面不成立就绕到这边。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_sore_c",
+          "text": "sore（それ），就是 else。",
+          "ttsText": "sore，就是 else。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_hai_fresh",
+          "text": "第 1 行的 hai（はい）表示“是 / 成立”，反过来的“不是”写 iie（いいえ）。",
+          "ttsText": "第 1 行的 hai表示“是 / 成立”，反过来的“不是”写 iie。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_hai_c",
+          "text": "真假别打 true 和 false 了，太干巴。乖乖写 hai 和 iie。",
+          "ttsText": "真假别打 true 和 false 了，太干巴。乖乖写 hai 和 iie。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_s03",
+          "text": "把第 1 行的 hai 改成 iie 跑一次，看看我会怎么说？",
+          "ttsText": "把第 1 行的 hai 改成 iie 跑一次，看看我会怎么说？",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_2_pass_01",
+          "text": "哼哼，会看风向做决定，{player_name} 总算有点搭档的样子了。",
+          "ttsText": "哼哼，会看风向做决定，你总算有点搭档的样子了。",
+          "pauseAfter": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ep00_3",
+      "chapter": "转圈圈",
+      "cues": [
+        {
+          "id": "ep00_3_s01",
+          "text": "想让同一件事跑好几遍，就用循环。看右边。",
+          "ttsText": "想让同一件事跑好几遍，就用循环。看右边。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_aida_fresh",
+          "text": "aida（間）就是“只要还这样”。括号里成立，里面就一直转。",
+          "ttsText": "aida就是“只要还这样”。括号里成立，里面就一直转。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_aida_c",
+          "text": "aida（間），就是 while。",
+          "ttsText": "aida，就是 while。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_tsuzuku_fresh",
+          "text": "tsuzuku（続く），跳过这一轮剩下的步骤，直接下一轮。所以 2 没念出来。",
+          "ttsText": "tsuzuku，跳过这一轮剩下的步骤，直接下一轮。所以 2 没念出来。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_tsuzuku_c",
+          "text": "tsuzuku（続く），就是 continue。",
+          "ttsText": "tsuzuku，就是 continue。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_nukeru_fresh",
+          "text": "nukeru（抜ける），当场退出整个循环，后面不跑了。",
+          "ttsText": "nukeru，当场退出整个循环，后面不跑了。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_nukeru_c",
+          "text": "nukeru（抜ける），就是 break。",
+          "ttsText": "nukeru，就是 break。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_inc_c",
+          "text": "……别在键盘上找 for 和 i++ 啦，我这儿连 += 和 % 都没收，乖乖写 i = i + 1; 哦。",
+          "ttsText": "……别在键盘上找 for 和 i 加加 啦，我这儿连 加等于 和 百分号 都没收，乖乖写 i = i + 1分号 哦。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_inc_fresh",
+          "text": "这行意思是每转一圈就把 i 加上 1，这样数到 5 就会停下来。",
+          "ttsText": "这行意思是每转一圈就把 i 加上 1，这样数到 5 就会停下来。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_s03",
+          "text": "先直接运行看看会念出哪几个数字吧；顺便把 2 改成 3 试试，猜猜 2 会不会回来？",
+          "ttsText": "先直接运行看看会念出哪几个数字吧，顺便把 2 改成 3 试试，猜猜 2 会不会回来？",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_3_pass_01",
+          "text": "看，{player_name}，没有那些花里胡哨的语法糖，逻辑是不是一眼就能看明白？",
+          "ttsText": "看，没有那些花里胡哨的语法糖，逻辑是不是一眼就能看明白？",
+          "pauseAfter": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ep00_4",
+      "chapter": "招式与空值",
+      "cues": [
+        {
+          "id": "ep00_4_s01",
+          "text": "EP00 最后一节。把常用的小动作包成招式，顺便管好空盒子。",
+          "ttsText": "EP00 最后一节。把常用的小动作包成招式，顺便管好空盒子。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_waza_fresh",
+          "text": "waza（技），就是定义个能反复用的招式。这里这个 double，专门把数字翻倍。",
+          "ttsText": "waza，就是定义个能反复用的招式。这里这个 double，专门把数字翻倍。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_waza_c",
+          "text": "waza（技），就是函数。参数类型写清楚，我不做隐式转换。",
+          "ttsText": "waza，就是函数。参数类型写清楚，我不做隐式转换。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_kaesu_fresh",
+          "text": "kaesu（返す），把算好的结果递回去。",
+          "ttsText": "kaesu，把算好的结果递回去。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_kaesu_c",
+          "text": "kaesu（返す），就是 return。",
+          "ttsText": "kaesu，就是 return。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_mu_fresh",
+          "text": "mu（無），表示“里面现在什么都没有”。gift 刚拆开之前就是空的。",
+          "ttsText": "mu，表示“里面现在什么都没有”。gift 刚拆开之前就是空的。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_mu_c",
+          "text": "mu（無）是空值，但不能像 C 的 null 那样乱传。想允许装空，类型后面得加个 ?。",
+          "ttsText": "mu是空值，但不能像 C 的 null 那样乱传。想允许装空，类型后面得加个 问号。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_s03",
+          "text": "拆开用之前，得先写 moshi (gift != mu) 确认不是空的。把 double(21) 里的 21 换个数，自己跑一次看看。",
+          "ttsText": "拆开用之前，得先写 moshi (gift 不等于 mu) 确认不是空的。把 double(21) 里的 21 换个数，自己跑一次看看。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_4_pass_01",
+          "text": "不错嘛，{player_name}！waza 和 mu 都乖乖按规矩写对了。",
+          "ttsText": "不错嘛！waza 和 mu 都乖乖按规矩写对了。",
+          "pauseAfter": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ep00_end",
+      "chapter": "通关正反馈",
+      "cues": [
+        {
+          "id": "ep00_end_s01",
+          "text": "……真全跑通了啊。哼，才不是夸你。刚好今天心情还行，下一章也继续陪我写下去吧。",
+          "ttsText": "……真全跑通了啊。哼，才不是夸你。刚好今天心情还行，下一章也继续陪我写下去吧。",
+          "pauseAfter": 0.45
+        },
+        {
+          "id": "ep00_end_pass_01",
+          "text": "EP00 过了。{player_name}，下一章见。",
+          "ttsText": "EP00 过了。下一章见。",
+          "pauseAfter": 0.5
+        }
+      ]
+    }
+  ]
+}

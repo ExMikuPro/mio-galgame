@@ -5,8 +5,20 @@ extends Control
 ## 【导出提醒】打包导出时请在 `export_presets.cfg` 的 `include_filter` 中包含 `*.json`。
 
 const PROGRESS_TREE_SCENE: String = "res://scenes/04_CI_Progress_Tree.tscn"
+const WAVES_SFX_PATH: String = "res://assets/audio/waves_intro.wav"
+const WAVES_SFX_DB: float = -10.0
+const STAGE_BGM_PATH: String = "res://assets/audio/Sunny Terrace.wav"
+const BGM_TARGET_DB: float = -10.5
+const BGM_SILENT_DB: float = -36.0
+const BGM_DELAY_AFTER_WAVES_SEC: float = 3.7
+const BGM_FADE_IN_SEC: float = 2.0
+const BGM_FADE_OUT_SEC: float = 0.45
+const VOICE_DIR_ZH: String = "res://data/voice/ep00/"
+const VOICE_DIR_JA: String = "res://data/voice/ep00_ja/"
+const VOICE_DB: float = -2.0
 const DEBUG_DRAWER_SCRIPT := preload("res://scripts/ui/stage/debug_drawer.gd")
 const FILE_TREE_PANEL_SCRIPT := preload("res://scripts/ui/stage/file_tree_panel.gd")
+const SETTINGS_DRAWER_SCRIPT := preload("res://scripts/ui/settings_drawer.gd")
 
 const MIO_KEYWORDS: Array[String] = [
 	"kaku", "teisu", "moshi", "sore", "aida", "nukeru",
@@ -36,6 +48,7 @@ var _visuals: StageVisuals
 var _cursor: CursorChoreographer
 var _dialogue: DialoguePresenter
 var _debug_drawer: Control
+var _settings_drawer: Control
 
 var _current_lang: String = "ZH"
 var _current_section_key: String = "ep00_0"
@@ -61,6 +74,13 @@ var _active_ui_state: Dictionary = {
 var _is_readonly_preview: bool = false
 var _is_compiling: bool = false
 var _run_request_id: int = 0
+var _waves_player: AudioStreamPlayer
+var _waves_tween: Tween
+var _bgm_player: AudioStreamPlayer
+var _bgm_tween: Tween
+var _bgm_request_id: int = 0
+var _voice_player: AudioStreamPlayer
+var _is_leaving_stage: bool = false
 var _active_compile_task_id: int = -1
 var _active_compile_state: Dictionary = {}
 var _run_btn_default_text: String = "▸ 运行"
@@ -148,6 +168,7 @@ func _ready() -> void:
 	_cursor.typing_state_changed.connect(_on_cursor_typing_state_changed)
 	_dialogue = DialoguePresenter.new()
 	_dialogue.setup(self, _dialogue_text, _sans_font)
+	_dialogue.apply_settings(SETTINGS_DRAWER_SCRIPT.load_settings())
 
 	_apply_mcp_visibility()
 	_bind_signals()
@@ -171,13 +192,178 @@ func _ready() -> void:
 	if play_intro_cursor_on_ready:
 		call_deferred("play_cursor_intro_demo")
 
+	if tree != null and tree.has_meta("scene_transition_in"):
+		tree.remove_meta("scene_transition_in")
+		_play_scene_transition_in()
+
+
+func _play_scene_transition_in() -> void:
+	var overlay: CanvasLayer = get_tree().root.get_node_or_null("SceneTransitionOverlay") as CanvasLayer
+	if overlay == null:
+		return
+	var curtain: ColorRect = overlay.get_node_or_null("Curtain") as ColorRect
+	if curtain == null:
+		overlay.queue_free()
+		return
+	var accent: Control = overlay.get_node_or_null("CenterAccent") as Control
+	var wipe_mat: ShaderMaterial = curtain.material as ShaderMaterial
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	await get_tree().create_timer(0.12).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	if accent != null:
+		tw.tween_property(accent, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(accent, "scale", Vector2(1.06, 1.06), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if wipe_mat != null:
+		tw.tween_method(
+			func(v: float) -> void:
+				if is_instance_valid(wipe_mat):
+					wipe_mat.set_shader_parameter("progress", v),
+			1.0, 2.0, 0.58
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		tw.tween_property(curtain, "modulate:a", 0.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+
 
 func _exit_tree() -> void:
 	_cancel_pending_compile()
+	_bgm_request_id += 1
+	if _waves_tween != null and _waves_tween.is_valid():
+		_waves_tween.kill()
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	if is_instance_valid(_waves_player):
+		_waves_player.stop()
+	if is_instance_valid(_bgm_player):
+		_bgm_player.stop()
+	_stop_voice()
+
+
+func _ensure_stage_bgm_player() -> bool:
+	if _bgm_player != null:
+		return true
+	if not ResourceLoader.exists(STAGE_BGM_PATH):
+		return false
+	var stream: AudioStream = load(STAGE_BGM_PATH) as AudioStream
+	if stream == null:
+		return false
+	if stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream.duplicate() as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		if wav.loop_end <= 0 and wav.mix_rate > 0:
+			wav.loop_end = int(wav.get_length() * wav.mix_rate)
+		stream = wav
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.name = "StageBGM"
+	_bgm_player.stream = stream
+	_bgm_player.volume_db = BGM_SILENT_DB
+	_bgm_player.finished.connect(func() -> void:
+		if not _is_leaving_stage and is_instance_valid(_bgm_player):
+			_bgm_player.play()
+	)
+	add_child(_bgm_player)
+	return true
+
+
+func _schedule_stage_bgm(delay_sec: float, fade_in_sec: float) -> void:
+	if _bgm_player != null and _bgm_player.playing:
+		return
+	_bgm_request_id += 1
+	var req_id: int = _bgm_request_id
+	if delay_sec > 0.0:
+		await get_tree().create_timer(delay_sec).timeout
+		if req_id != _bgm_request_id or _is_leaving_stage or not is_instance_valid(self) or not is_inside_tree():
+			return
+	if not _ensure_stage_bgm_player():
+		return
+	if _bgm_player.playing:
+		return
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	_bgm_player.volume_db = BGM_SILENT_DB
+	_bgm_player.play()
+	_bgm_tween = create_tween()
+	_bgm_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_TARGET_DB, fade_in_sec)
+
+
+func _play_opening_waves() -> void:
+	if not ResourceLoader.exists(WAVES_SFX_PATH):
+		return
+	if _waves_player == null:
+		var stream: AudioStream = load(WAVES_SFX_PATH) as AudioStream
+		if stream == null:
+			return
+		_waves_player = AudioStreamPlayer.new()
+		_waves_player.name = "OpeningWavesSFX"
+		_waves_player.stream = stream
+		add_child(_waves_player)
+	if _waves_tween != null and _waves_tween.is_valid():
+		_waves_tween.kill()
+	_waves_player.volume_db = WAVES_SFX_DB
+	_waves_player.stop()
+	_waves_player.play()
+
+
+func _stop_opening_waves() -> void:
+	if _waves_player == null or not _waves_player.playing:
+		return
+	if _waves_tween != null and _waves_tween.is_valid():
+		_waves_tween.kill()
+	_waves_tween = create_tween()
+	_waves_tween.tween_property(_waves_player, "volume_db", BGM_SILENT_DB, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_waves_tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(_waves_player):
+			_waves_player.stop()
+	)
+
+
+func _stop_voice() -> void:
+	if is_instance_valid(_voice_player) and _voice_player.playing:
+		_voice_player.stop()
+
+
+func _get_voice_dir() -> String:
+	return VOICE_DIR_JA if _current_lang == "JA" else VOICE_DIR_ZH
+
+
+func _play_voice_for_entry(entry: Dictionary) -> void:
+	_stop_voice()
+	var tts_id: String = str(entry.get("tts_id", ""))
+	if tts_id.is_empty():
+		return
+	var voice_path: String = "%s%s.wav" % [_get_voice_dir(), tts_id]
+	if not ResourceLoader.exists(voice_path):
+		return
+	var stream: AudioStream = load(voice_path) as AudioStream
+	if stream == null:
+		return
+	if _voice_player == null:
+		_voice_player = AudioStreamPlayer.new()
+		_voice_player.name = "DialogueVoicePlayer"
+		add_child(_voice_player)
+	_voice_player.volume_db = VOICE_DB
+	_voice_player.stream = stream
+	_voice_player.play()
 
 
 func _process(delta: float) -> void:
-	if _dialogue.tick_auto_play(delta, _overlay_modal.visible or _cursor.is_typing_active()):
+	var drawer_open: bool = _settings_drawer != null and bool(_settings_drawer.call("is_drawer_open"))
+	var voice_playing: bool = is_instance_valid(_voice_player) and _voice_player.playing
+	if _dialogue.tick_auto_play(delta, _overlay_modal.visible or drawer_open or _cursor.is_typing_active() or voice_playing):
 		advance_dialogue()
 
 
@@ -393,6 +579,7 @@ func _bind_signals() -> void:
 ## 动态加载 res://data/ep00_story.json 中的指定章节。
 func load_section(section_key: String, node_id: String = "", reset_code: bool = true) -> void:
 	_cancel_pending_compile()
+	_stop_voice()
 	var sec: Dictionary = _parser.get_section(section_key)
 	if sec.is_empty():
 		_nav_title.text = "EP00 · %s" % section_key
@@ -401,6 +588,12 @@ func load_section(section_key: String, node_id: String = "", reset_code: bool = 
 		return
 
 	_current_section_key = section_key
+	if section_key == "ep00_0":
+		_play_opening_waves()
+		_schedule_stage_bgm(BGM_DELAY_AFTER_WAVES_SEC, BGM_FADE_IN_SEC)
+	else:
+		_stop_opening_waves()
+		_schedule_stage_bgm(0.0, 1.2)
 	if not node_id.is_empty():
 		_current_node_id = node_id
 	if not _visited_nodes.has(_current_node_id):
@@ -450,12 +643,14 @@ func load_section(section_key: String, node_id: String = "", reset_code: bool = 
 func _render_current_dialogue() -> void:
 	_dialogue.clear_pending()
 	if _dialogue_queue.is_empty():
+		_stop_voice()
 		_dialogue_text.text = ""
 		_refresh_editor_lock_state()
 		return
 
 	var entry: Dictionary = _dialogue_queue[_dialogue_index]
 	if str(entry.get("type", "dialogue")) == "choice":
+		_stop_voice()
 		_dialogue.finish_typewriter()
 		_dialogue.show_choice_overlay(entry, _on_choice_selected)
 		_refresh_editor_lock_state()
@@ -478,6 +673,7 @@ func _render_current_dialogue() -> void:
 	_visuals.apply_portrait_transform(str(entry.get("slot", "left")), float(entry.get("scale", 1.0)))
 
 	_dialogue.show_text(str(entry.get("text", "")), float(entry.get("delay_sec", 0.0)))
+	_play_voice_for_entry(entry)
 
 	if entry.has("demo_console") and entry["demo_console"] is Dictionary:
 		var dc: Dictionary = entry["demo_console"]
@@ -792,6 +988,7 @@ func _on_compile_finished(req_id: int, eval_res: Dictionary, run_ctx: Dictionary
 		var dlg: String = str(picked.get("text", picked.get("dialogue", "")))
 		if not dlg.is_empty():
 			_dialogue.start_typewriter(dlg)
+			_play_voice_for_entry(picked)
 			var p_path: String = str(picked.get("portrait", ""))
 			if not p_path.is_empty():
 				_visuals.set_portrait_path(p_path)
@@ -959,28 +1156,46 @@ func _on_dialogue_gui_input(event: InputEvent) -> void:
 
 
 func _on_progress_tree_pressed() -> void:
+	if _is_leaving_stage:
+		return
+	_is_leaving_stage = true
 	_cancel_pending_compile()
 	auto_save()
+	_stop_voice()
+	_stop_opening_waves()
+	if _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm_player, "volume_db", BGM_SILENT_DB, BGM_FADE_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		await _bgm_tween.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	var err: Error = get_tree().change_scene_to_file(PROGRESS_TREE_SCENE)
 	if err != OK:
+		_is_leaving_stage = false
 		push_error("Failed to open %s (err=%d)" % [PROGRESS_TREE_SCENE, err])
 
 
 func _on_lang_pressed() -> void:
 	_current_lang = "JA" if _current_lang == "ZH" else "ZH"
 	_btn_lang.text = "ZH | JA"
-	_flash_autosave_indicator("● 语言：%s" % _current_lang, LightSkyTheme.COLOR_SKY_BLUE)
+	_flash_autosave_indicator("● 配音：%s" % ("日语（傲）" if _current_lang == "JA" else "中文"), LightSkyTheme.COLOR_SKY_BLUE)
+	if not _dialogue_queue.is_empty() and _dialogue_index < _dialogue_queue.size():
+		var cur_entry: Dictionary = _dialogue_queue[_dialogue_index]
+		if str(cur_entry.get("type", "dialogue")) != "choice":
+			_play_voice_for_entry(cur_entry)
 
 
 func _on_settings_pressed() -> void:
-	_modal_title.text = "设置 · Settings"
-	_modal_body.text = (
-		"分辨率基准：1440×900（Light Sky Terrace）\n"
-		+ "运行快捷键：Cmd/Ctrl + Enter\n"
-		+ "快速存档：Cmd/Ctrl + S（user://mio_save.json）\n"
-		+ "MCP 状态：%s" % ("已启用" if mcp_enabled else "未启用（可选）")
-	)
-	_overlay_modal.visible = true
+	if _settings_drawer == null:
+		_settings_drawer = SETTINGS_DRAWER_SCRIPT.new()
+		_settings_drawer.name = "SettingsDrawer"
+		add_child(_settings_drawer)
+		_settings_drawer.settings_changed.connect(func(st: Dictionary) -> void:
+			_dialogue.apply_settings(st)
+		)
+	_settings_drawer.call("open_drawer")
 
 
 func _on_history_pressed() -> void:
